@@ -51,6 +51,7 @@ class FilmeController extends Controller
     $posterUrl = null;
     $backdropUrl = null;
     $tmdbRating = null;
+    $selectedBackdropPath = null;
     $similarMovies = [];
     $directorMovies = [];
 
@@ -59,10 +60,6 @@ class FilmeController extends Controller
         $tmdbData = $this->tmdb->getMovie((int) $filme->tmdb_id);
 
         if ($tmdbData) {
-            
-            //rating
-            
-
             [
                 'director' => $director,
                 'genres' => $genres,
@@ -71,15 +68,9 @@ class FilmeController extends Controller
                 'tmdbRating' => $tmdbRating,
             ] = $this->tmdbMovieMapper->mapDetails($tmdbData);
 
-            $localBackdropPath = null;
-
-            if (!empty($tmdbData['backdrop_path']) && $filme->tmdb_id) {
-                $localBackdropPath = $this->tmdb->ensureImageSaved(
-                    $tmdbData['backdrop_path'],
-                    'w1280',
-                    (int) $filme->tmdb_id
-                );
-            }
+            $selectedBackdropPath = $this->normalizeBackdropPath(
+                $filme->poster_banner
+            ) ?? ($tmdbData['backdrop_path'] ?? null);
 
             // Filmes similares
             $similarMovies = $this->tmdb->getSimilarMovies((int) $filme->tmdb_id);
@@ -87,19 +78,23 @@ class FilmeController extends Controller
             if ($director) {
                 $directorMovies = $this->tmdb->getMoviesByDirector($director, 7);
             }
-
         }
     }
 
-            $colorThemeData = null;
+    $colorThemeData = null;
 
-            if ($filme->assistido && !empty($localBackdropPath)) {
-                $colorThemeData = $colorTheme->extract($localBackdropPath);
-
-                if (file_exists($localBackdropPath)) {
-                    @unlink($localBackdropPath);
-                }
-            }
+    if ($filme->assistido && !empty($selectedBackdropPath) && $filme->tmdb_id) {
+        $colorThemeData = $colorTheme->extractCached(
+            "tmdb:{$filme->tmdb_id}:{$selectedBackdropPath}",
+            fn () => $this->tmdb->ensureImageSaved(
+                $selectedBackdropPath,
+                'w1280',
+                (int) $filme->tmdb_id,
+                'posters_banners',
+                $selectedBackdropPath
+            )
+        );
+    }
 
 
 
@@ -414,7 +409,7 @@ class FilmeController extends Controller
         ]);
     }
 
-    public function updateBackdrop(Request $request, $id)
+    public function updateBackdrop(Request $request, $id, ColorThemeService $colorTheme)
     {
         $filme = $this->findUserFilmeOrFail($id);
 
@@ -428,9 +423,23 @@ class FilmeController extends Controller
         $filme->poster_banner = $fullUrl;
         $filme->save();
 
+        $theme = $filme->tmdb_id
+            ? $colorTheme->extractCached(
+                "tmdb:{$filme->tmdb_id}:{$backdropPath}",
+                fn () => $this->tmdb->ensureImageSaved(
+                    $backdropPath,
+                    'w1280',
+                    (int) $filme->tmdb_id,
+                    'posters_banners',
+                    $backdropPath
+                )
+            )
+            : null;
+
         return response()->json([
             'success' => true,
             'new_url' => $fullUrl,
+            'theme' => $theme,
         ]);
     }
 
@@ -447,6 +456,25 @@ class FilmeController extends Controller
         return $this->userFilmesQuery()
             ->where('id', $id)
             ->firstOrFail();
+    }
+
+    private function normalizeBackdropPath(?string $value): ?string
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        if (str_starts_with($value, '/')) {
+            return $value;
+        }
+
+        if (filter_var($value, FILTER_VALIDATE_URL)) {
+            $filename = basename((string) parse_url($value, PHP_URL_PATH));
+
+            return $filename !== '' ? '/' . $filename : null;
+        }
+
+        return null;
     }
 
 }

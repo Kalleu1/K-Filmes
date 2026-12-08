@@ -630,3 +630,9 @@ export default function initShare() {
         );
     });
 }
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initShare());
+} else {
+    initShare();
+}

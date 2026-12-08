@@ -4,6 +4,14 @@
     @include('components.header')
 @endsection
 
+@push('styles')
+    @vite('resources/css/pages/share.css')
+@endpush
+
+@push('scripts')
+    @vite('resources/js/pages/share.js')
+@endpush
+
 @section('content')
 
 <div class="share-container">

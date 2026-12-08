@@ -1,4 +1,3 @@
-import initShare from './pages/share';
 import InitBiblioteca from './pages/biblioteca';
 import initFilmeDoDia from './pages/filmedodia';
 import initPersonalMovie from './pages/show';
@@ -19,7 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initToast();
 
     initMobileNavigation();
-    initShare();
     InitBiblioteca();
     initFilmeDoDia();
     initPersonalMovie();

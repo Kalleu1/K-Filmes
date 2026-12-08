@@ -17,11 +17,11 @@ class DiscoverController extends Controller
     {
         // Ler coleções do arquivo de configuração
         $collectionsConfig = config('discover_collections.collections', []);
+        $batched = $tmdb->getPaginatedCollectionsBatch($collectionsConfig, 1);
         $collections = [];
 
-        foreach ($collectionsConfig as $config) {
-            // Obter a primeira página da coleção (20 filmes) e pegar apenas 10
-            $paginatedData = $tmdb->getPaginatedCollection($config, 1);
+        foreach ($collectionsConfig as $key => $config) {
+            $paginatedData = $batched[$key] ?? ['results' => []];
             $movies = array_slice($tmdb->normalizeMovies($paginatedData['results']), 0, 10);
 
             $collections[] = array_merge($config, [

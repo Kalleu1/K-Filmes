@@ -105,9 +105,20 @@ class FilmeBibliotecaService
 
     public function getDashboardStats(int $userId): array
     {
+        $summary = Filme::where('user_id', $userId)
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw('SUM(CASE WHEN assistido = 1 THEN 1 ELSE 0 END) as watched')
+            ->selectRaw('SUM(CASE WHEN favorito = 1 THEN 1 ELSE 0 END) as favorites')
+            ->selectRaw('AVG(CASE WHEN assistido = 1 AND nota IS NOT NULL THEN nota ELSE NULL END) as avg_rating')
+            ->first();
+
         return [
-            'watched' => $this->getWatchedCount($userId),
-            'average_rating' => $this->getAverageRating($userId),
+            'total' => (int) ($summary->total ?? 0),
+            'watched' => (int) ($summary->watched ?? 0),
+            'favorites' => (int) ($summary->favorites ?? 0),
+            'average_rating' => ($summary && $summary->avg_rating !== null)
+                ? round((float) $summary->avg_rating, 1)
+                : 0.0,
             'favorite_genre' => $this->getFavoriteGenre($userId),
             'last_movie' => $this->getLastWatchedMovie($userId),
         ];

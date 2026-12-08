@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Cache;
 
 class ColorThemeService
 {
+    private const CACHE_VERSION = 'v2';
+
     public function extract(string $imagePath): array
     {
         if (!file_exists($imagePath)) {
@@ -17,6 +19,37 @@ class ColorThemeService
             now()->addDays(30),
             fn () => $this->processImage($imagePath)
         );
+    }
+
+    public function extractCached(string $identifier, callable $pathResolver): array
+    {
+        $cacheKey = sprintf(
+            'color_theme:%s:id:%s',
+            self::CACHE_VERSION,
+            md5($identifier)
+        );
+
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $imagePath = $pathResolver();
+
+        if (!is_string($imagePath) || !is_file($imagePath) || !is_readable($imagePath)) {
+            return $this->fallback();
+        }
+
+        try {
+            $theme = $this->processImage($imagePath);
+            Cache::put($cacheKey, $theme, now()->addDays(30));
+
+            return $theme;
+        } finally {
+            if (is_file($imagePath)) {
+                @unlink($imagePath);
+            }
+        }
     }
 
     private function fallback(): array

@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 
@@ -40,10 +43,17 @@ class TMDBService
     protected function initConfig()
     {
         $config = Cache::remember('tmdb_configuration', 60 * 24, function () {
-            $resp = Http::get($this->base . 'configuration', [
-                'api_key' => $this->key
-            ]);
-            return $resp->successful() ? $resp->json() : null;
+            try {
+                $resp = Http::timeout(6)->retry(2, 200)->get($this->base . 'configuration', [
+                    'api_key' => $this->key
+                ]);
+
+                return $resp->successful() ? $resp->json() : null;
+            } catch (\Throwable $e) {
+                Log::warning('TMDB configuration request failed', ['error' => $e->getMessage()]);
+
+                return null;
+            }
         });
 
         if ($config && isset($config['images'])) {
@@ -67,8 +77,20 @@ class TMDBService
     protected function get($endpoint, $params = [])
     {
         $params['api_key'] = $this->key;
-        $resp = Http::get(rtrim($this->base, '/') . '/' . ltrim($endpoint, '/'), $params);
-        return $resp->successful() ? $resp->json() : null;
+        $url = rtrim($this->base, '/') . '/' . ltrim($endpoint, '/');
+
+        try {
+            $resp = Http::timeout(6)->retry(2, 200)->get($url, $params);
+
+            return $resp->successful() ? $resp->json() : null;
+        } catch (\Throwable $e) {
+            Log::warning('TMDB request failed', [
+                'endpoint' => $endpoint,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
     }
 
     public function discoverMovies(array $params = []): ?array
@@ -268,7 +290,13 @@ public function getMovieBackdrops(int $tmdbId)
         return rtrim($this->imageBase, '/') . '/' . $sizeToUse . '/' . ltrim($path, '/');
     }
 
-    public function ensureImageSaved(?string $path, string $size, int $tmdbId, string $folder = 'posters_banners'): ?string
+    public function ensureImageSaved(
+        ?string $path,
+        string $size,
+        int $tmdbId,
+        string $folder = 'posters_banners',
+        ?string $variant = null
+    ): ?string
 {
     if (!$path) {
         return null;
@@ -281,7 +309,9 @@ public function getMovieBackdrops(int $tmdbId)
         return null;
     }
 
-    $filename = "{$tmdbId}.jpg";
+    $filename = $variant === null
+        ? "{$tmdbId}.jpg"
+        : "{$tmdbId}-" . md5($variant) . ".jpg";
     $storagePath = "{$folder}/{$filename}";
 
     // Se já existe, retorna o path local
@@ -290,16 +320,21 @@ public function getMovieBackdrops(int $tmdbId)
     }
 
     try {
-        $contents = file_get_contents($imageUrl);
+        $response = Http::timeout(8)->retry(2, 200)->get($imageUrl);
 
-        if ($contents === false) {
+        if (!$response->successful() || $response->body() === '') {
             return null;
         }
 
-        Storage::disk('public')->put($storagePath, $contents);
+        Storage::disk('public')->put($storagePath, $response->body());
 
         return Storage::disk('public')->path($storagePath);
     } catch (\Throwable $e) {
+        Log::warning('TMDB image download failed', [
+            'url' => $imageUrl,
+            'error' => $e->getMessage(),
+        ]);
+
         return null;
     }
 }
@@ -480,63 +515,151 @@ public function getMoviesByGenre(int $genreId, string $language = 'pt-BR')
     });
 }
 
-public function getPaginatedCollection(array $config, int $page = 1, string $language = 'pt-BR')
+private function resolveCollectionEndpointAndQuery(array $config, int $page, string $language): ?array
 {
     $type = $config['type'] ?? '';
-    $slug = $config['slug'] ?? 'default';
     $params = $config['params'] ?? [];
-    
+    $endpoint = '';
+    $query = [
+        'language' => $language,
+        'page' => $page,
+    ];
+
+    switch ($type) {
+        case 'trending':
+            $timeWindow = $params['time_window'] ?? 'week';
+            $endpoint = "trending/movie/{$timeWindow}";
+            break;
+        case 'popular':
+            $endpoint = 'movie/popular';
+            break;
+        case 'top_rated':
+            $endpoint = 'movie/top_rated';
+            break;
+        case 'now_playing':
+            $endpoint = 'movie/now_playing';
+            $query['region'] = 'BR';
+            break;
+        case 'upcoming':
+            $endpoint = 'movie/upcoming';
+            $query['region'] = 'BR';
+            break;
+        case 'genre':
+            $endpoint = 'discover/movie';
+            $query['with_genres'] = $params['genre_id'] ?? null;
+            $query['sort_by'] = 'popularity.desc';
+            break;
+        case 'discover':
+            $endpoint = 'discover/movie';
+            $query = array_merge($query, $params);
+            break;
+        default:
+            return null;
+    }
+
+    return [
+        'endpoint' => $endpoint,
+        'query' => $query,
+    ];
+}
+
+public function getPaginatedCollection(array $config, int $page = 1, string $language = 'pt-BR')
+{
+    $slug = $config['slug'] ?? 'default';
     $key = "tmdb:collection:{$slug}:{$page}:{$language}";
-    
-    return $this->remember($key, 60, function () use ($type, $params, $page, $language) {
-        $endpoint = '';
-        $query = [
-            'language' => $language,
-            'page' => $page,
-        ];
-        
-        switch ($type) {
-            case 'trending':
-                $timeWindow = $params['time_window'] ?? 'week';
-                $endpoint = "trending/movie/{$timeWindow}";
-                break;
-            case 'popular':
-                $endpoint = 'movie/popular';
-                break;
-            case 'top_rated':
-                $endpoint = 'movie/top_rated';
-                break;
-            case 'now_playing':
-                $endpoint = 'movie/now_playing';
-                $query['region'] = 'BR';
-                break;
-            case 'upcoming':
-                $endpoint = 'movie/upcoming';
-                $query['region'] = 'BR';
-                break;
-            case 'genre':
-                $endpoint = 'discover/movie';
-                $query['with_genres'] = $params['genre_id'] ?? null;
-                $query['sort_by'] = 'popularity.desc';
-                break;
-            case 'discover':
-                $endpoint = 'discover/movie';
-                $query = array_merge($query, $params);
-                break;
-            default:
-                return [
-                    'results' => [],
-                    'total_pages' => 1,
-                    'page' => $page
-                ];
+
+    return $this->remember($key, 60, function () use ($config, $page, $language) {
+        $resolved = $this->resolveCollectionEndpointAndQuery($config, $page, $language);
+
+        if ($resolved === null) {
+            return [
+                'results' => [],
+                'total_pages' => 1,
+                'page' => $page,
+            ];
         }
-        
-        $response = $this->get($endpoint, $query);
+
+        $response = $this->get($resolved['endpoint'], $resolved['query']);
+
         return [
             'results' => $response['results'] ?? [],
             'total_pages' => $response['total_pages'] ?? 1,
             'page' => $response['page'] ?? 1,
         ];
     });
+}
+
+public function getPaginatedCollectionsBatch(array $configs, int $page = 1, string $language = 'pt-BR'): array
+{
+    $results = [];
+    $misses = [];
+
+    foreach ($configs as $configKey => $config) {
+        $slug = $config['slug'] ?? (string) $configKey;
+        $cacheKey = "tmdb:collection:{$slug}:{$page}:{$language}";
+        $cached = Cache::get($cacheKey);
+
+        if (is_array($cached)) {
+            $results[$configKey] = $cached;
+            continue;
+        }
+
+        $resolved = $this->resolveCollectionEndpointAndQuery($config, $page, $language);
+        if ($resolved === null) {
+            $results[$configKey] = [
+                'results' => [],
+                'total_pages' => 1,
+                'page' => $page,
+            ];
+            continue;
+        }
+
+        $resolved['query']['api_key'] = $this->key;
+        $misses[$configKey] = [
+            'cacheKey' => $cacheKey,
+            'url' => rtrim($this->base, '/') . '/' . ltrim($resolved['endpoint'], '/'),
+            'query' => $resolved['query'],
+        ];
+    }
+
+    if ($misses !== []) {
+        $responses = Http::pool(function (Pool $pool) use ($misses) {
+            foreach ($misses as $configKey => $item) {
+                $pool->as((string) $configKey)->timeout(6)->get($item['url'], $item['query']);
+            }
+        });
+
+        foreach ($misses as $configKey => $item) {
+            $response = $responses[(string) $configKey] ?? null;
+
+            if ($response instanceof Response && $response->successful()) {
+                $data = $response->json();
+                $payload = [
+                    'results' => $data['results'] ?? [],
+                    'total_pages' => $data['total_pages'] ?? 1,
+                    'page' => $data['page'] ?? 1,
+                ];
+                Cache::put($item['cacheKey'], $payload, now()->addMinutes(60));
+                $results[$configKey] = $payload;
+            } else {
+                $results[$configKey] = [
+                    'results' => [],
+                    'total_pages' => 1,
+                    'page' => $page,
+                ];
+            }
+        }
+    }
+
+    $ordered = [];
+    foreach ($configs as $configKey => $_) {
+        $ordered[$configKey] = $results[$configKey] ?? [
+            'results' => [],
+            'total_pages' => 1,
+            'page' => $page,
+        ];
+    }
+
+    return $ordered;
 }
 }

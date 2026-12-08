@@ -14,12 +14,10 @@ class DashboardController extends Controller
         $stats = $bibliotecaService->getDashboardStats(Auth::id());
 
         // Estatísticas rápidas para o sidebar
-        $totalFilmes = Filme::doUsuario()->count();
+        $totalFilmes = $stats['total'];
         $totalAssistidos = $stats['watched'];
         $mediaNotas = number_format((float) $stats['average_rating'], 1, '.', '');
-        $totalFavoritos = Filme::doUsuario()
-            ->where('favorito', true)
-            ->count();
+        $totalFavoritos = $stats['favorites'];
 
         // Banner Hero
         $destaques = Filme::doUsuario()
@@ -27,6 +25,20 @@ class DashboardController extends Controller
             ->take(6)
             ->get()
             ->map(function ($filme) use ($tmdb) {
+                $posterUrl = $filme->poster_url;
+                $backdropUrl = $filme->poster_banner_url;
+
+                if ($posterUrl && $backdropUrl) {
+                    $filme->responsiveBackdrop = (object) [
+                        'mobile_url' => $posterUrl,
+                        'desktop_url' => $backdropUrl,
+                        'mobile_path' => $filme->poster,
+                        'desktop_path' => $filme->poster_banner,
+                    ];
+
+                    return $filme;
+                }
+
                 if ($filme->tmdb_id) {
                     $tmdbMovie = $tmdb->getMovie((int) $filme->tmdb_id);
                     if ($tmdbMovie) {

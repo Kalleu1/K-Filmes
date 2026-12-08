@@ -8,7 +8,9 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/css/pages/discover.css',
-                'resources/js/discover.js'
+                'resources/js/discover.js',
+                'resources/css/pages/share.css',
+                'resources/js/pages/share.js',
             ],
             refresh: true,
         }),
