@@ -101,6 +101,14 @@
                             <i class="fa-solid fa-trash" aria-hidden="true"></i>
                         </button>
 
+                        <button type="button"
+                            class="btn-icon {{ !empty($filmeColecaoIds) ? 'has-collections' : '' }}"
+                            data-action="open-collections-modal"
+                            aria-label="Gerenciar coleções"
+                            title="Adicionar a coleções">
+                            <i class="fa-solid fa-folder-plus" aria-hidden="true"></i>
+                        </button>
+
                         <button type="button" class="btn-icon"
                             data-action="share-movie"
                             data-share-url="{{ route('filme.share.preview', $filme->id) }}"
@@ -349,6 +357,13 @@
         </div>
     </div>
 </div>
+
+<x-movie-collections-modal
+    :filme="$filme"
+    :colecoes="$userColecoes ?? collect()"
+    :selectedIds="$filmeColecaoIds ?? []"
+    variant="show"
+/>
 
 <x-poster-selector />
 

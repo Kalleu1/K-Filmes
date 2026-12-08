@@ -7,6 +7,7 @@ export default function initPersonalMovie() {
     const ui = getUIElements();
     bindEditModal(ui);
     bindDeleteModal(ui);
+    bindCollectionsModal(ui);
     bindShare(ui);
     bindRating(ui);
     bindGlobalModalClose(ui);
@@ -25,6 +26,7 @@ export default function initPersonalMovie() {
 function getUIElements() {
     const editModal = document.getElementById('editModal');
     const deleteModal = document.getElementById('deleteModal');
+    const collectionsModal = document.getElementById('collectionsModal');
 
     // procurar rating apenas dentro do modal de edição para evitar conflitos com outras páginas
     const ratingInput = editModal ? editModal.querySelector('#nota') : null;
@@ -33,8 +35,10 @@ function getUIElements() {
     return {
         editModal,
         deleteModal,
+        collectionsModal,
         openEditBtn: document.querySelector('[data-action="open-edit-modal"]'),
         openDeleteBtn: document.querySelector('[data-action="open-delete-modal"]'),
+        openCollectionsBtn: document.querySelector('[data-action="open-collections-modal"]'),
         openPosterSelectorBtn: document.querySelector('[data-action="open-poster-selector"]'),
         openBackdropSelectorBtn: document.querySelector('[data-action="open-backdrop-selector"]'),
         shareBtn: document.querySelector('[data-action="share-movie"]'),
@@ -60,8 +64,13 @@ function bindDeleteModal(ui) {
     ui.openDeleteBtn.addEventListener('click', () => openModal(ui.deleteModal));
 }
 
+function bindCollectionsModal(ui) {
+    if (!ui.openCollectionsBtn || !ui.collectionsModal) return;
+    ui.openCollectionsBtn.addEventListener('click', () => openModal(ui.collectionsModal));
+}
+
 function bindGlobalModalClose(ui) {
-    const modals = [ui.editModal, ui.deleteModal].filter(Boolean);
+    const modals = [ui.editModal, ui.deleteModal, ui.collectionsModal].filter(Boolean);
 
     // Clique fora do conteúdo (fechar)
     modals.forEach(modal => {

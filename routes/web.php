@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiscoverController;
+use App\Http\Controllers\EstatisticasController;
 use App\Http\Controllers\FilmeController;
 use App\Http\Controllers\FilmeDoDiaController;
 use App\Http\Controllers\ShareController;
@@ -26,6 +27,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
+    Route::get('/estatisticas', [EstatisticasController::class, 'index'])
+        ->name('estatisticas.index');
+
     /*
     | Biblioteca / Filmes
     */
@@ -36,6 +40,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/colecoes/{id}', [ColecaoController::class, 'show'])->name('colecoes.show');
     Route::post('/colecoes/{id}/filmes', [ColecaoController::class, 'addMovie'])->name('colecoes.filmes.store');
     Route::delete('/colecoes/{id}/filmes/{filmeId}', [ColecaoController::class, 'removeMovie'])->name('colecoes.filmes.destroy');
+    Route::post('/filmes/{filmeId}/colecoes', [ColecaoController::class, 'syncMovieCollections'])->name('filmes.colecoes.sync');
 
     Route::get('/biblioteca/buscar', [FilmeController::class, 'buscarBiblioteca'])
         ->name('filmes.buscarBiblioteca');

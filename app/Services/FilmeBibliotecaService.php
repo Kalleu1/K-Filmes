@@ -174,4 +174,30 @@ class FilmeBibliotecaService
             'date' => $movie ? date('d/m/Y', strtotime($movie->data_assistida)) : '-',
         ];
     }
+
+    public function getUserLibraryStatusByTmdbIds(int $userId, array $tmdbIds): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $tmdbIds),
+            static fn (int $id): bool => $id > 0
+        )));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return Filme::where('user_id', $userId)
+            ->whereIn('tmdb_id', $ids)
+            ->get(['id', 'tmdb_id', 'assistido', 'nota'])
+            ->mapWithKeys(function (Filme $filme): array {
+                return [
+                    (int) $filme->tmdb_id => [
+                        'id' => (int) $filme->id,
+                        'assistido' => (bool) $filme->assistido,
+                        'nota' => $filme->nota !== null ? (float) $filme->nota : null,
+                    ],
+                ];
+            })
+            ->all();
+    }
 }

@@ -9,6 +9,7 @@ export default function initMovieDetails() {
 
     bindWatchedModal(ui);
     bindDeleteModal(ui);
+    bindCollectionsModal(ui);
     bindCloseButtons(ui);
     bindRating(ui);
     bindPosterSelector(ui);
@@ -18,13 +19,16 @@ export default function initMovieDetails() {
 function getUIElements() {
     const watchedModal = document.getElementById('watchedModal');
     const deleteModal = document.getElementById('deleteModal');
+    const collectionsModal = document.getElementById('collectionsModal');
 
     return {
         watchedModal,
         deleteModal,
+        collectionsModal,
 
         openWatchedBtn: document.querySelector('[data-action="open-watched-modal"]'),
         openDeleteBtn: document.querySelector('[data-action="open-delete-modal"]'),
+        openCollectionsBtn: document.querySelector('[data-action="open-collections-modal"]'),
         openPosterSelectorBtn: document.querySelector('[data-action="open-poster-selector"]'),
 
         closeBtns: document.querySelectorAll('[data-action="close-modal"]'),
@@ -45,6 +49,7 @@ function openModal(modal) {
 }
 
 function closeModal(modal) {
+    if (!modal) return;
     modal.classList.remove('active');
     document.body.style.overflow = 'auto';
 }
@@ -69,6 +74,16 @@ function bindDeleteModal(ui) {
     bindOverlayClose(ui.deleteModal);
 }
 
+function bindCollectionsModal(ui) {
+    if (!ui.openCollectionsBtn || !ui.collectionsModal) return;
+
+    ui.openCollectionsBtn.addEventListener('click', () => {
+        openModal(ui.collectionsModal);
+    });
+
+    bindOverlayClose(ui.collectionsModal);
+}
+
 function bindOverlayClose(modal) {
     modal.addEventListener('click', (e) => {
         if (e.target === modal) {
@@ -82,6 +97,7 @@ function bindCloseButtons(ui) {
         btn.addEventListener('click', () => {
             closeModal(ui.watchedModal);
             closeModal(ui.deleteModal);
+            closeModal(ui.collectionsModal);
         });
     });
 
@@ -89,6 +105,7 @@ function bindCloseButtons(ui) {
         if (e.key === 'Escape') {
             closeModal(ui.watchedModal);
             closeModal(ui.deleteModal);
+            closeModal(ui.collectionsModal);
         }
     });
 }

@@ -582,6 +582,28 @@
 }
 
 /* ===== GRID DE ESTATÍSTICAS DO PAINEL ===== */
+.dashboard-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.dashboard-section-link {
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0.9;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.dashboard-section-link:hover {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
 .dashboard_stats_grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

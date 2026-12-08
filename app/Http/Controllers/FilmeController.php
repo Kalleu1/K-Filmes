@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveTmdbFilmeRequest;
 use App\Http\Requests\UpdateFilmeRequest;
+use App\Models\Colecao;
 use App\Models\Filme;
 use App\Services\FilmeBibliotecaService;
 use App\Services\ColorThemeService;
@@ -101,14 +102,23 @@ class FilmeController extends Controller
 
 
 
+    $userColecoes = Colecao::where('user_id', Auth::id())
+        ->orderBy('nome')
+        ->get(['id', 'nome']);
+
+    $filmeColecaoIds = $filme->colecoes()
+        ->where('colecoes.user_id', Auth::id())
+        ->pluck('colecoes.id')
+        ->all();
+
     // Escolhe a view com base no status do filme
     if ($filme->assistido) {
         return view('filmes.show', compact(
-            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies','tmdbRating','colorThemeData'
+            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds'
         ));
     } else {
         return view('filmes.show_tmdb', compact(
-            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies','tmdbRating'
+            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'userColecoes', 'filmeColecaoIds'
         ));
     }
 }
@@ -234,13 +244,25 @@ class FilmeController extends Controller
         $filme = $this->userFilmesQuery()
             ->where('tmdb_id', $tmdb_id)
             ->first();
+
+        $userColecoes = Colecao::where('user_id', Auth::id())
+            ->orderBy('nome')
+            ->get(['id', 'nome']);
+
+        $filmeColecaoIds = $filme
+            ? $filme->colecoes()
+                ->where('colecoes.user_id', Auth::id())
+                ->pluck('colecoes.id')
+                ->all()
+            : [];
+
         $similarMovies = $this->tmdb->getSimilarMovies((int) $tmdb_id);
         $directorMovies = [];
         if ($director) {
             $directorMovies = $this->tmdb->getMoviesByDirector($director, 7);
         }
         return view('filmes.show_tmdb', compact(
-            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating'
+            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating', 'userColecoes', 'filmeColecaoIds'
         ));
     }
 
@@ -331,7 +353,7 @@ class FilmeController extends Controller
     }
 
     // Executa a pesquisa na TMDB
-    public function buscarTmdb(Request $request)
+    public function buscarTmdb(Request $request, FilmeBibliotecaService $bibliotecaService)
     {
         $query = $request->input('q');
 
@@ -349,6 +371,17 @@ class FilmeController extends Controller
 
         $results = collect($raw)->map(function ($r) {
             return (object) $this->tmdbMovieMapper->mapSearchResult($r);
+        });
+
+        $libraryStatuses = $bibliotecaService->getUserLibraryStatusByTmdbIds(
+            Auth::id(),
+            $results->pluck('tmdb_id')->all()
+        );
+
+        $results = $results->map(function ($item) use ($libraryStatuses) {
+            $item->library_status = $libraryStatuses[(int) ($item->tmdb_id ?? 0)] ?? null;
+
+            return $item;
         });
 
         $paginator = new LengthAwarePaginator(

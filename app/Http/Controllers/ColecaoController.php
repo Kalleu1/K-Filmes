@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Colecao;
 use App\Models\Filme;
+use App\Support\Toast\ToastMessages;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ColecaoController extends Controller
@@ -111,6 +114,50 @@ class ColecaoController extends Controller
         );
 
         return back()->with('success', 'Filme removido da coleção.');
+    }
+
+    public function syncMovieCollections(Request $request, int $filmeId): RedirectResponse|JsonResponse
+    {
+        $filme = Filme::where('user_id', Auth::id())->findOrFail($filmeId);
+
+        $validated = $request->validate([
+            'colecoes' => ['nullable', 'array'],
+            'colecoes.*' => ['integer'],
+        ]);
+
+        $selectedIds = Colecao::where('user_id', Auth::id())
+            ->whereIn('id', $validated['colecoes'] ?? [])
+            ->pluck('id')
+            ->all();
+
+        $currentIds = $filme->colecoes()
+            ->where('colecoes.user_id', Auth::id())
+            ->pluck('colecoes.id')
+            ->all();
+
+        $toDetach = array_values(array_diff($currentIds, $selectedIds));
+        if ($toDetach !== []) {
+            $filme->colecoes()->detach($toDetach);
+        }
+
+        $toAttach = array_values(array_diff($selectedIds, $currentIds));
+        foreach ($toAttach as $colecaoId) {
+            $nextPosition = (int) (DB::table('colecao_filme')
+                ->where('colecao_id', $colecaoId)
+                ->max('position') ?? -1) + 1;
+
+            $filme->colecoes()->attach($colecaoId, ['position' => $nextPosition]);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'collection_ids' => $selectedIds,
+                'toast' => ToastMessages::customPayload('success', 'Coleções do filme atualizadas.'),
+            ]);
+        }
+
+        return back()->with(ToastMessages::custom('success', 'Coleções do filme atualizadas.'));
     }
 
     private function ownedCollection(int $id): Colecao

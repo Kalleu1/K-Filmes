@@ -111,6 +111,14 @@
                             </button>
 
                             @if($filme)
+                                <button type="button"
+                                    class="btn-icon {{ !empty($filmeColecaoIds) ? 'has-collections' : '' }}"
+                                    data-action="open-collections-modal"
+                                    aria-label="Gerenciar coleções"
+                                    title="Adicionar a coleções">
+                                    <i class="fa-solid fa-folder-plus" aria-hidden="true"></i>
+                                </button>
+
                                 <button type="button" class="btn-icon" data-action="open-delete-modal" aria-label="Remover da biblioteca" title="Remover da biblioteca">
                                     <i class="fa-solid fa-trash" aria-hidden="true"></i>
                                 </button>
@@ -307,6 +315,15 @@
             </div>
         </div>
     </div>
+
+    @if($filme)
+        <x-movie-collections-modal
+            :filme="$filme"
+            :colecoes="$userColecoes ?? collect()"
+            :selectedIds="$filmeColecaoIds ?? []"
+            variant="tmdb"
+        />
+    @endif
 
     <x-poster-selector />
 

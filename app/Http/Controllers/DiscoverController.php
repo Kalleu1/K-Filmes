@@ -2,32 +2,46 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FilmeBibliotecaService;
 use App\Services\TMDBService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class DiscoverController extends Controller
 {
     /**
      * Exibe a página principal de descoberta com base nas coleções configuradas.
-     *
-     * @param TMDBService $tmdb
-     * @return \Illuminate\View\View
      */
-    public function index(TMDBService $tmdb)
+    public function index(TMDBService $tmdb, FilmeBibliotecaService $bibliotecaService)
     {
         // Ler coleções do arquivo de configuração
         $collectionsConfig = config('discover_collections.collections', []);
         $batched = $tmdb->getPaginatedCollectionsBatch($collectionsConfig, 1);
         $collections = [];
+        $allTmdbIds = [];
 
         foreach ($collectionsConfig as $key => $config) {
             $paginatedData = $batched[$key] ?? ['results' => []];
             $movies = array_slice($tmdb->normalizeMovies($paginatedData['results']), 0, 10);
 
+            foreach ($movies as $movie) {
+                if (!empty($movie->tmdb_id)) {
+                    $allTmdbIds[] = (int) $movie->tmdb_id;
+                }
+            }
+
             $collections[] = array_merge($config, [
-                'movies' => $movies
+                'movies' => $movies,
             ]);
         }
+
+        $libraryStatuses = $bibliotecaService->getUserLibraryStatusByTmdbIds(Auth::id(), $allTmdbIds);
+        foreach ($collections as &$collection) {
+            foreach ($collection['movies'] as $movie) {
+                $movie->library_status = $libraryStatuses[(int) ($movie->tmdb_id ?? 0)] ?? null;
+            }
+        }
+        unset($collection);
 
         // Obter os gêneros do TMDB para a barra de tags rápidas
         $genres = $tmdb->getGenres();
@@ -37,13 +51,8 @@ class DiscoverController extends Controller
 
     /**
      * Exibe a visualização de grid completo de uma coleção/gênero.
-     *
-     * @param string|int $id
-     * @param Request $request
-     * @param TMDBService $tmdb
-     * @return \Illuminate\View\View|\Illuminate\Http\JsonResponse
      */
-    public function collection($id, Request $request, TMDBService $tmdb)
+    public function collection($id, Request $request, TMDBService $tmdb, FilmeBibliotecaService $bibliotecaService)
     {
         $page = (int) $request->input('page', 1);
         $isGenre = is_numeric($id);
@@ -63,7 +72,7 @@ class DiscoverController extends Controller
                 'type' => 'genre',
                 'params' => [
                     'genre_id' => (int) $id,
-                ]
+                ],
             ];
         }
 
@@ -78,9 +87,16 @@ class DiscoverController extends Controller
         $movies = $tmdb->normalizeMovies($paginatedData['results']);
         $totalPages = (int) $paginatedData['total_pages'];
 
+        $tmdbIds = array_map(static fn ($movie) => (int) ($movie->tmdb_id ?? 0), $movies);
+        $libraryStatuses = $bibliotecaService->getUserLibraryStatusByTmdbIds(Auth::id(), $tmdbIds);
+        foreach ($movies as $movie) {
+            $movie->library_status = $libraryStatuses[(int) ($movie->tmdb_id ?? 0)] ?? null;
+        }
+
         // Responder à paginação progressiva AJAX
         if ($request->ajax()) {
             $html = view('discover.partials.movie-grid-items', compact('movies'))->render();
+
             return response()->json([
                 'html' => $html,
                 'page' => $page,

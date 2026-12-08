@@ -123,6 +123,16 @@
                         </li>
 
                         <li class="nav-item">
+                            <a href="{{ route('estatisticas.index') }}"
+                               class="nav-link {{ request()->routeIs('estatisticas.*') ? 'nav-link--active' : '' }}"
+                               @if(request()->routeIs('estatisticas.*')) aria-current="page" @endif>
+                                <div class="nav-icon"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></div>
+                                <span class="nav-text">Estatísticas</span>
+                                <div class="nav-glow"></div>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
                             <a href="{{ route('profile.edit') }}"
                                class="nav-link {{ request()->routeIs('profile.*') ? 'nav-link--active' : '' }}"
                                @if(request()->routeIs('profile.*')) aria-current="page" @endif>

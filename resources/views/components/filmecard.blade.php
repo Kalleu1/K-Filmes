@@ -1,21 +1,44 @@
 @php
     $movieId = '';
+    $libraryStatus = null;
     if (isset($filme)) {
         if (is_object($filme)) {
             $movieId = $filme->tmdb_id ?? $filme->id ?? '';
+            $libraryStatus = $filme->library_status ?? null;
         } elseif (is_array($filme)) {
             $movieId = $filme['tmdb_id'] ?? $filme['id'] ?? '';
+            $libraryStatus = $filme['library_status'] ?? null;
         }
+    }
+
+    $cardHref = '#';
+    if (isset($filme->id)) {
+        $cardHref = route('filmes.show', $filme->id);
+    } elseif (is_array($libraryStatus) && !empty($libraryStatus['assistido']) && !empty($libraryStatus['id'])) {
+        $cardHref = route('filmes.show', $libraryStatus['id']);
+    } elseif (isset($filme->tmdb_id)) {
+        $cardHref = route('filmes.showTmdb', $filme->tmdb_id);
     }
 @endphp
 <div class="filme-card" data-movie-id="{{ $movieId }}"> {{-- Poster --}}
 
     @if(in_array('poster', $campos))
-        <a href="{{ 
-            isset($filme->id) 
-                ? route('filmes.show', $filme->id) 
-                : (isset($filme->tmdb_id) ? route('filmes.showTmdb', $filme->tmdb_id) : '#') 
-        }}">
+        @if(is_array($libraryStatus))
+            @if(!empty($libraryStatus['assistido']))
+                <span class="library-status-badge library-status-badge--watched" title="Assistido">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    @if($libraryStatus['nota'] !== null)
+                        <span>{{ number_format($libraryStatus['nota'], 1) }}</span>
+                    @endif
+                </span>
+            @else
+                <span class="library-status-badge library-status-badge--saved" title="Na sua biblioteca">
+                    <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+                </span>
+            @endif
+        @endif
+
+        <a href="{{ $cardHref }}">
             <img 
                 src="{{ $filme->poster_url ?? asset('imgs/poster-placeholder.svg') }}" 
                 alt="{{ $filme->nome ?? 'Sem título' }}" 

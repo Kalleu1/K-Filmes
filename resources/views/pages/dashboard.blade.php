@@ -113,7 +113,10 @@
             
 
             <section class="dashboard_section">
-                <h3 class="dashboard_section_title">📊 Minhas Estatísticas</h3>
+                <div class="dashboard-section-header">
+                    <h3 class="dashboard_section_title">📊 Minhas Estatísticas</h3>
+                    <a href="{{ route('estatisticas.index') }}" class="dashboard-section-link">Ver retrospectiva &rarr;</a>
+                </div>
                 
                 <div class="dashboard_stats_grid">
                     <div class="stat-card stat-card--dashboard stat-primary">

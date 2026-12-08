@@ -1,4 +1,5 @@
 .filme-card {
+  position: relative;
   background-color: var(--surface-2, #1c1c23);
   border-radius: 12px;
   overflow: hidden;
@@ -77,4 +78,34 @@
     /* Aumentar breathing room */
     aspect-ratio: 2 / 3;
   }
+}
+
+.library-status-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.library-status-badge--watched {
+  background: rgba(16, 185, 129, 0.9);
+  color: #062118;
+}
+
+.library-status-badge--saved {
+  background: rgba(15, 15, 20, 0.85);
+  border: 1px solid rgba(255, 215, 0, 0.65);
+  color: var(--color-primary);
 }

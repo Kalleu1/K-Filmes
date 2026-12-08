@@ -58,17 +58,35 @@
                                 'ano' => !empty($result->release_date)
                                     ? substr($result->release_date, 0, 4)
                                     : 'Desconhecido',
+                                'library_status' => $result->library_status ?? null,
                             ];
+                            $cardUrl = (!empty($filme->library_status['assistido']) && !empty($filme->library_status['id']))
+                                ? route('filmes.show', $filme->library_status['id'])
+                                : route('filmes.showTmdb', $filme->tmdb_id);
                         @endphp
 
                         {{-- Card de filme customizado para busca --}}
                         <div class="search-movie-card">
-                            <a href="{{ route('filmes.showTmdb', $filme->tmdb_id) }}"
+                            <a href="{{ $cardUrl }}"
                                 class="movie-link"
                                 data-loading>
                             
                             <div class="movie-poster-container">
-                                <img src="{{ $filme->poster_url }}" alt="{{ $filme->nome }}" class="movie-poster">
+                                @if(is_array($filme->library_status))
+                                    @if(!empty($filme->library_status['assistido']))
+                                        <span class="library-status-badge library-status-badge--watched" title="Assistido">
+                                            <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                            @if($filme->library_status['nota'] !== null)
+                                                <span>{{ number_format($filme->library_status['nota'], 1) }}</span>
+                                            @endif
+                                        </span>
+                                    @else
+                                        <span class="library-status-badge library-status-badge--saved" title="Na sua biblioteca">
+                                            <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+                                        </span>
+                                    @endif
+                                @endif
+                                <img src="{{ $filme->poster_url }}" alt="{{ $filme->nome }}" class="movie-poster" loading="lazy" decoding="async">
                                 <div class="movie-overlay">
                                     <span class="view-details">Ver Detalhes</span>
                                 </div>
