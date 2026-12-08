@@ -1,5 +1,8 @@
 @extends('layouts.base')
-@include('components.header')
+
+@section('header')
+    @include('components.header')
+@endsection
 
 @section('content')
 <main class="collections-page collections-show-page">
@@ -38,7 +41,7 @@
                     @foreach($colecao->filmes as $filme)
                         <article class="collection-film">
                             <a href="{{ route('filmes.show', $filme) }}" class="collection-film__poster">
-                                <img src="{{ $filme->poster_url ?: asset('img/poster-placeholder.png') }}" alt="Poster de {{ $filme->nome }}">
+                                <img src="{{ $filme->poster_url ?: asset('imgs/poster-placeholder.svg') }}" alt="Poster de {{ $filme->nome }}">
                             </a>
                             <div class="collection-film__info">
                                 <span class="collection-film__number">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>

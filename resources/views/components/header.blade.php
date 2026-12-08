@@ -1,6 +1,6 @@
 <header class="header">
     <div class="header-left">
-        <a href="{{ route('dashboard') }}"> <img src="{{asset('/imgs/logo_K-Notas.png')}}" alt="Logo nao encontrada"> </a>
+        <a href="{{ route('dashboard') }}"> <img src="{{asset('/imgs/logo_K-Notas.png')}}" alt="K-Filmes"> </a>
     </div>
 
     <div class="header-center">

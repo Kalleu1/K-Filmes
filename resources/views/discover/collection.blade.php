@@ -1,5 +1,8 @@
 @extends('layouts.base')
-@include('components.header')
+
+@section('header')
+    @include('components.header')
+@endsection
 
 @push('styles')
     @vite('resources/css/pages/discover.css')

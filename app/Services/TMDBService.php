@@ -71,6 +71,11 @@ class TMDBService
         return $resp->successful() ? $resp->json() : null;
     }
 
+    public function discoverMovies(array $params = []): ?array
+    {
+        return $this->get('discover/movie', $params);
+    }
+
     //PADRONIZAÇÃO
 
     public function normalizeMovie(array|object $movie): object

@@ -1,5 +1,8 @@
 @extends('layouts.base')
-@include('components.header')
+
+@section('header')
+    @include('components.header')
+@endsection
 
 @section('content')
 <div class="search-page">
@@ -51,7 +54,7 @@
                                 'nome' => $result->nome ?? 'Sem título',
                                 'poster_url' => !empty($result->poster_url)
                                     ? $result->poster_url
-                                    : asset('img/poster-placeholder.png'),
+                                    : asset('imgs/poster-placeholder.svg'),
                                 'ano' => !empty($result->release_date)
                                     ? substr($result->release_date, 0, 4)
                                     : 'Desconhecido',

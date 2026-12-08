@@ -1,5 +1,8 @@
 @extends('layouts.base')
-@include('components.header')
+
+@section('header')
+    @include('components.header')
+@endsection
 
 @section('content')
 <main class="library-page">

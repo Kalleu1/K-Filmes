@@ -80,16 +80,15 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/tmdb/movie/{tmdb_id}/backdrops', [FilmeController::class, 'getBackdrops'])
         ->name('filmes.tmdb.backdrops');
 
-    Route::get('/test-backdrop-selector', function () {
-        return view('test-backdrop-selector');
-    })->name('filmes.test-backdrop-selector');
+    if (app()->environment('local')) {
+        Route::get('/test-backdrop-selector', function () {
+            return view('test-backdrop-selector');
+        })->name('filmes.test-backdrop-selector');
 
-
-
-    Route::get('/test-poster-selector', function () {
-        return view('test-poster-selector');
-    })->name('filmes.test-poster-selector');
-
+        Route::get('/test-poster-selector', function () {
+            return view('test-poster-selector');
+        })->name('filmes.test-poster-selector');
+    }
 
     /*
     | Compartilhamento (Share)
@@ -102,9 +101,6 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/filmes/{id}/share-render', [ShareController::class, 'render'])
         ->name('filme.share.render');
-
-    Route::get('/filmes/{id}/share-image', [ShareController::class, 'gerarShareImage'])
-        ->name('filmes.share-image');
 
     /*
     | Filme do Dia

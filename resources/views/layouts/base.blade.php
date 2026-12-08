@@ -23,8 +23,7 @@
             />
     </head>
     <body class="@auth has-mobile-bottom-nav @endauth">
-        
-        
+        @yield('header')
 
         @if (isset($slot))
             {{ $slot }}

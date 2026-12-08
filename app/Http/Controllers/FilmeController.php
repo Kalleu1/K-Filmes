@@ -32,13 +32,7 @@ class FilmeController extends Controller
      */
         public function index()
         {
-            
-
-            $filmes = $this->userFilmesQuery()
-                ->orderBy('created_at', 'desc')
-                ->get();
-
-            return view('filmes.index', compact('filmes'));
+            return redirect()->route('filmes.biblioteca');
         }
 
 
@@ -56,6 +50,7 @@ class FilmeController extends Controller
     $genres = null;
     $posterUrl = null;
     $backdropUrl = null;
+    $tmdbRating = null;
     $similarMovies = [];
     $directorMovies = [];
 
@@ -129,7 +124,8 @@ class FilmeController extends Controller
     public function edit(Filme $filme)
     {
         $this->authorize('update', $filme);
-        return view('filmes.edit', compact('filme'));
+
+        return redirect()->route('filmes.show', $filme);
     }
 
     /**
@@ -186,16 +182,14 @@ class FilmeController extends Controller
 
         public function toggleFavorito(Request $request, $id)
         {
-           $filme = $this->findUserFilmeOrFail($id);
+            $filme = $this->findUserFilmeOrFail($id);
 
-
-            // Atualiza o campo favorito com base no que veio no request
-            $filme->favorito = $request->input('favorito') ? 1 : 0;
+            $filme->favorito = $request->boolean('favorito');
             $filme->save();
 
             return response()->json([
                 'success' => true,
-                'favorito' => $filme->favorito
+                'favorito' => (bool) $filme->favorito,
             ]);
         }
 
@@ -246,11 +240,12 @@ class FilmeController extends Controller
             ->where('tmdb_id', $tmdb_id)
             ->first();
         $similarMovies = $this->tmdb->getSimilarMovies((int) $tmdb_id);
+        $directorMovies = [];
         if ($director) {
-                $directorMovies = $this->tmdb->getMoviesByDirector($director, 7);
-            }
+            $directorMovies = $this->tmdb->getMoviesByDirector($director, 7);
+        }
         return view('filmes.show_tmdb', compact(
-            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies','tmdbRating'
+            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating'
         ));
     }
 
@@ -291,40 +286,47 @@ class FilmeController extends Controller
             ->with($toast);
     }
 
-    public function assistidos(Filme $filme)
+    public function assistidos()
     {
-
-        if ($filme->user_id !== Auth::id()) {
-        abort(403);
+        return redirect()->route('filmes.biblioteca', ['assistido' => 1]);
     }
-        return view('filmes.show', compact('filme'));
-    }
-
 
     public function naoAssistidos()
     {
-        $filmes = $this->userFilmesQuery()
-                ->where('assistido', false)
-                        ->orderBy('nome') // opcional: ordenar por título
-                        ->get();
-
-        return view('filmes.naoAssistidos', compact('filmes'));
+        return redirect()->route('filmes.biblioteca', ['assistido' => 0]);
     }
 
-        public function marcarAssistido(Request $request, $id)
-        {
-            $filme = $this->findUserFilmeOrFail($id);
+    public function marcarAssistido(Request $request, $id)
+    {
+        $filme = $this->findUserFilmeOrFail($id);
 
+        $validated = $request->validate([
+            'nota' => 'nullable|numeric|min:0|max:10',
+            'comentarios' => 'nullable|string|max:5000',
+            'comentario' => 'nullable|string|max:5000',
+            'data_assistida' => 'nullable|date',
+            'data_visualizacao' => 'nullable|date',
+            'plataforma' => 'nullable|string|max:255',
+        ]);
 
-            $filme->assistido = true;
-            $filme->nota = $request->input('nota');
-            $filme->comentario = $request->input('comentario');
-            $filme->data_visualizacao = $request->input('data_visualizacao');
-            $filme->save();
+        $filme->assistido = true;
+        $filme->nota = $validated['nota'] ?? $filme->nota;
+        $filme->comentarios = $validated['comentarios']
+            ?? $validated['comentario']
+            ?? $filme->comentarios;
+        $filme->data_assistida = $validated['data_assistida']
+            ?? $validated['data_visualizacao']
+            ?? $filme->data_assistida;
 
-            return redirect()->route('filmes.show', $filme->id)
-                            ->with(ToastMessages::markedAsWatched());
+        if (array_key_exists('plataforma', $validated)) {
+            $filme->plataforma = $validated['plataforma'];
         }
+
+        $filme->save();
+
+        return redirect()->route('filmes.show', $filme->id)
+            ->with(ToastMessages::markedAsWatched());
+    }
 
 
     // Tela inicial da busca

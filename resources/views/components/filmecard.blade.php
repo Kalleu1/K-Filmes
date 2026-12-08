@@ -17,7 +17,7 @@
                 : (isset($filme->tmdb_id) ? route('filmes.showTmdb', $filme->tmdb_id) : '#') 
         }}">
             <img 
-                src="{{ $filme->poster_url ?? asset('img/poster-placeholder.png') }}" 
+                src="{{ $filme->poster_url ?? asset('imgs/poster-placeholder.svg') }}" 
                 alt="{{ $filme->nome ?? 'Sem título' }}" 
                 class="filme-poster"
             >

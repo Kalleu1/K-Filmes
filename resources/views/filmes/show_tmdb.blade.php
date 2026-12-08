@@ -16,7 +16,7 @@
                 {{-- Poster e informações principais --}}
                 <div class="tmdb-movie-hero">
                     <div class="tmdb-movie-poster-container" style="position: relative;">
-                        <img src="{{ ($filme && $filme->poster) ? $filme->poster_url : ($posterUrl ?? asset('img/poster-placeholder.png')) }}" 
+                        <img src="{{ ($filme && $filme->poster) ? $filme->poster_url : ($posterUrl ?? asset('imgs/poster-placeholder.svg')) }}" 
                             alt="Poster de {{ $tmdbData['title'] ?? 'Sem título' }}" 
                             class="tmdb-movie-poster">
 

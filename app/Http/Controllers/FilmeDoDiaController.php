@@ -25,7 +25,9 @@ class FilmeDoDiaController extends Controller
             ->inRandomOrder()
             ->first();
 
-        $placeholderPoster = $randomFilme ? $randomFilme->poster : asset('images/placeholder-poster.png');
+        $placeholderPoster = ($randomFilme && $randomFilme->poster_url)
+            ? $randomFilme->poster_url
+            : asset('imgs/poster-placeholder.svg');
 
         // Gêneros da biblioteca do próprio usuário
         $allGenres = Filme::doUsuario()
@@ -81,7 +83,7 @@ class FilmeDoDiaController extends Controller
                     return [
                         'id' => $filme->id,
                         'titulo' => $filme->nome,
-                        'poster' => $filme->poster ?? asset('images/placeholder-poster.png'),
+                        'poster' => $filme->poster_url ?? asset('imgs/poster-placeholder.svg'),
                     ];
                 })->values();
             } else {
@@ -125,11 +127,11 @@ class FilmeDoDiaController extends Controller
                         $params['primary_release_year'] = $ano;
                     }
                     
-                    $response = $tmdbService->get('discover/movie', $params);
+                    $response = $tmdbService->discoverMovies($params);
                     $resultsList = $response['results'] ?? [];
                     if (empty($resultsList)) {
                         $params['page'] = 1;
-                        $response = $tmdbService->get('discover/movie', $params);
+                        $response = $tmdbService->discoverMovies($params);
                         $resultsList = $response['results'] ?? [];
                     }
 
@@ -142,8 +144,8 @@ class FilmeDoDiaController extends Controller
                         'id' => $isObj ? $filme->tmdb_id : $filme['id'],
                         'titulo' => $isObj ? $filme->nome : ($filme['title'] ?? 'Sem título'),
                         'poster' => $isObj 
-                            ? ($filme->poster_url ?? asset('images/placeholder-poster.png'))
-                            : (isset($filme['poster_path']) ? $tmdbService->getImageUrl($filme['poster_path'], 'w500') : asset('images/placeholder-poster.png')),
+                            ? ($filme->poster_url ?? asset('imgs/poster-placeholder.svg'))
+                            : (isset($filme['poster_path']) ? $tmdbService->getImageUrl($filme['poster_path'], 'w500') : asset('imgs/poster-placeholder.svg')),
                     ];
                 })->values();
             }
@@ -186,7 +188,7 @@ class FilmeDoDiaController extends Controller
                 'fonte' => 'biblioteca',
                 'id' => $filme->id,
                 'nome' => $filme->nome,
-                'poster' => $filme->poster ?? asset('images/placeholder-poster.png'),
+                'poster' => $filme->poster_url ?? asset('imgs/poster-placeholder.svg'),
             ]);
         } else {
             // TMDB
@@ -235,15 +237,15 @@ class FilmeDoDiaController extends Controller
                     'fonte' => 'tmdb',
                     'id' => $filme->tmdb_id,
                     'nome' => $filme->nome,
-                    'poster' => $filme->poster_url ?? asset('images/placeholder-poster.png'),
+                    'poster' => $filme->poster_url ?? asset('imgs/poster-placeholder.svg'),
                 ]);
             } else {
                 $params['page'] = rand(1, 15);
-                $response = $tmdbService->get('discover/movie', $params);
+                $response = $tmdbService->discoverMovies($params);
                 $results = $response['results'] ?? [];
                 if (empty($results)) {
                     $params['page'] = 1;
-                    $response = $tmdbService->get('discover/movie', $params);
+                    $response = $tmdbService->discoverMovies($params);
                     $results = $response['results'] ?? [];
                 }
 
@@ -262,7 +264,7 @@ class FilmeDoDiaController extends Controller
                     'nome' => $filme['title'] ?? 'Sem título',
                     'poster' => isset($filme['poster_path'])
                         ? $tmdbService->getImageUrl($filme['poster_path'], 'w500')
-                        : asset('images/placeholder-poster.png'),
+                        : asset('imgs/poster-placeholder.svg'),
                 ]);
             }
         }

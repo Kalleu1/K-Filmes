@@ -1,5 +1,8 @@
 @extends('layouts.base')
-@include('components.header')
+
+@section('header')
+    @include('components.header')
+@endsection
 
 @section('content')
     <div class="dashboard">
@@ -43,7 +46,7 @@
                             @else
                                 {{-- Fallback para filmes sem imagem responsiva --}}
                                 <img 
-                                    src="{{ $filme->poster_banner_url ?? asset('imgs/no-poster.jpg') }}"
+                                    src="{{ $filme->poster_banner_url ?? asset('imgs/poster-placeholder.svg') }}"
                                     alt="Banner de {{ $filme->nome }}" 
                                     class="hero-poster">
                             @endif
@@ -51,7 +54,9 @@
 
                         <div class="hero-info">
                             <h2 class="hero-title">{{ $filme->nome }}</h2>
-                            <p class="hero-rating">⭐  {{ $filme->nota }}/10</p>
+                            @if($filme->nota)
+                                <p class="hero-rating">⭐ {{ number_format($filme->nota, 1) }}/10</p>
+                            @endif
                             <p class="hero-meta">{{ $filme->genero }} | {{ $filme->diretor }}</p>
                         </div>
                     </div>

@@ -1,3 +1,5 @@
+import Toast from '../components/toastComp/Toast';
+
 export default function InitBiblioteca() {
     const root = document.querySelector('.library-page') || document.getElementById('library-page');
     if (!root) return;
@@ -66,29 +68,47 @@ export default function InitBiblioteca() {
 // Função para favoritar/desfavoritar (aplica apenas em .favorite-btn)
 document.addEventListener('click', async e => {
     const btn = e.target.closest('.favorite-btn[data-filme-id]');
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
 
     const filmeId = btn.dataset.filmeId;
     const isFavorited = btn.classList.contains('favorited');
 
+    btn.disabled = true;
+
     try {
+        const csrfToken = document
+            .querySelector('meta[name="csrf-token"]')
+            ?.getAttribute('content');
+
         const response = await fetch(`/filmes/${filmeId}/favorito`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document
-                    .querySelector('meta[name="csrf-token"]')
-                    .getAttribute('content')
+                'Accept': 'application/json',
+                ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
             },
-            body: JSON.stringify({ favorito: !isFavorited })
+            body: JSON.stringify({ favorito: !isFavorited }),
         });
 
-        if (response.ok) {
-            btn.classList.toggle('favorited');
-        } else {
-            console.error('Falha ao atualizar favorito', response.status);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
         }
+
+        const data = await response.json();
+        const nextState = Boolean(data.favorito);
+        btn.classList.toggle('favorited', nextState);
+        btn.setAttribute('aria-pressed', String(nextState));
+        btn.setAttribute(
+            'aria-label',
+            nextState ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
+        );
     } catch (err) {
-        console.error(err);
+        console.error('Falha ao atualizar favorito', err);
+        Toast.show({
+            type: 'error',
+            message: 'Não foi possível atualizar favorito. Tente novamente.',
+        });
+    } finally {
+        btn.disabled = false;
     }
 });

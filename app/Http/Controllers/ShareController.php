@@ -11,6 +11,19 @@ use Spatie\Browsershot\Browsershot;
 
 class ShareController extends Controller
 {
+    private const ALLOWED_THEMES = [
+        'movie-backdrop',
+        'full-poster',
+        'custom-canvas',
+        'noir',
+        'deep-blue',
+        'amber-gold',
+        'emerald-night',
+        'crimson-velvet',
+        'golden-hour',
+        'quiet-light',
+    ];
+
     protected $tmdb;
 
     public function __construct(TMDBService $tmdb)
@@ -19,20 +32,114 @@ class ShareController extends Controller
         $this->tmdb = $tmdb;
     }
 
-    private function resolveBackdropUrl(Filme $filme, ?string $customUrl = null): string
+    private function resolveTheme(?string $theme): string
     {
-        if (!empty($customUrl)) {
-            return $customUrl;
+        if (is_string($theme) && in_array($theme, self::ALLOWED_THEMES, true)) {
+            return $theme;
         }
 
-        if (!empty($filme->poster_banner_url)) {
+        return 'movie-backdrop';
+    }
+
+    private function sanitizeImageUrl(?string $url): ?string
+    {
+        if (! is_string($url)) {
+            return null;
+        }
+
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $parts = parse_url($trimmed);
+        if (! is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+            return null;
+        }
+
+        $scheme = strtolower($parts['scheme']);
+        $host = strtolower($parts['host']);
+        $path = $parts['path'] ?? '';
+
+        if ($scheme === 'https' && $host === 'image.tmdb.org' && str_starts_with($path, '/t/p/')) {
+            return $trimmed;
+        }
+
+        $allowedLocalHosts = array_filter(array_unique([
+            strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST)),
+            strtolower((string) request()->getHost()),
+        ]));
+
+        if (
+            in_array($scheme, ['http', 'https'], true)
+            && in_array($host, $allowedLocalHosts, true)
+            && (str_starts_with($path, '/storage/') || str_starts_with($path, '/imgs/'))
+        ) {
+            return $trimmed;
+        }
+
+        return null;
+    }
+
+    private function extractShareParams(Request $request): array
+    {
+        $clamp = static fn (float $value, float $min, float $max): float => max($min, min($max, $value));
+
+        $bgType = $request->input('bg_type', 'backdrop');
+        $ratingStyle = $request->input('rating_style', 'number');
+
+        return [
+            'theme' => $this->resolveTheme($request->input('theme')),
+            'posterX' => $clamp((float) $request->input('poster_x', 50), 0.0, 100.0),
+            'posterY' => $clamp((float) $request->input('poster_y', 40), 0.0, 100.0),
+            'posterScale' => $clamp((float) $request->input('poster_scale', 1.0), 0.2, 2.0),
+            'titleX' => $clamp((float) $request->input('title_x', 50), 0.0, 100.0),
+            'titleY' => $clamp((float) $request->input('title_y', 85), 0.0, 100.0),
+            'bgBlur' => $clamp((float) $request->input('bg_blur', 6), 0.0, 30.0),
+            'bgBrightness' => $clamp((float) $request->input('bg_brightness', 0.68), 0.1, 2.0),
+            'titleScale' => $clamp((float) $request->input('title_scale', 1.0), 0.3, 3.0),
+            'ratingScale' => $clamp((float) $request->input('rating_scale', 1.0), 0.3, 3.0),
+            'bgType' => in_array($bgType, ['backdrop', 'poster'], true) ? $bgType : 'backdrop',
+            'showTitle' => filter_var($request->input('show_title', true), FILTER_VALIDATE_BOOLEAN),
+            'showRating' => filter_var($request->input('show_rating', true), FILTER_VALIDATE_BOOLEAN),
+            'ratingStyle' => in_array($ratingStyle, ['number', 'stars'], true) ? $ratingStyle : 'number',
+        ];
+    }
+
+    private function cleanupOldShares(): void
+    {
+        try {
+            $sharesDir = storage_path('app/public/shares');
+            if (! is_dir($sharesDir)) {
+                return;
+            }
+
+            $cutoff = time() - 86400;
+            foreach (glob($sharesDir . DIRECTORY_SEPARATOR . '*.png') ?: [] as $file) {
+                if (is_file($file) && @filemtime($file) < $cutoff) {
+                    @unlink($file);
+                }
+            }
+        } catch (\Throwable $e) {
+            // Limpeza de arquivos antigos nunca deve impedir a geração do Story
+        }
+    }
+
+    private function resolveBackdropUrl(Filme $filme, ?string $customUrl = null): string
+    {
+        $sanitizedCustom = $this->sanitizeImageUrl($customUrl);
+        if ($sanitizedCustom !== null) {
+            return $sanitizedCustom;
+        }
+
+        if (! empty($filme->poster_banner_url)) {
             return $filme->poster_banner_url;
         }
 
         if ($filme->tmdb_id) {
             try {
                 $tmdbData = $this->tmdb->getMovie((int) $filme->tmdb_id);
-                if (!empty($tmdbData['backdrop_path'])) {
+                if (! empty($tmdbData['backdrop_path'])) {
                     return $this->tmdb->getImageUrl($tmdbData['backdrop_path'], 'w1280');
                 }
             } catch (\Throwable $e) {
@@ -40,16 +147,17 @@ class ShareController extends Controller
             }
         }
 
-        return $filme->poster_url ?? asset('imgs/no-poster.jpg');
+        return $filme->poster_url ?? asset('imgs/poster-placeholder.svg');
     }
 
     private function resolvePosterUrl(Filme $filme, ?string $customUrl = null): string
     {
-        if (!empty($customUrl)) {
-            return $customUrl;
+        $sanitizedCustom = $this->sanitizeImageUrl($customUrl);
+        if ($sanitizedCustom !== null) {
+            return $sanitizedCustom;
         }
 
-        return $filme->poster_url ?? asset('imgs/no-poster.jpg');
+        return $filme->poster_url ?? asset('imgs/poster-placeholder.svg');
     }
 
     public function preview($id)
@@ -67,26 +175,11 @@ class ShareController extends Controller
     {
         $filme = Filme::doUsuario()->with('user')->findOrFail($id);
         $this->authorize('view', $filme);
-        
-        $theme = $request->input('theme', 'movie-backdrop');
+
+        $params = $this->extractShareParams($request);
+        $theme = $params['theme'];
         $backdropUrl = $this->resolveBackdropUrl($filme, $request->input('custom_backdrop_url'));
         $posterUrl = $this->resolvePosterUrl($filme, $request->input('custom_poster_url'));
-
-        // Coordenadas livres do Canvas Drag & Drop + Ajustes de Fundo
-        $posterX = (float) $request->input('poster_x', 50);
-        $posterY = (float) $request->input('poster_y', 40);
-        $posterScale = (float) $request->input('poster_scale', 1.0);
-        $titleX = (float) $request->input('title_x', 50);
-        $titleY = (float) $request->input('title_y', 85);
-
-        $bgBlur = (float) $request->input('bg_blur', 6);
-        $bgBrightness = (float) $request->input('bg_brightness', 0.68);
-        $titleScale = (float) $request->input('title_scale', 1.0);
-        $ratingScale = (float) $request->input('rating_scale', 1.0);
-        $bgType = $request->input('bg_type', 'backdrop');
-        $showTitle = filter_var($request->input('show_title', true), FILTER_VALIDATE_BOOLEAN);
-        $showRating = filter_var($request->input('show_rating', true), FILTER_VALIDATE_BOOLEAN);
-        $ratingStyle = $request->input('rating_style', 'number');
 
         // LISTA DE CSS FIXOS + TEMA DINAMICO
         $cssFiles = [
@@ -106,28 +199,37 @@ class ShareController extends Controller
         }
 
         // Renderiza a view Blade
-        $html = view('filmes.share-render', compact(
-            'filme', 'theme', 'backdropUrl', 'posterUrl',
-            'posterX', 'posterY', 'posterScale', 'titleX', 'titleY',
-            'bgBlur', 'bgBrightness', 'titleScale', 'ratingScale',
-            'bgType', 'showTitle', 'showRating', 'ratingStyle'
-        ))->render();
+        $html = view('filmes.share-render', [
+            'filme' => $filme,
+            'backdropUrl' => $backdropUrl,
+            'posterUrl' => $posterUrl,
+            ...$params,
+        ])->render();
 
         // Injeta o CSS
         $htmlWithCss = str_replace('</head>', "<style>{$cssContent}</style></head>", $html);
 
+        // Garante diretório e remove imagens antigas
+        Storage::disk('public')->makeDirectory('shares');
+        $this->cleanupOldShares();
+
         // Caminho final da imagem
-        $filename = "share_{$id}_" . time() . ".png";
+        $filename = "share_{$id}_" . time() . '.png';
         $path = storage_path("app/public/shares/{$filename}");
 
         try {
             // Gera a imagem usando Browsershot (540x960 @ 2x = 1080x1920 Full HD Story)
-            Browsershot::html($htmlWithCss)
-                ->setChromePath('/usr/bin/google-chrome')
+            $browsershot = Browsershot::html($htmlWithCss)
                 ->noSandbox()
                 ->windowSize(540, 960)
-                ->deviceScaleFactor(2)
-                ->save($path);
+                ->deviceScaleFactor(2);
+
+            $chromePath = config('services.browsershot.chrome_path');
+            if (! empty($chromePath)) {
+                $browsershot->setChromePath($chromePath);
+            }
+
+            $browsershot->save($path);
 
             return response()->json([
                 'success' => true,
@@ -149,30 +251,16 @@ class ShareController extends Controller
     {
         $filme = Filme::doUsuario()->with('user')->findOrFail($id);
         $this->authorize('view', $filme);
-        $theme = $request->input('theme', 'movie-backdrop');
+
+        $params = $this->extractShareParams($request);
         $backdropUrl = $this->resolveBackdropUrl($filme, $request->input('custom_backdrop_url'));
         $posterUrl = $this->resolvePosterUrl($filme, $request->input('custom_poster_url'));
 
-        $posterX = (float) $request->input('poster_x', 50);
-        $posterY = (float) $request->input('poster_y', 40);
-        $posterScale = (float) $request->input('poster_scale', 1.0);
-        $titleX = (float) $request->input('title_x', 50);
-        $titleY = (float) $request->input('title_y', 85);
-
-        $bgBlur = (float) $request->input('bg_blur', 6);
-        $bgBrightness = (float) $request->input('bg_brightness', 0.68);
-        $titleScale = (float) $request->input('title_scale', 1.0);
-        $ratingScale = (float) $request->input('rating_scale', 1.0);
-        $bgType = $request->input('bg_type', 'backdrop');
-        $showTitle = filter_var($request->input('show_title', true), FILTER_VALIDATE_BOOLEAN);
-        $showRating = filter_var($request->input('show_rating', true), FILTER_VALIDATE_BOOLEAN);
-        $ratingStyle = $request->input('rating_style', 'number');
-
-        return view('filmes.share-render', compact(
-            'filme', 'theme', 'backdropUrl', 'posterUrl',
-            'posterX', 'posterY', 'posterScale', 'titleX', 'titleY',
-            'bgBlur', 'bgBrightness', 'titleScale', 'ratingScale',
-            'bgType', 'showTitle', 'showRating', 'ratingStyle'
-        ));
+        return view('filmes.share-render', [
+            'filme' => $filme,
+            'backdropUrl' => $backdropUrl,
+            'posterUrl' => $posterUrl,
+            ...$params,
+        ]);
     }
 }

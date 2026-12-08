@@ -1,5 +1,9 @@
 @extends('layouts.base')
-@include('components.header')
+
+@section('header')
+    @include('components.header')
+@endsection
+
 @section('content')
 
 <div class="share-container">

@@ -23,7 +23,7 @@
                         
 
                         <img
-                            src="{{ $filme->poster ? $filme->poster_url : ($posterUrl ?? asset('img/poster-placeholder.png')) }}"
+                            src="{{ $filme->poster ? $filme->poster_url : ($posterUrl ?? asset('imgs/poster-placeholder.svg')) }}"
                             alt="Poster de {{ $filme->nome }}"
                             class="hero-poster">
 

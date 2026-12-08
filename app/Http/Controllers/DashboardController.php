@@ -3,64 +3,44 @@
 namespace App\Http\Controllers;
 
 use App\Models\Filme;
+use App\Services\FilmeBibliotecaService;
 use App\Services\TMDBService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    public function index(TMDBService $tmdb, \App\Services\FilmeBibliotecaService $bibliotecaService){
+    public function index(TMDBService $tmdb, FilmeBibliotecaService $bibliotecaService)
+    {
+        $stats = $bibliotecaService->getDashboardStats(Auth::id());
 
-    
-
-        //ESTATISTICAS RAPIDAS
+        // Estatísticas rápidas para o sidebar
         $totalFilmes = Filme::doUsuario()->count();
-
-        $totalAssistidos = Filme::doUsuario()
-            ->where('assistido', true)
-            ->count();
-
-        $mediaNotas = number_format(
-            Filme::doUsuario()->avg('nota'),
-            2,
-            '.',
-            '.'
-        );
-
+        $totalAssistidos = $stats['watched'];
+        $mediaNotas = number_format((float) $stats['average_rating'], 1, '.', '');
         $totalFavoritos = Filme::doUsuario()
             ->where('favorito', true)
             ->count();
 
-        
-        //BANNER
+        // Banner Hero
         $destaques = Filme::doUsuario()
             ->inRandomOrder()
             ->take(6)
             ->get()
-            ->map(function($filme) use ($tmdb) {
-                // Se o filme tem tmdb_id, busca as imagens responsivas
+            ->map(function ($filme) use ($tmdb) {
                 if ($filme->tmdb_id) {
                     $tmdbMovie = $tmdb->getMovie((int) $filme->tmdb_id);
                     if ($tmdbMovie) {
                         $filme->responsiveBackdrop = $tmdb->getResponsiveBackdrop($tmdbMovie);
                     }
                 }
+
                 return $filme;
             });
-        
-        // SEÇÕES DASHBOARD
-        $recentes = Filme::doUsuario()
-            ->orderBy('created_at','desc')
-            ->take(10)
-            ->get();
 
-        $topNotas = Filme::doUsuario()
-            ->orderBy('nota','desc')
-            ->take(10)
-            ->get();
-
+        // Seções Dashboard
         $melhoresAno = Filme::doUsuario()
             ->whereYear('data_assistida', now()->year)
+            ->whereNotNull('nota')
             ->orderBy('nota', 'desc')
             ->take(10)
             ->get();
@@ -71,26 +51,10 @@ class DashboardController extends Controller
             ->take(10)
             ->get();
 
-        $pioresAno = Filme::doUsuario()
-            ->orderBy('nota', 'asc')
-            ->take(10)
-            ->get();
-
-        $ultimoMes = Filme::doUsuario()
-            ->where('created_at', '>=', now()->subMonth())
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        $stats = $bibliotecaService->getDashboardStats(auth()->id());
-
-        return view('pages.dashboard',compact(
-            'recentes',
-            'topNotas',
+        return view('pages.dashboard', compact(
             'melhoresAno',
             'assistidosRecentemente',
             'destaques',
-            'pioresAno',
-            'ultimoMes',
             'totalFilmes',
             'totalAssistidos',
             'mediaNotas',
@@ -98,6 +62,4 @@ class DashboardController extends Controller
             'stats'
         ));
     }
-
-    
 }
