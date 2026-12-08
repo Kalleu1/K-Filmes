@@ -247,7 +247,17 @@ class EstatisticasService
                     return $ratingCmp;
                 }
 
-                return strcmp((string) $b->data_assistida, (string) $a->data_assistida);
+                $favCmp = (int) $b->favorito <=> (int) $a->favorito;
+                if ($favCmp !== 0) {
+                    return $favCmp;
+                }
+
+                $dateCmp = strcmp((string) $b->data_assistida, (string) $a->data_assistida);
+                if ($dateCmp !== 0) {
+                    return $dateCmp;
+                }
+
+                return strcasecmp((string) $a->nome, (string) $b->nome);
             })
             ->take(5)
             ->values();

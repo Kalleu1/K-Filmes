@@ -315,7 +315,7 @@
                         <div class="empty-icon">📚</div>
                         <h3>Nenhum filme encontrado</h3>
                         <p>
-                            @if(request()->hasAny(['q', 'genero', 'assistido', 'nota', 'plataforma', 'ano_lancamento', 'ordenacao']) && (request('q') || request('genero') || request('assistido') !== null || request('nota') || request('plataforma') || request('ano_lancamento') || request('ordenacao') !== 'recentes'))
+                            @if($hasActiveFilters)
                                 <a href="{{ route('filmes.biblioteca') }}" class="empty-link">Limpar filtros</a>
                             @else
                                 <a href="{{ route('filmes.busca') }}" class="empty-link">Busque filmes para adicionar</a>

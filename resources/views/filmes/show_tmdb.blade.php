@@ -13,11 +13,6 @@
             
 
             <div class="movieTmdb-content">
-                <div class="tmdb-topbar">
-                    <x-back-button context="icon" />
-                    <x-back-to-dashboard context="icon" />
-                </div>
-
                 {{-- Poster e informações principais --}}
                 <div class="tmdb-movie-hero">
                     <div class="tmdb-movie-poster-container" style="position: relative;">
@@ -141,6 +136,9 @@
                                     <i class="fa-solid fa-trash" aria-hidden="true"></i>
                                 </button>
                             @endif
+
+                            <x-back-button context="icon" />
+                            <x-back-to-dashboard context="icon" />
                         </div>
                         
                     </div>
@@ -159,35 +157,41 @@
                 {{-- Onde assistir no Brasil --}}
                 @php
                     $hasWatchProviders = !empty($watchProviders['flatrate'])
+                        || !empty($watchProviders['free'])
+                        || !empty($watchProviders['ads'])
                         || !empty($watchProviders['rent'])
                         || !empty($watchProviders['buy']);
                 @endphp
-                @if($hasWatchProviders)
+                @if(!empty($tmdbData))
                     <section class="tmdb-providers-section">
                         <div class="tmdb-providers-header">
                             <h2 class="section-title">Onde assistir (Brasil)</h2>
                             <span class="tmdb-providers-note">Disponibilidade informada pela TMDB / JustWatch</span>
                         </div>
 
-                        <div class="tmdb-provider-groups">
-                            @foreach(['flatrate' => 'Streaming', 'rent' => 'Alugar', 'buy' => 'Comprar'] as $groupKey => $groupLabel)
-                                @if(!empty($watchProviders[$groupKey]))
-                                    <div class="tmdb-provider-group">
-                                        <span class="tmdb-provider-group-label">{{ $groupLabel }}</span>
-                                        <ul class="tmdb-provider-list">
-                                            @foreach($watchProviders[$groupKey] as $provider)
-                                                <li class="tmdb-provider-item">
-                                                    @if(!empty($provider['logo_url']))
-                                                        <img src="{{ $provider['logo_url'] }}" alt="" loading="lazy" decoding="async">
-                                                    @endif
-                                                    <span>{{ $provider['name'] }}</span>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </div>
-                                @endif
-                            @endforeach
-                        </div>
+                        @if($hasWatchProviders)
+                            <div class="tmdb-provider-groups">
+                                @foreach(['flatrate' => 'Streaming', 'free' => 'Grátis', 'ads' => 'Grátis com anúncios', 'rent' => 'Alugar', 'buy' => 'Comprar'] as $groupKey => $groupLabel)
+                                    @if(!empty($watchProviders[$groupKey]))
+                                        <div class="tmdb-provider-group">
+                                            <span class="tmdb-provider-group-label">{{ $groupLabel }}</span>
+                                            <ul class="tmdb-provider-list">
+                                                @foreach($watchProviders[$groupKey] as $provider)
+                                                    <li class="tmdb-provider-item">
+                                                        @if(!empty($provider['logo_url']))
+                                                            <img src="{{ $provider['logo_url'] }}" alt="" loading="lazy" decoding="async">
+                                                        @endif
+                                                        <span>{{ $provider['name'] }}</span>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        @else
+                            <p class="tmdb-providers-empty">Nenhuma opção de streaming ou aluguel disponível no Brasil no momento.</p>
+                        @endif
                     </section>
                 @endif
 

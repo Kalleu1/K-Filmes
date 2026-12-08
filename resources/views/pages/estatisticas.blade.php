@@ -193,7 +193,10 @@
                     <div class="stats-highlights-grid">
                         @foreach($stats['highlights'] as $filme)
                             <div class="stats-highlight-item">
-                                <x-filmecard :filme="$filme" :campos="['poster']" />
+                                <div class="stats-highlight-poster">
+                                    <span class="stats-highlight-rank" aria-label="Posição {{ $loop->iteration }}">#{{ $loop->iteration }}</span>
+                                    <x-filmecard :filme="$filme" :campos="['poster']" />
+                                </div>
                                 <div class="stats-highlight-meta">
                                     <span class="stats-highlight-title" title="{{ $filme->nome }}">{{ $filme->nome }}</span>
                                     <span class="stats-highlight-score">⭐ {{ number_format($filme->nota, 1) }}</span>

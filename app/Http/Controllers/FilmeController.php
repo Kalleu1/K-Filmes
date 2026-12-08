@@ -111,7 +111,9 @@ class FilmeController extends Controller
         ->pluck('colecoes.id')
         ->all();
 
-    $watchProviders = $tmdbData ? $this->tmdbMovieMapper->extractWatchProviders($tmdbData) : ['link' => null, 'flatrate' => [], 'rent' => [], 'buy' => []];
+    $watchProviders = $tmdbData
+        ? $this->tmdbMovieMapper->extractWatchProviders($tmdbData)
+        : ['link' => null, 'flatrate' => [], 'free' => [], 'ads' => [], 'rent' => [], 'buy' => []];
     $trailer = $tmdbData ? $this->tmdbMovieMapper->extractTrailer($tmdbData) : null;
     $cast = $tmdbData ? $this->tmdbMovieMapper->extractCast($tmdbData) : [];
 

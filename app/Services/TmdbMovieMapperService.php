@@ -91,6 +91,8 @@ class TmdbMovieMapperService
             return [
                 'link' => null,
                 'flatrate' => [],
+                'free' => [],
+                'ads' => [],
                 'rent' => [],
                 'buy' => [],
             ];
@@ -99,6 +101,8 @@ class TmdbMovieMapperService
         return [
             'link' => $regionData['link'] ?? null,
             'flatrate' => $this->mapProviderGroup($regionData['flatrate'] ?? []),
+            'free' => $this->mapProviderGroup($regionData['free'] ?? []),
+            'ads' => $this->mapProviderGroup($regionData['ads'] ?? []),
             'rent' => $this->mapProviderGroup($regionData['rent'] ?? []),
             'buy' => $this->mapProviderGroup($regionData['buy'] ?? []),
         ];

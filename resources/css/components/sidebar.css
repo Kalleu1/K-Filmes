@@ -357,52 +357,9 @@
   cursor: pointer;
 }
 @media (max-width: 1023px) {
-  .dashboard-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard_sidebar {
-    position: fixed;
-    left: -100%;
-    overflow-y: auto;
-  overscroll-behavior: contain;
-  }
-
-  main {
-    margin-left: 0;
-  }
-}
-
-@media (max-width: 1024px) {
-
-.sidebar-toggle {
-  display: block;
-}
-
-.dashboard_sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-
-  height: 100dvh;
-  width: 73%;
-  max-width: 320px;
-
-  transform: translateX(-100%);
-  transition: transform 0.3s ease;
-
-  z-index: 1001;
-  border-radius: 0;
-}
-
-.dashboard_sidebar.is-open {
-  transform: translateX(0);
-}
-
-}
-
-@media (min-width: 1024px) {
+  .dashboard_sidebar,
+  .sidebar-overlay,
   .sidebar-toggle {
-    display: hidden;
+    display: none !important;
   }
 }

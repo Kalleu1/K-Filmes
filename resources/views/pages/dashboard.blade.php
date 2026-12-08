@@ -7,14 +7,13 @@
 @section('content')
     <div class="dashboard">
 
-        <div class="sidebar-overlay" data-sidebar-overlay></div>
-            {{-- Barra lateral --}}
-            <x-sidebar 
-                :totalFilmes="$totalFilmes"
-                :totalFavoritos="$totalFavoritos"
-                :totalAssistidos="$totalAssistidos"
-                :mediaNotas="$mediaNotas"
-            />
+        {{-- Barra lateral (desktop >= 1024px) --}}
+        <x-sidebar 
+            :totalFilmes="$totalFilmes"
+            :totalFavoritos="$totalFavoritos"
+            :totalAssistidos="$totalAssistidos"
+            :mediaNotas="$mediaNotas"
+        />
              
 
         <div class ="dashboard_main">

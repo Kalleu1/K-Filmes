@@ -3,7 +3,7 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
   :root {
     --mobile-bottom-nav-safe: calc(80px + env(safe-area-inset-bottom));
   }

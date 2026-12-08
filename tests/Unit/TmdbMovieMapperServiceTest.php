@@ -36,6 +36,13 @@ class TmdbMovieMapperServiceTest extends TestCase
                         ['provider_name' => 'Netflix', 'logo_path' => '/netflix.jpg'],
                         ['provider_name' => 'netflix', 'logo_path' => '/netflix2.jpg'],
                     ],
+                    'free' => [
+                        ['provider_name' => 'Pluto TV', 'logo_path' => '/pluto.jpg'],
+                    ],
+                    'ads' => [
+                        ['provider_name' => 'Mercado Play', 'logo_path' => '/mercado.jpg'],
+                        ['provider_name' => 'mercado play', 'logo_path' => '/mercado2.jpg'],
+                    ],
                     'rent' => [
                         ['provider_name' => 'Apple TV', 'logo_path' => '/apple.jpg'],
                     ],
@@ -48,12 +55,18 @@ class TmdbMovieMapperServiceTest extends TestCase
         $this->assertCount(1, $providers['flatrate']);
         $this->assertSame('Netflix', $providers['flatrate'][0]['name']);
         $this->assertSame('https://image.tmdb.org/t/p/w92/netflix.jpg', $providers['flatrate'][0]['logo_url']);
+        $this->assertCount(1, $providers['free']);
+        $this->assertSame('Pluto TV', $providers['free'][0]['name']);
+        $this->assertCount(1, $providers['ads']);
+        $this->assertSame('Mercado Play', $providers['ads'][0]['name']);
         $this->assertCount(1, $providers['rent']);
         $this->assertSame([], $providers['buy']);
 
         $missing = $mapper->extractWatchProviders([]);
         $this->assertNull($missing['link']);
         $this->assertSame([], $missing['flatrate']);
+        $this->assertSame([], $missing['free']);
+        $this->assertSame([], $missing['ads']);
     }
 
     public function test_extract_trailer_prioritizes_official_portuguese_youtube_trailer(): void

@@ -12,11 +12,13 @@ class FilmeBibliotecaService
     {
         $query = Filme::where('user_id', $userId);
 
-        if ($request->has('assistido') && $request->assistido !== '') {
+        $assistido = $request->input('assistido');
+        if ($assistido !== null && $assistido !== '') {
             $query->where('assistido', $request->boolean('assistido'));
         }
 
-        if ($request->has('favorito') && $request->favorito !== '') {
+        $favorito = $request->input('favorito');
+        if ($favorito !== null && $favorito !== '') {
             $query->where('favorito', $request->boolean('favorito'));
         }
 

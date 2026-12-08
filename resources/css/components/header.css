@@ -1,5 +1,4 @@
-
-header{
+header {
     background: transparent;
     color: white;
     display: flex;
@@ -9,55 +8,99 @@ header{
     align-items: center;
     box-sizing: border-box;
     padding: 0 35px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-header div.header-left img{
-    width: 112px;
-}
-
-header div.header-right{
-    display: flex;
+.header-brand {
+    display: inline-flex;
     align-items: center;
+    text-decoration: none;
+    border-radius: 8px;
+    overflow: hidden;
 }
 
-header div.header-right button {
-    background: transparent;
-    width: 40px;
+.header-logo {
+    width: 118px;
     height: 40px;
-    border-radius: 50%;
-    border: 1px solid #FFD700;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    mix-blend-mode: lighten;
+}
+
+header div.header-right {
     display: flex;
-    justify-content: center;
     align-items: center;
-    color: #F5F5F5;
+}
+
+.header-mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.header-logout-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.header-action-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--color-text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
     cursor: pointer;
-    transition: all 0.3s;
+    font-size: 0.92rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
-header div.header-right button:hover {
-    background: #FFD700;
-    color: #0D0D0D;
+.header-action-btn:hover,
+.header-action-btn.is-active {
+    background: rgba(255, 215, 0, 0.12);
+    border-color: rgba(255, 215, 0, 0.5);
+    color: var(--color-primary);
 }
 
-header div.header-right svg {
-    color: #FFD700;
-    cursor: pointer;
-    transition: color 0.3s;
-}
-
-header div.header-right svg:hover {
-    color: #C9A500;
+.header-action-btn--danger:hover {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
 }
 
 @media (min-width: 1024px) {
-  .header .sidebar-toggle {
-    display: none;
-  }
+    .header-mobile-actions {
+        display: none;
+    }
 }
 
 @media (max-width: 768px) {
-  header {
-    padding: 0 16px;
-  }
+    header {
+        height: 64px;
+        padding: 0 16px;
+    }
 }
+
+@media (max-width: 420px) {
+    .header-logo {
+        width: 106px;
+        height: 36px;
+    }
+
+    .header-mobile-actions {
+        gap: 0.4rem;
+    }
+
+    .header-action-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 0.85rem;
+    }
+}
+
 

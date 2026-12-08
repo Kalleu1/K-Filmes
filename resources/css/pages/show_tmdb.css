@@ -38,13 +38,6 @@
     margin: 0 auto;
 }
 
-.tmdb-topbar {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
-}
-
 .tmdb-status-eyebrow {
     display: inline-flex;
     align-items: center;
@@ -880,6 +873,12 @@
 
 .tmdb-providers-note {
   font-size: 0.78rem;
+  color: var(--color-text-muted, #9ca3af);
+}
+
+.tmdb-providers-empty {
+  margin: 0;
+  font-size: 0.9rem;
   color: var(--color-text-muted, #9ca3af);
 }
 

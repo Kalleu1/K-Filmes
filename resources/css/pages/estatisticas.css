@@ -277,15 +277,61 @@
 }
 
 .stats-highlights-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
+  display: flex;
+  gap: 0.85rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.5rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stats-highlights-grid::-webkit-scrollbar {
+  height: 6px;
+}
+
+.stats-highlights-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
 }
 
 .stats-highlight-item {
+  flex: 0 0 138px;
+  width: 138px;
+  min-width: 0;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.stats-highlight-poster {
+  position: relative;
+  width: 100%;
+}
+
+.stats-page .stats-highlight-poster .filme-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.stats-highlight-rank {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  pointer-events: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(12, 12, 16, 0.86);
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .stats-highlight-meta {
@@ -293,9 +339,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 .stats-highlight-title {
+  flex: 1;
+  min-width: 0;
   font-size: 0.84rem;
   color: var(--color-text-main);
   white-space: nowrap;
@@ -368,7 +417,16 @@
   }
 
   .stats-highlights-grid {
-    grid-template-columns: repeat(5, 1fr);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .stats-highlight-item {
+    flex: none;
+    width: auto;
   }
 }
 

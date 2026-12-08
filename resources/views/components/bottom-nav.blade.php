@@ -6,13 +6,13 @@
         || request()->routeIs('filmes.assistidos')
         || request()->routeIs('filmes.naoAssistidos');
     $isDiscover = request()->routeIs('discover.*');
-    $isCollections = request()->routeIs('colecoes.*');
+    $isDraw = request()->routeIs('filmes.filme-do-dia');
 @endphp
 
-<nav class="bottom-nav" aria-label="Navegacao principal mobile">
+<nav class="bottom-nav" aria-label="Navegação principal mobile">
     <a href="{{ route('dashboard') }}" class="bottom-nav__item {{ $isHome ? 'is-active' : '' }}" @if($isHome) aria-current="page" @endif>
         <i class="fa-solid fa-house bottom-nav__icon" aria-hidden="true"></i>
-        <span class="bottom-nav__label">Inicio</span>
+        <span class="bottom-nav__label">Início</span>
     </a>
 
     <a href="{{ route('filmes.busca') }}" class="bottom-nav__item {{ $isSearch ? 'is-active' : '' }}" @if($isSearch) aria-current="page" @endif>
@@ -22,21 +22,16 @@
 
     <a id="navSortear"
        href="{{ route('filmes.filme-do-dia') }}"
-       class="bottom-nav__item bottom-nav__item--primary {{ request()->routeIs('filmes.filme-do-dia') ? 'is-active' : '' }}"
+       class="bottom-nav__item bottom-nav__item--primary {{ $isDraw ? 'is-active' : '' }}"
        title="Sortear filme"
        aria-label="Sortear filme aleatório"
-       @if(request()->routeIs('filmes.filme-do-dia')) aria-current="page" @endif>
+       @if($isDraw) aria-current="page" @endif>
         <i class="fa-solid fa-dice bottom-nav__icon" aria-hidden="true"></i>
     </a>
 
     <a href="{{ route('filmes.biblioteca') }}" class="bottom-nav__item {{ $isLibrary ? 'is-active' : '' }}" @if($isLibrary) aria-current="page" @endif>
         <i class="fa-solid fa-clapperboard bottom-nav__icon" aria-hidden="true"></i>
         <span class="bottom-nav__label">Biblioteca</span>
-    </a>
-
-    <a href="{{ route('colecoes.index') }}" class="bottom-nav__item {{ $isCollections ? 'is-active' : '' }}" @if($isCollections) aria-current="page" @endif>
-        <i class="fa-solid fa-folder bottom-nav__icon" aria-hidden="true"></i>
-        <span class="bottom-nav__label">Coleções</span>
     </a>
 
     <a href="{{ route('discover.index') }}" class="bottom-nav__item {{ $isDiscover ? 'is-active' : '' }}" @if($isDiscover) aria-current="page" @endif>
