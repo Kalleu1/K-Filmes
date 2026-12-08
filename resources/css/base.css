@@ -77,6 +77,8 @@
   --poster-grid-min-desktop: 180px;
   --poster-carousel-mobile: 132px;
   --poster-carousel-desktop: 172px;
+  --poster-hero-mobile: clamp(165px, 46vw, 210px);
+  --poster-hero-desktop: 260px;
 
   /* VARIAVEIS COR PREDOMINANTE */
   --accent-rgb: 34,34,34;

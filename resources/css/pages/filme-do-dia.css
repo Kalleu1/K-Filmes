@@ -5,20 +5,43 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 3rem 1rem;
+  padding: 1.75rem 1rem 3rem;
   color: #fff;
   position: relative;
 }
 
+.filme-dia-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+}
+
+.filme-dia-title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-tight);
+  color: var(--color-text-main);
+}
+
+.filme-dia-subtitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
 .poster-container {
-  width: 280px;
-  height: 420px;
+  width: clamp(190px, 52vw, 250px);
+  aspect-ratio: var(--poster-ratio);
+  height: auto;
   border-radius: 20px;
   overflow: hidden;
   position: relative; /* necessário para a roleta */
   box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
   border: 2px solid var(--color-primary);
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -42,9 +65,10 @@
   background: var(--color-button-bg);
   color: var(--color-button-text);
   border: none;
-  padding: 0.8rem 2rem;
-  font-size: 1.1rem;
-  border-radius: 10px;
+  padding: 0.85rem 2rem;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  border-radius: 999px;
   cursor: pointer;
   transition: 0.3s;
 }
@@ -73,14 +97,16 @@
 
 .sorteado-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
   color: var(--color-text-main);
 }
 
 .sorteado-link {
   color: var(--color-primary);
-  font-size: 0.92rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 
@@ -315,9 +341,6 @@
 }
 
 
-
-.animate-fade-out { opacity: 0; transition: opacity 0.4s ease-out; }
-.animate-fade-in { opacity: 1; transition: opacity 0.6s ease-in; }
 
 @media (max-width: 768px) {
   .filme-dia-page {

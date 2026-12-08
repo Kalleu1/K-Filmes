@@ -10,6 +10,11 @@
      data-sortear-url="{{ route('filme-do-dia.sortear') }}"
      data-aleatorios-url="{{ route('filme-do-dia.aleatorios') }}">
 
+    <header class="filme-dia-header">
+        <h1 class="filme-dia-title">Filme do Dia</h1>
+        <p class="filme-dia-subtitle">Deixe a roleta escolher o que assistir hoje</p>
+    </header>
+
     {{-- Poster inicial (placeholder) --}}
     <div class="poster-container" id="posterContainer">
         <img id="filmePoster" src="{{ $placeholderPoster }}" 

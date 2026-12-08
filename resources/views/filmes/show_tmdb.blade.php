@@ -265,7 +265,7 @@
                 {{-- Filmes Similares --}}
             @if(!empty($similarMovies))
             <div class="tmdb-similar-movies-section">
-                <h2>Filmes Similares</h2>
+                <h2 class="section-title">Filmes Similares</h2>
                 <div class="tmdb-similar-movies-list dashboard_grid">
                     @foreach($similarMovies as $similar)
                         <x-filmecard :filme="$similar" :campos="['poster']" />
@@ -277,7 +277,7 @@
                 {{-- Filmes do mesmo diretor --}}
             @if(!empty($directorMovies))
             <div class="tmdb-director-movies-section">
-                <h2>Filmes do mesmo diretor</h2>
+                <h2 class="section-title">Filmes do mesmo diretor</h2>
                 <div class="tmdb-similar-movies-list dashboard_grid" >
                     @foreach($directorMovies as $movie)
                         <x-filmecard :filme="$movie" :campos="['poster']" />

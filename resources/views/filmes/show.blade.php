@@ -17,53 +17,46 @@
 
             <div class="movie-hero-content">
 
-                <div class="hero-left">
-                    
-                    <div class="hero-poster-wrapper">
-                        
+                <div class="hero-poster-wrapper">
+                    <img
+                        src="{{ $filme->poster ? $filme->poster_url : ($posterUrl ?? asset('imgs/poster-placeholder.svg')) }}"
+                        alt="Poster de {{ $filme->nome }}"
+                        class="hero-poster">
 
-                        <img
-                            src="{{ $filme->poster ? $filme->poster_url : ($posterUrl ?? asset('imgs/poster-placeholder.svg')) }}"
-                            alt="Poster de {{ $filme->nome }}"
-                            class="hero-poster">
+                    {{-- Badges sobre o poster --}}
+                    @if($filme->nota)
+                        <div class="badge badge-rating">
+                            ⭐ {{ number_format($filme->nota, 1) }}
+                        </div>
+                    @endif
 
-                        {{-- Badges sobre o poster --}}
-                        @if($filme->nota)
-                            <div class="badge badge-rating">
-                                ⭐ {{ number_format($filme->nota, 1) }}
-                            </div>
-                        @endif
+                    <button
+                        type="button"
+                        class="favorite-btn {{ $filme->favorito ? 'favorited' : '' }}"
+                        data-filme-id="{{ $filme->id }}"
+                        aria-label="{{ $filme->favorito ? 'Remover dos favoritos' : 'Favoritar filme' }}"
+                        aria-pressed="{{ $filme->favorito ? 'true' : 'false' }}"
+                    >
+                        <i class="fa-solid fa-heart" aria-hidden="true"></i>
+                    </button>
 
+                    @if($filme->tmdb_id)
                         <button
                             type="button"
-                            class="favorite-btn {{ $filme->favorito ? 'favorited' : '' }}"
+                            class="edit-poster-btn"
+                            data-action="open-poster-selector"
                             data-filme-id="{{ $filme->id }}"
-                            aria-label="{{ $filme->favorito ? 'Remover dos favoritos' : 'Favoritar filme' }}"
-                            aria-pressed="{{ $filme->favorito ? 'true' : 'false' }}"
+                            data-tmdb-id="{{ $filme->tmdb_id }}"
+                            data-current-poster="{{ $filme->poster ? '/' . basename($filme->poster) : '' }}"
+                            aria-label="Alterar pôster"
+                            title="Alterar pôster"
                         >
-                            <i class="fa-solid fa-heart" aria-hidden="true"></i>
+                            <i class="fa-solid fa-camera" aria-hidden="true"></i>
                         </button>
+                    @endif
+                </div>
 
-                        @if($filme->tmdb_id)
-                            <button
-                                type="button"
-                                class="edit-poster-btn"
-                                data-action="open-poster-selector"
-                                data-filme-id="{{ $filme->id }}"
-                                data-tmdb-id="{{ $filme->tmdb_id }}"
-                                data-current-poster="{{ $filme->poster ? '/' . basename($filme->poster) : '' }}"
-                                aria-label="Alterar pôster"
-                                title="Alterar pôster"
-                            >
-                                <i class="fa-solid fa-camera" aria-hidden="true"></i>
-                            </button>
-                        @endif
-
-
-
-                    
-                        
-
+                <div class="hero-details">
                     <h1 class="movie-title">{{ $filme->nome }}</h1>
 
                     <div class="movie-subinfo">
@@ -117,13 +110,8 @@
                             <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
                         </button>
 
-                        
-                    </div>
-
-                    
                     </div>
                 </div>
-
 
             </div>
         </section>
