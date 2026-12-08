@@ -92,6 +92,11 @@
                                 </div>
                             </div>
 
+                            <div class="movie-info">
+                                <h3 class="movie-title" title="{{ $filme->nome }}">{{ $filme->nome }}</h3>
+                                <p class="movie-year">{{ $filme->ano }}</p>
+                            </div>
+
                             </a>
                         </div>
 

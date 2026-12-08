@@ -72,6 +72,11 @@
 
   /* Proporção padrão de pôster */
   --poster-ratio: 2 / 3;
+  --poster-grid-min-mobile: 145px;
+  --poster-grid-min-tablet: 165px;
+  --poster-grid-min-desktop: 180px;
+  --poster-carousel-mobile: 132px;
+  --poster-carousel-desktop: 172px;
 
   /* VARIAVEIS COR PREDOMINANTE */
   --accent-rgb: 34,34,34;

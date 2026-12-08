@@ -22,8 +22,9 @@
 
 .discover-title {
     font-family: var(--font-display);
-    font-size: 2.5rem;
-    font-weight: 700;
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-extrabold);
+    line-height: var(--leading-tight);
     color: #ffffff; /* keep title neutral, gold used only for tiny highlights */
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
     margin: 0;
@@ -33,9 +34,9 @@
 }
 
 .discover-subtitle {
-    font-size: 1.1rem;
+    font-size: var(--text-base);
     color: var(--color-text-secondary);
-    opacity: 0.8;
+    opacity: 1;
     margin: 0;
 }
 
@@ -51,8 +52,8 @@
 
 .genres-title {
     font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 600;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
     color: #ffffff;
     margin-top: 0;
     margin-bottom: 1.25rem;
@@ -75,10 +76,10 @@
     color: var(--color-text-secondary);
     padding: 0.55rem 1.25rem;
     border-radius: 30px;
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
     text-decoration: none;
     transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    font-weight: 500;
+    font-weight: var(--weight-medium);
     letter-spacing: 0.02em;
 }
 
@@ -131,13 +132,14 @@
 
 .collection-header-title {
     font-family: var(--font-display);
-    font-size: 1.65rem;
-    font-weight: 700;
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
     color: #ffffff;
     margin: 0;
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    line-height: var(--leading-snug);
     letter-spacing: -0.01em;
 }
 
@@ -146,20 +148,20 @@
 }
 
 .collection-header-subtitle {
-    font-size: 0.95rem;
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
-    opacity: 0.7;
+    opacity: 1;
     margin: 0;
     line-height: 1.4;
     max-width: 600px;
 }
 
 .collection-view-all {
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
     opacity: 0.8;
     text-decoration: none;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -207,13 +209,13 @@
 
 .carousel-track {
     display: flex;
-    gap: 1.25rem; /* comfortable card gap */
+    gap: 1.15rem; /* comfortable card gap */
     padding: 0.5rem 0;
 }
 
 .carousel-item {
     flex: 0 0 auto;
-    width: 150px;
+    width: var(--poster-carousel-desktop);
 }
 
 /* Card overrides for Discover */
@@ -387,17 +389,18 @@
 
 .collection-page-title {
     font-family: var(--font-display);
-    font-size: 2.25rem;
-    font-weight: 700;
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-extrabold);
+    line-height: var(--leading-tight);
     color: #ffffff;
     margin: 0;
     letter-spacing: -0.01em;
 }
 
 .collection-page-subtitle {
-    font-size: 1.05rem;
+    font-size: var(--text-base);
     color: var(--color-text-secondary);
-    opacity: 0.8;
+    opacity: 1;
     margin: 0;
     line-height: 1.5;
 }
@@ -410,8 +413,8 @@
 
 .discover-movies-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 1.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(var(--poster-grid-min-desktop), 1fr));
+    gap: 1.4rem;
 }
 
 .discover-movie-item {
@@ -426,10 +429,6 @@
 @media (max-width: 767px) {
     .discover-page {
         padding: 1.5rem 1rem 7.5rem;
-    }
-
-    .discover-title {
-        font-size: 2rem;
     }
 
     .discover-header {
@@ -459,17 +458,17 @@
         margin-bottom: 1.5rem;
     }
 
-    .collection-header-title {
-        font-size: 1.35rem;
-    }
-
     .collection-view-all {
         font-size: 0.8rem;
         padding: 0.3rem 0.6rem;
     }
 
+    .carousel-track {
+        gap: 0.85rem;
+    }
+
     .carousel-item {
-        width: 115px;
+        width: var(--poster-carousel-mobile);
     }
 
     .carousel-control {
@@ -484,17 +483,13 @@
         margin-bottom: 2.5rem;
     }
 
-    .collection-page-title {
-        font-size: 1.75rem;
-    }
-
     .collection-page-subtitle {
         font-size: 0.95rem;
     }
 
     .discover-movies-grid {
-        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-        gap: 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(var(--poster-grid-min-mobile), 1fr));
+        gap: 0.9rem;
     }
 }
 

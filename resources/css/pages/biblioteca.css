@@ -52,18 +52,19 @@
 }
 
 .library-title {
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-size: var(--text-3xl);
   color: var(--color-primary);
   margin-bottom: 0.5rem;
-  font-weight: 700;
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-tight);
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .library-subtitle {
-  font-size: clamp(0.9rem, 2vw, 1rem);
+  font-size: var(--text-base);
   color: var(--color-text-secondary);
   margin: 0;
-  opacity: 0.9;
+  opacity: 1;
 }
 
 /* ===== BARRA DE BUSCA E FILTROS ===== */
@@ -409,7 +410,7 @@
 /* ===== GRID DA BIBLIOTECA ===== */
 .library-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--poster-grid-min-desktop), 1fr));
   gap: 1.5rem;
   padding: 0.5rem;
 }
@@ -444,10 +445,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   backdrop-filter: blur(10px);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
@@ -463,9 +464,10 @@
 .indicator-rating {
   background: rgba(255, 215, 0, 0.8);
   color: #1B263B;
-  padding: 2px 6px;
+  padding: 3px 7px;
   border-radius: 10px;
-  font-size: 10px;
+  font-size: var(--text-xs);
+  line-height: 1.1;
   font-weight: 700;
   backdrop-filter: blur(10px);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
@@ -585,9 +587,9 @@
   }
 
   .library-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 1.2rem;
-    padding: 0.3rem;
+    grid-template-columns: repeat(auto-fill, minmax(var(--poster-grid-min-mobile), 1fr));
+    gap: 0.9rem;
+    padding: 0.25rem;
   }
 
   .movie-indicators {
@@ -597,14 +599,14 @@
 
   .indicator-watched,
   .indicator-not-watched {
-    width: 18px;
-    height: 18px;
-    font-size: 11px;
+    width: 22px;
+    height: 22px;
+    font-size: var(--text-xs);
   }
 
   .indicator-rating {
-    font-size: 9px;
-    padding: 1px 4px;
+    font-size: var(--text-xs);
+    padding: 2px 6px;
   }
 
   .library-page .favorite-btn {
@@ -641,7 +643,8 @@
   }
   
   .library-grid {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--poster-grid-min-tablet), 1fr));
+    gap: 1.25rem;
   }
 }
 
@@ -663,8 +666,8 @@
   }
 
   .library-grid {
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(var(--poster-grid-min-desktop), 1fr));
+    gap: 1.5rem;
   }
 
   .library-container {
