@@ -55,7 +55,7 @@
     height: 7px;
     border-radius: 50%;
     background: var(--color-primary);
-    box-shadow: 0 0 8px rgba(255, 215, 0, 0.55);
+    box-shadow: 0 0 8px rgba(var(--color-primary-rgb), 0.55);
 }
 
 /* ======================================================
@@ -106,7 +106,7 @@
 .tmdb-movie-title {
     font-size: var(--text-3xl);
     font-weight: var(--weight-extrabold);
-    color: #ffffff;
+    color: var(--color-primary);
     margin: 0 0 8px;
     line-height: var(--leading-tight);
     letter-spacing: -0.02em;
@@ -310,7 +310,7 @@
     font-size: var(--text-xl);
     font-weight: var(--weight-bold);
     line-height: var(--leading-snug);
-    color: var(--color-text-main);
+    color: var(--color-primary);
     border-bottom: 2px solid var(--color-primary);
     display: inline-block;
     padding-bottom: 0.4rem;
@@ -574,7 +574,7 @@
 .tmdb-form-textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.12);
+  box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.12);
 }
 
 .tmdb-form-textarea {
@@ -712,7 +712,7 @@
 
 /* ===== MODAL DE COLEÇÕES (TMDB) ===== */
 .tmdb-movie-details-page .btn-icon.has-collections {
-  border-color: rgba(255, 215, 0, 0.55);
+  border-color: rgba(var(--color-primary-rgb), 0.55);
   color: var(--color-primary);
 }
 
@@ -745,14 +745,14 @@
 }
 
 .tmdb-movie-details-page .collection-check-item:hover {
-  background: rgba(255, 215, 0, 0.12);
-  border-color: rgba(212, 160, 23, 0.5);
+  background: rgba(var(--color-primary-rgb), 0.12);
+  border-color: rgba(var(--color-primary-rgb), 0.5);
 }
 
 .tmdb-movie-details-page .collection-check-item input[type="checkbox"] {
   width: 18px;
   height: 18px;
-  accent-color: #d4a017;
+  accent-color: var(--color-primary);
   cursor: pointer;
 }
 
@@ -796,8 +796,8 @@
 }
 
 .tmdb-movie-actions .btn-trailer:hover {
-  background: rgba(255, 215, 0, 0.14);
-  border-color: rgba(255, 215, 0, 0.5);
+  background: rgba(var(--color-primary-rgb), 0.14);
+  border-color: rgba(var(--color-primary-rgb), 0.5);
   color: var(--color-primary);
   transform: translateY(-1px);
 }
@@ -913,7 +913,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 215, 0, 0.14);
+  background: rgba(var(--color-primary-rgb), 0.14);
   color: var(--color-primary);
   font-family: var(--font-display);
   font-size: 1.4rem;

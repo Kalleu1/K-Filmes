@@ -31,7 +31,7 @@
     background-position: center;
 }
 .theme-btn:hover { transform: translateY(-2px) scale(1.05); }
-.theme-btn.selected { outline: 3px solid #ffc107; outline-offset: 2px; transform: scale(1.08); }
+.theme-btn.selected { outline: 3px solid var(--color-primary); outline-offset: 2px; transform: scale(1.08); }
 
 
 /* CANVAS DRAG HINT & CONTROLS */
@@ -79,7 +79,7 @@
 .canvas-controls-title {
     font-size: 13px;
     font-weight: 700;
-    color: #ffc107;
+    color: var(--color-primary);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -113,11 +113,11 @@
 .canvas-control-val {
     font-size: 12px;
     font-weight: 700;
-    color: #ffc107;
-    background: rgba(255, 193, 7, 0.12);
+    color: var(--color-primary);
+    background: rgba(var(--color-primary-rgb), 0.12);
     padding: 2px 8px;
     border-radius: 8px;
-    border: 1px solid rgba(255, 193, 7, 0.25);
+    border: 1px solid rgba(var(--color-primary-rgb), 0.25);
     min-width: 44px;
     text-align: center;
 }
@@ -149,10 +149,10 @@
 }
 
 .canvas-toggle-btn.active {
-    background: rgba(255, 193, 7, 0.2);
-    border-color: rgba(255, 193, 7, 0.6);
-    color: #ffc107;
-    box-shadow: 0 0 10px rgba(255, 193, 7, 0.2);
+    background: rgba(var(--color-primary-rgb), 0.2);
+    border-color: rgba(var(--color-primary-rgb), 0.6);
+    color: var(--color-primary);
+    box-shadow: 0 0 10px rgba(var(--color-primary-rgb), 0.2);
 }
 
 .canvas-slider {
@@ -160,7 +160,7 @@
     height: 8px;
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.15);
-    accent-color: #ffc107;
+    accent-color: var(--color-primary);
     cursor: pointer;
     outline: none;
     margin: 4px 0;
@@ -170,8 +170,8 @@
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #ffc107;
-    box-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+    background: var(--color-primary);
+    box-shadow: 0 0 10px rgba(var(--color-primary-rgb), 0.5);
     cursor: pointer;
 }
 
@@ -194,7 +194,7 @@
 .canvas-reset-btn:hover {
     background: rgba(255, 255, 255, 0.22);
     border-color: rgba(255, 255, 255, 0.35);
-    color: #ffc107;
+    color: var(--color-primary);
 }
 
 .rating-display-stars {
@@ -207,7 +207,7 @@
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    color: #ffc107;
+    color: var(--color-primary);
     font-size: 1.15rem;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
 }

@@ -9,7 +9,7 @@
     display: grid;
     grid-template-columns: 1fr; /* mobile default */
     gap: 1.8rem 2.5rem;
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.15);
+    box-shadow: 0 0 20px rgba(var(--color-primary-rgb), 0.15);
 }
 
 .form_group {
@@ -78,7 +78,7 @@
 .form_main form textarea:focus,
 .form_main form select:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 5px rgba(255, 215, 0, 0.4);
+    box-shadow: 0 0 5px rgba(var(--color-primary-rgb), 0.4);
     outline: none;
 }
 

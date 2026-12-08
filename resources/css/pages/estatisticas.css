@@ -38,7 +38,7 @@
   font-weight: var(--weight-extrabold);
   line-height: var(--leading-tight);
   letter-spacing: -0.02em;
-  color: var(--color-text-main);
+  color: var(--color-primary);
 }
 
 .stats-subtitle {
@@ -66,7 +66,7 @@
 }
 
 .stats-year-pill:hover {
-  border-color: rgba(255, 215, 0, 0.45);
+  border-color: rgba(var(--color-primary-rgb), 0.45);
   color: var(--color-text-main);
 }
 
@@ -133,7 +133,7 @@
   margin: 0;
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
-  color: var(--color-text-main);
+  color: var(--color-primary);
 }
 
 .stats-panel__header span {
@@ -181,7 +181,7 @@
 
 .stats-month-bar {
   width: 100%;
-  background: linear-gradient(to top, #d4a017, var(--color-primary));
+  background: linear-gradient(to top, var(--color-primary-hover), var(--color-primary));
   border-radius: 8px 8px 0 0;
   min-height: 2px;
   transition: height 0.3s ease;
@@ -229,7 +229,7 @@
 .stats-bar-row__fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #d4a017, var(--color-primary));
+  background: linear-gradient(90deg, var(--color-primary-hover), var(--color-primary));
 }
 
 .stats-bar-row__count {
@@ -330,7 +330,7 @@
   padding: 3px 8px;
   border-radius: 999px;
   background: rgba(12, 12, 16, 0.86);
-  border: 1px solid rgba(255, 215, 0, 0.5);
+  border: 1px solid rgba(var(--color-primary-rgb), 0.5);
   color: var(--color-primary);
   font-family: var(--font-display);
   font-size: var(--text-xs);

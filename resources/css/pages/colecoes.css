@@ -26,7 +26,7 @@
 
 .collections-list-header h1 {
   margin: .25rem 0 .5rem;
-  color: var(--color-text-main);
+  color: var(--color-primary);
   font-size: var(--text-3xl);
   font-weight: var(--weight-extrabold);
   line-height: var(--leading-tight);
@@ -35,7 +35,7 @@
 
 .collection-hero h1 {
   margin: .25rem 0 .65rem;
-  color: #fff;
+  color: var(--color-primary);
   font-size: clamp(2rem, 4.8vw, 3.25rem);
   font-weight: var(--weight-extrabold);
   line-height: var(--leading-tight);
@@ -44,7 +44,7 @@
 
 .collection-section-heading h2 {
   margin: .25rem 0 0;
-  color: var(--color-text-main);
+  color: var(--color-primary);
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
   line-height: var(--leading-snug);
@@ -58,7 +58,7 @@
 
 .collections-eyebrow {
   margin: 0;
-  color: #c9a46c;
+  color: var(--color-primary);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   letter-spacing: .16em;
@@ -71,17 +71,17 @@
   justify-content: center;
   min-height: 2.8rem;
   padding: .75rem 1.1rem;
-  border: 1px solid rgba(201, 164, 108, .7);
+  border: 1px solid rgba(var(--color-primary-rgb), .7);
   border-radius: 999px;
-  color: #f5e7d0;
-  background: rgba(201, 164, 108, .12);
+  color: var(--color-text-main);
+  background: rgba(var(--color-primary-rgb), .14);
   font-weight: 700;
   text-decoration: none;
   transition: background .2s ease, transform .2s ease;
 }
 
 .collections-action:hover {
-  background: rgba(201, 164, 108, .25);
+  background: rgba(var(--color-primary-rgb), .26);
   transform: translateY(-2px);
 }
 
@@ -135,7 +135,7 @@
   width: 100%;
   height: 100%;
   place-items: center;
-  color: #c9a46c;
+  color: var(--color-primary);
   font-size: 3rem;
 }
 
@@ -187,7 +187,7 @@
 }
 
 .collections-empty__icon {
-  color: #c9a46c;
+  color: var(--color-primary);
   font-size: 2rem;
 }
 
@@ -252,7 +252,7 @@
 }
 
 .collection-hero__copy > span {
-  color: #c9a46c;
+  color: var(--color-primary);
   font-size: .9rem;
   font-weight: 700;
 }
@@ -305,7 +305,7 @@
 }
 
 .collection-film__number {
-  color: #c9a46c;
+  color: var(--color-primary);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   letter-spacing: .1em;
@@ -352,13 +352,13 @@
 
 .collection-panel {
   padding: 1.35rem;
-  border-top: 1px solid rgba(201, 164, 108, .5);
+  border-top: 1px solid rgba(var(--color-primary-rgb), .5);
   background: rgba(255, 255, 255, .035);
 }
 
 .collection-panel h2 {
   margin: .4rem 0 0;
-  color: #fff;
+  color: var(--color-primary);
   font-size: 1.2rem;
 }
 
@@ -491,7 +491,7 @@
 
 .collection-form-card__header h1 {
   margin: 0.35rem 0 0.5rem;
-  color: #fff;
+  color: var(--color-primary);
   font-size: var(--text-2xl);
   font-weight: var(--weight-extrabold);
   line-height: var(--leading-tight);
@@ -543,8 +543,8 @@
 .collection-field input:focus,
 .collection-field textarea:focus {
   outline: none;
-  border-color: rgba(201, 164, 108, 0.85);
-  box-shadow: 0 0 0 3px rgba(201, 164, 108, 0.14);
+  border-color: rgba(var(--color-primary-rgb), 0.85);
+  box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.14);
 }
 
 .collection-field-error {

@@ -23,7 +23,7 @@
   font-size: var(--text-2xl);
   font-weight: var(--weight-extrabold);
   line-height: var(--leading-tight);
-  color: var(--color-text-main);
+  color: var(--color-primary);
 }
 
 .filme-dia-subtitle {
@@ -39,7 +39,7 @@
   border-radius: 20px;
   overflow: hidden;
   position: relative; /* necessário para a roleta */
-  box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+  box-shadow: 0 0 30px rgba(var(--color-primary-rgb), 0.2);
   border: 2px solid var(--color-primary);
   margin-bottom: 1.5rem;
   display: flex;
@@ -100,7 +100,7 @@
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
   line-height: var(--leading-snug);
-  color: var(--color-text-main);
+  color: var(--color-primary);
 }
 
 .sorteado-link {
@@ -143,7 +143,7 @@
 .filters input:focus {
   border: 1px solid var(--color-primary);
   background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 15px rgba(212, 160, 23, 0.2);
+  box-shadow: 0 0 15px rgba(var(--color-primary-rgb), 0.2);
 }
 
 .filters input:hover {
@@ -178,7 +178,7 @@
 .filme-dia-page .filter-btn.active {
   background: rgba(255, 255, 255, 0.12);
   border-color: var(--color-primary);
-  box-shadow: 0 0 15px rgba(212, 160, 23, 0.2);
+  box-shadow: 0 0 15px rgba(var(--color-primary-rgb), 0.2);
 }
 
 .filme-dia-page .filter-arrow {
@@ -255,7 +255,7 @@
 }
 
 .filme-dia-page .filter-select-option.active {
-  background: rgba(212, 160, 23, 0.15);
+  background: rgba(var(--color-primary-rgb), 0.15);
   color: var(--color-primary);
   font-weight: 600;
 }
@@ -284,7 +284,7 @@
 }
 
 .fonte label:has(input:checked) {
-  background: rgba(255, 215, 0, 0.16);
+  background: rgba(var(--color-primary-rgb), 0.16);
   border-color: var(--color-primary);
   color: var(--color-primary);
   font-weight: 600;

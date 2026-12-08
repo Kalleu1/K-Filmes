@@ -25,7 +25,7 @@
     font-size: var(--text-3xl);
     font-weight: var(--weight-extrabold);
     line-height: var(--leading-tight);
-    color: #ffffff; /* keep title neutral, gold used only for tiny highlights */
+    color: var(--color-primary);
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
     margin: 0;
     display: flex;
@@ -54,7 +54,7 @@
     font-family: var(--font-display);
     font-size: var(--text-lg);
     font-weight: var(--weight-semibold);
-    color: #ffffff;
+    color: var(--color-primary);
     margin-top: 0;
     margin-bottom: 1.25rem;
     display: flex;
@@ -84,11 +84,11 @@
 }
 
 .genre-pill:hover {
-    background: rgba(255, 215, 0, 0.08); /* subtle gold tint */
-    border-color: var(--color-primary); /* gold border highlight */
-    color: #ffffff;
+    background: rgba(var(--color-primary-rgb), 0.08);
+    border-color: var(--color-primary);
+    color: var(--color-text-main);
     transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.15);
+    box-shadow: 0 4px 15px rgba(var(--color-primary-rgb), 0.15);
 }
 
 /* Discover Sections (Alternating Depth) */
@@ -134,7 +134,7 @@
     font-family: var(--font-display);
     font-size: var(--text-xl);
     font-weight: var(--weight-bold);
-    color: #ffffff;
+    color: var(--color-primary);
     margin: 0;
     display: flex;
     align-items: center;
@@ -173,10 +173,10 @@
 }
 
 .collection-view-all:hover {
-    color: var(--color-primary); /* gold on hover */
+    color: var(--color-primary);
     opacity: 1;
-    border-color: rgba(255, 215, 0, 0.2);
-    background: rgba(255, 215, 0, 0.04);
+    border-color: rgba(var(--color-primary-rgb), 0.2);
+    background: rgba(var(--color-primary-rgb), 0.04);
 }
 
 .collection-view-all i {
@@ -230,8 +230,8 @@
 
 .discover-page .filme-card:hover {
     transform: translateY(-6px) scale(1.025);
-    border-color: rgba(255, 215, 0, 0.25); /* Gold outline detail on hover */
-    box-shadow: 0 10px 25px rgba(255, 215, 0, 0.12) !important; /* Elegant gold drop shadow */
+    border-color: rgba(var(--color-primary-rgb), 0.25);
+    box-shadow: 0 10px 25px rgba(var(--color-primary-rgb), 0.12) !important;
 }
 
 /* Shimmer placeholder loading state */
@@ -287,9 +287,9 @@
 
 .carousel-control:hover {
     background: rgba(12, 12, 14, 0.98);
-    border-color: var(--color-primary); /* Gold border on hover */
-    color: var(--color-primary); /* Gold icon on hover */
-    box-shadow: 0 0 12px rgba(255, 215, 0, 0.2);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    box-shadow: 0 0 12px rgba(var(--color-primary-rgb), 0.2);
     transform: translateY(-50%) scale(1.1) !important;
 }
 
@@ -328,7 +328,7 @@
 
 .dashboard_sidebar .nav-link--active .nav-glow {
     opacity: 1 !important;
-    background: linear-gradient(135deg, transparent, rgba(255, 215, 0, 0.05)) !important;
+    background: linear-gradient(135deg, transparent, rgba(var(--color-primary-rgb), 0.05)) !important;
 }
 
 .dashboard_sidebar .nav-link--active .nav-icon {
@@ -392,7 +392,7 @@
     font-size: var(--text-2xl);
     font-weight: var(--weight-extrabold);
     line-height: var(--leading-tight);
-    color: #ffffff;
+    color: var(--color-primary);
     margin: 0;
     letter-spacing: -0.01em;
 }

@@ -13,13 +13,14 @@
   --color-sidebar: #FFFFFF;         /* sidebar limpa */
   --color-card: rgba(255, 255, 255, 0.95);      /* cards levemente cinza para destacar */
 
-  /* Destaques principais */
-  --color-primary: #FFD700;         /* dourado mais vivo para contraste */
-  --color-primary-hover: #E6C200;   /* dourado mais forte no hover */
+  /* Destaques principais (Âmbar Cinema) */
+  --color-primary: #F59E0B;         /* âmbar quente principal */
+  --color-primary-rgb: 245, 158, 11;
+  --color-primary-hover: #EA580C;   /* laranja queimado no hover */
 
   /* Texto */
---color-text-main: #F3F4F6;       /* branco suave principal */
---color-text-secondary: #B4BAC6;  /* cinza legível para hierarquia secundária */
+--color-text-main: #F5F0E8;       /* marfim quente principal */
+--color-text-secondary: #B8B0A4;  /* cinza quente para hierarquia secundária */
 
   /* Bordas e inputs */
   --color-border: #3B4A6B;          /* borda sutil azulada */
@@ -27,9 +28,9 @@
   --color-input-border: #CCCCCC;    /* borda input */
 
   /* Botões */
-  --color-button-bg: #FFD700;       /* botões dourados */
-  --color-button-text: #1B263B;     /* texto escuro para contraste */
-  --color-button-hover: #E6C200;    /* hover dourado forte */
+  --color-button-bg: #F59E0B;       /* botões âmbar */
+  --color-button-text: #120E0A;     /* texto escuro quente para contraste */
+  --color-button-hover: #EA580C;    /* hover laranja queimado */
 
     --bg-main: #0c0c0e;
   --bg-section: rgba(255,255,255,0.03);
@@ -45,7 +46,7 @@
   --surface-3: #252530;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --color-text-muted: #8B93A3;
+  --color-text-muted: #8E867B;
 
   /* Escala Tipográfica (piso mínimo 12px) */
   --text-xs: 0.75rem;
