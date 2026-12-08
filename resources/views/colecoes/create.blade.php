@@ -5,24 +5,59 @@
 @endsection
 
 @section('content')
-<main class="library-page">
-    <div class="library-container">
-        <div class="library-header">
-            <h1 class="library-title">Criar coleção</h1>
+<main class="collections-page collections-form-page">
+    <div class="collections-container">
+        <div class="collections-topbar">
+            <x-back-button context="icon" href="{{ route('colecoes.index') }}" />
         </div>
-        <form method="POST" action="{{ route('colecoes.store') }}" class="library-search-bar">
-            @csrf
-            <label for="nome">Nome</label>
-            <input id="nome" name="nome" type="text" value="{{ old('nome') }}" required maxlength="255">
-            @error('nome') <p role="alert">{{ $message }}</p> @enderror
 
-            <label for="descricao">Descrição (opcional)</label>
-            <textarea id="descricao" name="descricao" maxlength="5000">{{ old('descricao') }}</textarea>
-            @error('descricao') <p role="alert">{{ $message }}</p> @enderror
+        <section class="collection-form-card">
+            <header class="collection-form-card__header">
+                <p class="collections-eyebrow">Nova curadoria</p>
+                <h1>Criar coleção</h1>
+                <p>Organize filmes da sua biblioteca por tema, humor ou ocasião.</p>
+            </header>
 
-            <button type="submit" class="btn-primary">Salvar coleção</button>
-            <a href="{{ route('colecoes.index') }}" class="btn-secondary">Cancelar</a>
-        </form>
+            <form method="POST" action="{{ route('colecoes.store') }}" class="collection-form">
+                @csrf
+
+                <div class="collection-field">
+                    <label for="nome">Nome da coleção</label>
+                    <input
+                        id="nome"
+                        name="nome"
+                        type="text"
+                        value="{{ old('nome') }}"
+                        placeholder="Ex.: Clássicos de ficção científica"
+                        required
+                        maxlength="255"
+                        autofocus
+                    >
+                    @error('nome')
+                        <p class="collection-field-error" role="alert">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="collection-field">
+                    <label for="descricao">Descrição (opcional)</label>
+                    <textarea
+                        id="descricao"
+                        name="descricao"
+                        rows="4"
+                        maxlength="5000"
+                        placeholder="O que une os filmes desta seleção?"
+                    >{{ old('descricao') }}</textarea>
+                    @error('descricao')
+                        <p class="collection-field-error" role="alert">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="collection-form-actions">
+                    <a href="{{ route('colecoes.index') }}" class="collections-action collections-action--secondary">Cancelar</a>
+                    <button type="submit" class="collections-action">Salvar coleção</button>
+                </div>
+            </form>
+        </section>
     </div>
 </main>
 @endsection

@@ -7,11 +7,18 @@
 @section('content')
 <div class="library-page" style="background: transparent;">
     <div class="library-container">
+        <div class="library-topbar">
+            <x-back-button context="icon" href="{{ route('dashboard') }}" />
+            <a href="{{ route('colecoes.index') }}" class="library-collections-link">
+                <i class="fa-solid fa-folder" aria-hidden="true"></i>
+                <span>Minhas coleções</span>
+            </a>
+        </div>
+
         {{-- Header da biblioteca --}}
         <div class="library-header">
             <h1 class="library-title">📚 Minha Biblioteca</h1>
             <p class="library-subtitle">Sua coleção pessoal</p>
-            <a href="{{ route('colecoes.index') }}" class="btn-secondary">Minhas coleções</a>
         </div>
 
         @php
@@ -262,8 +269,6 @@
 
         {{-- Resultados --}}
         <div class="library-results">
-
-            <x-back-button context="icon" href="{{ route('dashboard') }}"/>
             @if($filmes->total() > 0)
                 <div class="results-count">
                    Filmes Encontrados: {{ $filmes->total() }} filme{{ $filmes->total() !== 1 ? 's' : '' }}

@@ -1,8 +1,14 @@
 .collections-page {
   min-height: 100vh;
-  padding: 7rem 1.25rem 4rem;
-  color: var(--color-text, #f5f5f5);
+  padding: 2rem 1.25rem 4rem;
+  color: var(--color-text-main, #f5f5f5);
   background: #0d0d10;
+}
+
+.collections-topbar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.5rem;
 }
 
 .collections-container {
@@ -179,7 +185,7 @@
   display: flex;
   min-height: 30rem;
   overflow: hidden;
-  margin: -7rem -1.25rem 3rem;
+  margin: -2rem -1.25rem 3rem;
   background: radial-gradient(circle at 15% 30%, #403149, #15151b 70%);
 }
 
@@ -403,7 +409,7 @@
 
 @media (max-width: 700px) {
   .collections-page {
-    padding-top: 5.5rem;
+    padding: 1.5rem 1rem calc(var(--mobile-bottom-nav-safe, 80px) + 2rem);
   }
 
   .collections-list-header {
@@ -419,7 +425,7 @@
 
   .collection-hero {
     min-height: 26rem;
-    margin-top: -5.5rem;
+    margin: -1.5rem -1rem 2rem;
   }
 
   .collection-hero__content {
@@ -450,5 +456,107 @@
     grid-column: 2;
     justify-self: start;
     margin-top: -.6rem;
+  }
+}
+
+/* ===== FORMULÁRIO DE COLEÇÃO (CREATE / EDIT) ===== */
+.collections-form-page .collection-form-card {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2rem;
+  border-radius: 18px;
+  background: var(--surface-1, #141418);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.collection-form-card__header h1 {
+  margin: 0.35rem 0 0.5rem;
+  color: #fff;
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+}
+
+.collection-form-card__header p:not(.collections-eyebrow) {
+  margin: 0 0 1.75rem;
+  color: var(--color-text-muted, #9ca3af);
+  font-size: 0.95rem;
+}
+
+.collection-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.collection-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.collection-field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.collection-field input,
+.collection-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0e0e12;
+  color: var(--color-text-main);
+  font-family: inherit;
+  font-size: 0.96rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.collection-field textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.collection-field input:focus,
+.collection-field textarea:focus {
+  outline: none;
+  border-color: rgba(201, 164, 108, 0.85);
+  box-shadow: 0 0 0 3px rgba(201, 164, 108, 0.14);
+}
+
+.collection-field-error {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 0.85rem;
+}
+
+.collection-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.collection-form-actions .collections-action {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+
+.collection-form-actions .collections-action--secondary {
+  width: auto;
+}
+
+@media (max-width: 640px) {
+  .collections-form-page .collection-form-card {
+    padding: 1.4rem;
+  }
+
+  .collection-form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
   }
 }

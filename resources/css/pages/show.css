@@ -1578,5 +1578,41 @@ font-size: 1.2rem;
   text-decoration: underline;
 }
 
+/* Botão de favorito na página de detalhes (antes vinha de biblioteca.css global) */
+.movie-page .favorite-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.movie-page .favorite-btn:hover {
+  background: rgba(0, 0, 0, 0.8);
+  color: #ff6b6b;
+  transform: scale(1.1);
+}
+
+.movie-page .favorite-btn.favorited {
+  background: rgba(255, 107, 107, 0.9);
+  color: #ffffff;
+}
+
+.movie-page .favorite-btn.favorited:hover {
+  background: rgba(255, 107, 107, 1);
+}
+
+
 
 

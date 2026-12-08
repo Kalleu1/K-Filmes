@@ -43,7 +43,7 @@ class ColecaoController extends Controller
         ]);
 
         return redirect()->route('colecoes.show', $colecao)
-            ->with('success', 'Coleção criada com sucesso.');
+            ->with(ToastMessages::custom('success', 'Coleção criada com sucesso.'));
     }
 
     public function show(int $id): View
@@ -78,7 +78,7 @@ class ColecaoController extends Controller
         ]));
 
         return redirect()->route('colecoes.show', $colecao)
-            ->with('success', 'Coleção atualizada com sucesso.');
+            ->with(ToastMessages::custom('success', 'Coleção atualizada com sucesso.'));
     }
 
     public function destroy(int $id): RedirectResponse
@@ -86,7 +86,7 @@ class ColecaoController extends Controller
         $this->ownedCollection($id)->delete();
 
         return redirect()->route('colecoes.index')
-            ->with('success', 'Coleção excluída com sucesso.');
+            ->with(ToastMessages::custom('success', 'Coleção excluída com sucesso.'));
     }
 
     public function addMovie(Request $request, int $id): RedirectResponse
@@ -97,13 +97,13 @@ class ColecaoController extends Controller
         );
 
         if ($colecao->filmes()->whereKey($filme->id)->exists()) {
-            return back()->with('error', 'Este filme já está nesta coleção.');
+            return back()->with(ToastMessages::custom('warning', 'Este filme já está nesta coleção.'));
         }
 
         $nextPosition = (int) ($colecao->filmes()->max('position') ?? -1) + 1;
         $colecao->filmes()->attach($filme->id, ['position' => $nextPosition]);
 
-        return back()->with('success', 'Filme adicionado à coleção.');
+        return back()->with(ToastMessages::custom('success', 'Filme adicionado à coleção.'));
     }
 
     public function removeMovie(int $id, int $filmeId): RedirectResponse
@@ -113,7 +113,7 @@ class ColecaoController extends Controller
             Filme::where('user_id', Auth::id())->findOrFail($filmeId)->id
         );
 
-        return back()->with('success', 'Filme removido da coleção.');
+        return back()->with(ToastMessages::custom('success', 'Filme removido da coleção.'));
     }
 
     public function syncMovieCollections(Request $request, int $filmeId): RedirectResponse|JsonResponse

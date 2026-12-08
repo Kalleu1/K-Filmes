@@ -7,6 +7,10 @@
 @section('content')
 <main class="collections-page collections-index-page">
     <div class="collections-container">
+        <div class="collections-topbar">
+            <x-back-button context="icon" href="{{ route('dashboard') }}" />
+        </div>
+
         <header class="collections-list-header">
             <div>
                 <p class="collections-eyebrow">Sua curadoria</p>

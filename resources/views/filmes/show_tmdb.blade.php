@@ -13,6 +13,11 @@
             
 
             <div class="movieTmdb-content">
+                <div class="tmdb-topbar">
+                    <x-back-button context="icon" />
+                    <x-back-to-dashboard context="icon" />
+                </div>
+
                 {{-- Poster e informações principais --}}
                 <div class="tmdb-movie-hero">
                     <div class="tmdb-movie-poster-container" style="position: relative;">
@@ -36,6 +41,13 @@
 
 
                     <div class="tmdb-movie-info">
+                        @if($filme)
+                            <p class="tmdb-status-eyebrow">
+                                <span class="tmdb-status-dot" aria-hidden="true"></span>
+                                Na sua biblioteca
+                            </p>
+                        @endif
+
                         <h1 class="tmdb-movie-title">{{ $tmdbData['title'] ?? 'Sem título' }}</h1>
                         
                         @if(!empty($tmdbData['tagline']))
@@ -89,12 +101,7 @@
 
                         {{-- Botões de ação --}}
                         <div class="tmdb-movie-actions">
-                            @if($filme)
-                                <span class="tmdb-in-library-badge">
-                                    <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
-                                    Na sua biblioteca
-                                </span>
-                            @else
+                            @if(!$filme)
                                 {{-- Botão para adicionar sem assistir --}}
                                 <form action="{{ route('filmes.saveTmdb', $tmdbData['id']) }}" method="POST" style="display:inline;">
                                     @csrf
@@ -130,13 +137,10 @@
                                     <i class="fa-solid fa-folder-plus" aria-hidden="true"></i>
                                 </button>
 
-                                <button type="button" class="btn-icon" data-action="open-delete-modal" aria-label="Remover da biblioteca" title="Remover da biblioteca">
+                                <button type="button" class="btn-icon btn-icon--danger" data-action="open-delete-modal" aria-label="Remover da biblioteca" title="Remover da biblioteca">
                                     <i class="fa-solid fa-trash" aria-hidden="true"></i>
                                 </button>
                             @endif
-
-                            <x-back-button context="icon" />
-                            <x-back-to-dashboard context="icon"/>
                         </div>
                         
                     </div>
@@ -162,11 +166,7 @@
                     <section class="tmdb-providers-section">
                         <div class="tmdb-providers-header">
                             <h2 class="section-title">Onde assistir (Brasil)</h2>
-                            @if(!empty($watchProviders['link']))
-                                <a href="{{ $watchProviders['link'] }}" target="_blank" rel="noopener noreferrer" class="tmdb-providers-attribution">
-                                    Ver opções no TMDB / JustWatch
-                                </a>
-                            @endif
+                            <span class="tmdb-providers-note">Disponibilidade informada pela TMDB / JustWatch</span>
                         </div>
 
                         <div class="tmdb-provider-groups">
@@ -174,16 +174,16 @@
                                 @if(!empty($watchProviders[$groupKey]))
                                     <div class="tmdb-provider-group">
                                         <span class="tmdb-provider-group-label">{{ $groupLabel }}</span>
-                                        <div class="tmdb-provider-list">
+                                        <ul class="tmdb-provider-list">
                                             @foreach($watchProviders[$groupKey] as $provider)
-                                                <div class="tmdb-provider-chip">
+                                                <li class="tmdb-provider-item">
                                                     @if(!empty($provider['logo_url']))
-                                                        <img src="{{ $provider['logo_url'] }}" alt="{{ $provider['name'] }}" loading="lazy" decoding="async">
+                                                        <img src="{{ $provider['logo_url'] }}" alt="" loading="lazy" decoding="async">
                                                     @endif
                                                     <span>{{ $provider['name'] }}</span>
-                                                </div>
+                                                </li>
                                             @endforeach
-                                        </div>
+                                        </ul>
                                     </div>
                                 @endif
                             @endforeach
@@ -216,6 +216,13 @@
                 @endif
 
                 {{-- Informações adicionais --}}
+                @php
+                    $hasExtraDetails = !empty($tmdbData['production_companies'])
+                        || !empty($tmdbData['production_countries'])
+                        || !empty($tmdbData['spoken_languages'])
+                        || (!empty($tmdbData['budget']) && $tmdbData['budget'] > 0);
+                @endphp
+                @if($hasExtraDetails)
                 <div class="tmdb-movie-details-grid">
                     @if(!empty($tmdbData['production_companies']))
                         <div class="tmdb-detail-card">
@@ -249,6 +256,7 @@
                         </div>
                     @endif
                 </div>
+                @endif
 
                 {{-- Filmes Similares --}}
             @if(!empty($similarMovies))

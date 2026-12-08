@@ -9,17 +9,21 @@
 }
 
 .toast {
-  min-width: 320px;
+  min-width: 300px;
   max-width: 420px;
-  background: var(--color-card);
-  color: #1B263B;
-  border-left: 6px solid;
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  background: rgba(22, 22, 28, 0.96);
+  color: #f3f4f6;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 4px solid;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   padding: 14px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   transform: translateX(20px);
   transition: opacity .3s ease, transform .3s ease;
   opacity: 0;
@@ -37,11 +41,11 @@
 }
 
 .toast-icon {
-  font-size: 1.3rem;
+  font-size: 1.2rem;
 }
 
 .toast-message {
-  font-size: .95rem;
+  font-size: .92rem;
   line-height: 1.4;
 }
 
@@ -49,12 +53,33 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  color: #444;
+  color: #9ca3af;
+  font-size: 1rem;
+  padding: 4px;
+  transition: color 0.2s ease;
+}
+
+.toast-close:hover {
+  color: #ffffff;
 }
 
 /* Tipos */
-.toast-success { border-color: #22c55e; }
-.toast-error   { border-color: #ef4444; }
-.toast-warning { border-color: #f59e0b; }
-.toast-info    { border-color: var(--color-primary); }
+.toast-success { border-left-color: #22c55e; }
+.toast-error   { border-left-color: #ef4444; }
+.toast-warning { border-left-color: #f59e0b; }
+.toast-info    { border-left-color: var(--color-primary); }
 
+@media (max-width: 640px) {
+  .toast-container {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .toast {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
