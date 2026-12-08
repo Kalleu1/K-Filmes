@@ -1,3 +1,5 @@
+import Toast from '../components/toastComp/Toast';
+
 export default function initPersonalMovie() {
     const page = document.querySelector('.movie-page');
     if (!page) return;
@@ -151,7 +153,10 @@ function bindPosterSelector(ui) {
                         poster_path: selectedPosterPath
                     })
                 })
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                })
                 .then(data => {
                     if (data.success && data.new_url) {
                         const img = document.querySelector('.hero-poster');
@@ -164,7 +169,10 @@ function bindPosterSelector(ui) {
                 })
                 .catch(err => {
                     console.error('Erro ao atualizar o pôster:', err);
-                    alert('Erro ao salvar o pôster.');
+                    Toast.show({
+                        type: 'error',
+                        message: 'Erro ao salvar o pôster.',
+                    });
                 });
             }
         });
@@ -198,20 +206,38 @@ function bindBackdropSelector(ui) {
                         backdrop_path: selectedBackdropPath
                     })
                 })
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res.json();
+                })
                 .then(data => {
                     if (data.success && data.new_url) {
                         const heroSec = document.querySelector('.movie-hero');
                         if (heroSec) {
                             heroSec.style.backgroundImage = `url('${data.new_url}')`;
                         }
+                        const moviePage = document.querySelector('.movie-page');
+                        if (moviePage && data.theme) {
+                            if (data.theme.primary) {
+                                moviePage.style.setProperty('--accent-rgb', data.theme.primary);
+                            }
+                            if (data.theme.secondary) {
+                                moviePage.style.setProperty('--accent-secondary-rgb', data.theme.secondary);
+                            }
+                        }
                         ui.openBackdropSelectorBtn.dataset.currentBackdrop = selectedBackdropPath;
-                        window.location.reload();
+                        Toast.show({
+                            type: 'success',
+                            message: 'Fundo atualizado com sucesso!',
+                        });
                     }
                 })
                 .catch(err => {
                     console.error('Erro ao atualizar o backdrop:', err);
-                    alert('Erro ao salvar o backdrop.');
+                    Toast.show({
+                        type: 'error',
+                        message: 'Erro ao salvar o backdrop.',
+                    });
                 });
             }
         });

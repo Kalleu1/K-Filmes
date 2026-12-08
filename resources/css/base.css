@@ -37,6 +37,16 @@
   --bg-divider: rgba(255,255,255,0.06);
 
 
+  /* Tipografia e superfícies do Design System */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --surface-1: #141418;
+  --surface-2: #1c1c23;
+  --surface-3: #252530;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --color-text-muted: #9ca3af;
+
   /* VARIAVEIS COR PREDOMINANTE */
   --accent-rgb: 34,34,34;
   --accent-secondary-rgb: 18,18,18;
@@ -54,11 +64,27 @@ body {
     #1a1a1d 0%,
     #141417 40%,
     #101013 100%
-  );;
+  );
   background-size: cover;
   background-attachment: fixed;
-  font-family: 'Roboto', 'Arial', sans-serif;
+  font-family: var(--font-sans);
+  color: var(--color-text-main);
+  -webkit-font-smoothing: antialiased;
   color-scheme: dark;
+}
+
+h1, h2, h3,
+.hero-title,
+.library-title,
+.discover-title,
+.movie-title,
+.tmdb-movie-title {
+  font-family: var(--font-display);
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 

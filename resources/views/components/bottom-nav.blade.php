@@ -20,9 +20,14 @@
         <span class="bottom-nav__label">Buscar</span>
     </a>
 
-    <a href="{{route('filmes.filme-do-dia')}}">  <button id="navSortear" class="bottom-nav__item bottom-nav__item--primary" title="Sortear filme" aria-label="Sortear filme aleatório">
+    <a id="navSortear"
+       href="{{ route('filmes.filme-do-dia') }}"
+       class="bottom-nav__item bottom-nav__item--primary {{ request()->routeIs('filmes.filme-do-dia') ? 'is-active' : '' }}"
+       title="Sortear filme"
+       aria-label="Sortear filme aleatório"
+       @if(request()->routeIs('filmes.filme-do-dia')) aria-current="page" @endif>
         <i class="fa-solid fa-dice bottom-nav__icon" aria-hidden="true"></i>
-    </button>  </a>
+    </a>
 
     <a href="{{ route('filmes.biblioteca') }}" class="bottom-nav__item {{ $isLibrary ? 'is-active' : '' }}" @if($isLibrary) aria-current="page" @endif>
         <i class="fa-solid fa-clapperboard bottom-nav__icon" aria-hidden="true"></i>

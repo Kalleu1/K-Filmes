@@ -20,6 +20,8 @@
                 src="{{ $filme->poster_url ?? asset('imgs/poster-placeholder.svg') }}" 
                 alt="{{ $filme->nome ?? 'Sem título' }}" 
                 class="filme-poster"
+                loading="lazy"
+                decoding="async"
             >
         </a>
 

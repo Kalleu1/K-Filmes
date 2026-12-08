@@ -73,41 +73,61 @@
                     <ul class="nav-list">
 
                         <li class="nav-item">
-                            <a href="{{ route('filmes.busca') }}" class="nav-link nav-link-search">
-                                <div class="nav-icon">🔍</div>
+                            <a href="{{ route('filmes.busca') }}"
+                               class="nav-link nav-link-search {{ request()->routeIs('filmes.busca', 'filmes.buscarTmdb') ? 'nav-link--active' : '' }}"
+                               @if(request()->routeIs('filmes.busca', 'filmes.buscarTmdb')) aria-current="page" @endif>
+                                <div class="nav-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>
                                 <span class="nav-text">Buscar Filmes</span>
                                 <div class="nav-glow"></div>
                             </a>
                         </li>
                         
                         <li class="nav-item">
-                            <a href="{{ route('filmes.biblioteca') }}" class="nav-link nav-link-tertiary">
-                                <div class="nav-icon">✨</div>
+                            <a href="{{ route('filmes.biblioteca') }}"
+                               class="nav-link nav-link-tertiary {{ request()->routeIs('filmes.biblioteca', 'filmes.buscarBiblioteca') ? 'nav-link--active' : '' }}"
+                               @if(request()->routeIs('filmes.biblioteca', 'filmes.buscarBiblioteca')) aria-current="page" @endif>
+                                <div class="nav-icon"><i class="fa-solid fa-clapperboard" aria-hidden="true"></i></div>
                                 <span class="nav-text">Biblioteca</span>
                                 <div class="nav-glow"></div>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="{{ route('colecoes.index') }}" class="nav-link nav-link-tertiary">
-                                <div class="nav-icon">🗂️</div>
+                            <a href="{{ route('colecoes.index') }}"
+                               class="nav-link nav-link-tertiary {{ request()->routeIs('colecoes.*') ? 'nav-link--active' : '' }}"
+                               @if(request()->routeIs('colecoes.*')) aria-current="page" @endif>
+                                <div class="nav-icon"><i class="fa-solid fa-folder" aria-hidden="true"></i></div>
                                 <span class="nav-text">Minhas Coleções</span>
                                 <div class="nav-glow"></div>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="{{ route('filmes.filme-do-dia') }}" class="nav-link nav-link-tertiary">
-                                <div class="nav-icon">🎲</div>
+                            <a href="{{ route('filmes.filme-do-dia') }}"
+                               class="nav-link nav-link-tertiary {{ request()->routeIs('filmes.filme-do-dia') ? 'nav-link--active' : '' }}"
+                               @if(request()->routeIs('filmes.filme-do-dia')) aria-current="page" @endif>
+                                <div class="nav-icon"><i class="fa-solid fa-dice" aria-hidden="true"></i></div>
                                 <span class="nav-text">Sortear Filme</span>
                                 <div class="nav-glow"></div>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="{{ route('discover.index') }}" class="nav-link {{ request()->routeIs('discover.*') ? 'nav-link--active' : '' }}" @if(request()->routeIs('discover.*')) aria-current="page" @endif>
-                                <div class="nav-icon">✨</div>
+                            <a href="{{ route('discover.index') }}"
+                               class="nav-link {{ request()->routeIs('discover.*') ? 'nav-link--active' : '' }}"
+                               @if(request()->routeIs('discover.*')) aria-current="page" @endif>
+                                <div class="nav-icon"><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
                                 <span class="nav-text">Descobrir</span>
+                                <div class="nav-glow"></div>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('profile.edit') }}"
+                               class="nav-link {{ request()->routeIs('profile.*') ? 'nav-link--active' : '' }}"
+                               @if(request()->routeIs('profile.*')) aria-current="page" @endif>
+                                <div class="nav-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
+                                <span class="nav-text">Meu Perfil</span>
                                 <div class="nav-glow"></div>
                             </a>
                         </li>
@@ -117,7 +137,7 @@
                                 @csrf
 
                                 <button type="submit" class="nav-link nav-link-danger">
-                                    <div class="nav-icon">🚪</div>
+                                    <div class="nav-icon"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></div>
                                     <span class="nav-text">Sair</span>
                                     <div class="nav-glow"></div>
                                 </button>

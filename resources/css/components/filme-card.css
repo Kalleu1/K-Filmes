@@ -1,5 +1,5 @@
 .filme-card {
-  background-color: var(--color-card);
+  background-color: var(--surface-2, #1c1c23);
   border-radius: 12px;
   overflow: hidden;
   text-align: center;

@@ -61,6 +61,27 @@
                         </div>
                     </div>
                 @endforeach
+
+                @if($destaques->count() > 1)
+                    <button type="button" class="hero-nav-btn hero-nav-btn--prev" data-hero-prev aria-label="Slide anterior">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="hero-nav-btn hero-nav-btn--next" data-hero-next aria-label="Próximo slide">
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+
+                    <div class="hero-dots" role="tablist" aria-label="Destaques">
+                        @foreach($destaques as $index => $filme)
+                            <button
+                                type="button"
+                                class="hero-dot {{ $index === 0 ? 'active' : '' }}"
+                                data-hero-dot="{{ $index }}"
+                                aria-label="Ir para destaque {{ $index + 1 }}"
+                                aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
+                            ></button>
+                        @endforeach
+                    </div>
+                @endif
             </section>
 
             {{-- Filmes Adicionado Recentemente --}}

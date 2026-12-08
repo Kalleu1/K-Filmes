@@ -200,6 +200,15 @@
   transform: translateX(5px);
 }
 
+.nav-link--active {
+  background: rgba(255, 215, 0, 0.12);
+  color: var(--color-primary);
+}
+
+.nav-link--active .nav-icon {
+  color: var(--color-primary);
+}
+
 .nav-icon {
   width: 2.5rem;
   height: 2.5rem;

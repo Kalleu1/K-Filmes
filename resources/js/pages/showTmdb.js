@@ -1,3 +1,5 @@
+import Toast from '../components/toastComp/Toast';
+
 // resources/js/pages/movieDetails.js
 export default function initMovieDetails() {
     const page = document.getElementById('movie-details-page');
@@ -122,7 +124,10 @@ function bindPosterSelector(ui) {
                     poster_path: selectedPosterPath
                 })
             })
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.json();
+            })
             .then(data => {
                 if (data.success && data.new_url) {
                     const img = document.querySelector('.tmdb-movie-poster');
@@ -135,7 +140,10 @@ function bindPosterSelector(ui) {
             })
             .catch(err => {
                 console.error('Erro ao atualizar o pôster:', err);
-                alert('Erro ao salvar o pôster.');
+                Toast.show({
+                    type: 'error',
+                    message: 'Erro ao salvar o pôster.',
+                });
             });
         });
     });

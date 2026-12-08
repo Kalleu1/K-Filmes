@@ -35,23 +35,27 @@
                         @endif
 
                         <button
+                            type="button"
                             class="favorite-btn {{ $filme->favorito ? 'favorited' : '' }}"
                             data-filme-id="{{ $filme->id }}"
-                            aria-label="Favoritar filme"
+                            aria-label="{{ $filme->favorito ? 'Remover dos favoritos' : 'Favoritar filme' }}"
+                            aria-pressed="{{ $filme->favorito ? 'true' : 'false' }}"
                         >
-                            <i class="fa-solid fa-heart"></i>
+                            <i class="fa-solid fa-heart" aria-hidden="true"></i>
                         </button>
 
                         @if($filme->tmdb_id)
                             <button
+                                type="button"
                                 class="edit-poster-btn"
                                 data-action="open-poster-selector"
                                 data-filme-id="{{ $filme->id }}"
                                 data-tmdb-id="{{ $filme->tmdb_id }}"
                                 data-current-poster="{{ $filme->poster ? '/' . basename($filme->poster) : '' }}"
                                 aria-label="Alterar pôster"
+                                title="Alterar pôster"
                             >
-                                <i class="fa-solid fa-camera"></i>
+                                <i class="fa-solid fa-camera" aria-hidden="true"></i>
                             </button>
                         @endif
 
@@ -77,29 +81,32 @@
                         <x-back-button context="icon" />
                         <x-back-to-dashboard context="icon"/>
                         
-                        <button class="btn-icon" data-action="open-edit-modal">
-                            <i class="fa-solid fa-pen"></i>
+                        <button type="button" class="btn-icon" data-action="open-edit-modal" aria-label="Editar informações" title="Editar informações">
+                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
                         </button>
 
                         @if($filme->tmdb_id)
-                            <button class="btn-icon" 
+                            <button type="button" class="btn-icon" 
                                     data-action="open-backdrop-selector"
                                     data-filme-id="{{ $filme->id }}"
                                     data-tmdb-id="{{ $filme->tmdb_id }}"
                                     data-current-backdrop="{{ $filme->poster_banner ? '/' . basename($filme->poster_banner) : '' }}"
+                                    aria-label="Alterar imagem de fundo"
                                     title="Alterar imagem de fundo">
-                                <i class="fa-solid fa-image"></i>
+                                <i class="fa-solid fa-image" aria-hidden="true"></i>
                             </button>
                         @endif
 
-                        <button class="btn-icon" data-action="open-delete-modal">
-                            <i class="fa-solid fa-trash"></i>
+                        <button type="button" class="btn-icon" data-action="open-delete-modal" aria-label="Remover da biblioteca" title="Remover da biblioteca">
+                            <i class="fa-solid fa-trash" aria-hidden="true"></i>
                         </button>
 
-                        <button class="btn-icon"
+                        <button type="button" class="btn-icon"
                             data-action="share-movie"
-                            data-share-url="{{ route('filme.share.preview', $filme->id) }}">
-                            <i class="fa-solid fa-share-nodes"></i>
+                            data-share-url="{{ route('filme.share.preview', $filme->id) }}"
+                            aria-label="Compartilhar filme"
+                            title="Compartilhar filme">
+                            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
                         </button>
 
                         
@@ -246,7 +253,8 @@
     <div class="modal-content">
         <div class="modal-header">
             <h2 class="modal-title">Editar Informações</h2>
-            <button class="modal-close" data-action="close-modal">
+            <button type="button" class="modal-close" data-action="close-modal" aria-label="Fechar modal">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </div>
         
@@ -317,7 +325,8 @@
     <div class="modal-content delete-modal">
         <div class="modal-header">
             <h2 class="modal-title">Remover da Biblioteca</h2>
-            <button class="modal-close" data-action="close-modal">
+            <button type="button" class="modal-close" data-action="close-modal" aria-label="Fechar modal">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </div>
         

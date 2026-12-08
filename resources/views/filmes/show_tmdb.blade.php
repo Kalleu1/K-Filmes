@@ -89,23 +89,32 @@
 
                         {{-- Botões de ação --}}
                         <div class="tmdb-movie-actions">
-                            {{-- Botão para adicionar sem assistir --}}
-                            <form action="{{ route('filmes.saveTmdb', $tmdbData['id']) }}" method="POST" style="display:inline;">
-                                @csrf
-                                <input type="hidden" name="assistido" value="0">
-                                <button type="submit" class="btn-secondary btn-watchlist">
-                                    Adicionar à Biblioteca
-                                </button>
-                            </form>
+                            @if($filme)
+                                <span class="tmdb-in-library-badge">
+                                    <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+                                    Na sua biblioteca
+                                </span>
+                            @else
+                                {{-- Botão para adicionar sem assistir --}}
+                                <form action="{{ route('filmes.saveTmdb', $tmdbData['id']) }}" method="POST" style="display:inline;">
+                                    @csrf
+                                    <input type="hidden" name="assistido" value="0">
+                                    <button type="submit" class="btn-secondary btn-watchlist">
+                                        Adicionar à Biblioteca
+                                    </button>
+                                </form>
+                            @endif
 
                             {{-- Botão que abre o modal de assistido --}}
-                            <button class="btn-primary btn-watched" data-action="open-watched-modal">
-                                Adicionar como Assistido
+                            <button type="button" class="btn-primary btn-watched" data-action="open-watched-modal">
+                                {{ $filme ? 'Marcar como Assistido' : 'Adicionar como Assistido' }}
                             </button>
 
-                            <button class="btn-icon" data-action="open-delete-modal">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
+                            @if($filme)
+                                <button type="button" class="btn-icon" data-action="open-delete-modal" aria-label="Remover da biblioteca" title="Remover da biblioteca">
+                                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                </button>
+                            @endif
 
                             <x-back-button context="icon" />
                             <x-back-to-dashboard context="icon"/>
@@ -191,7 +200,8 @@
         <div class="tmdb-modal-content">
             <div class="tmdb-modal-header">
                 <h2 class="tmdb-modal-title">Marcar como Assistido</h2>
-                <button class="tmdb-modal-close" data-action="close-modal">
+                <button type="button" class="tmdb-modal-close" data-action="close-modal" aria-label="Fechar modal">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
             
@@ -269,7 +279,9 @@
         <div class="tmdb-modal-content tmdb-delete-modal">
             <div class="tmdb-modal-header">
                 <h2 class="tmdb-modal-title">Remover da Biblioteca</h2>
-                <button class="tmdb-modal-close" data-action="close-modal"></button>
+                <button type="button" class="tmdb-modal-close" data-action="close-modal" aria-label="Fechar modal">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
             <div class="tmdb-modal-body">
                 <div class="tmdb-delete-warning">

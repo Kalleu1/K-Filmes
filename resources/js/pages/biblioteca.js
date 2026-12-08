@@ -4,8 +4,16 @@ export default function InitBiblioteca() {
     const root = document.querySelector('.library-page') || document.getElementById('library-page');
     if (!root) return;
 
-    const filterBtns = Array.from(root.querySelectorAll('.filter-btn'));
+    const filterBtns = Array.from(root.querySelectorAll('.filter-btn[data-filter]'));
     const form = root.querySelector('.library-search-bar');
+
+    function closeAllMenus() {
+        root.querySelectorAll('.filter-menu').forEach(m => m.classList.remove('active'));
+        filterBtns.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-expanded', 'false');
+        });
+    }
 
     // Toggle dropdowns
     filterBtns.forEach(btn => {
@@ -16,29 +24,22 @@ export default function InitBiblioteca() {
             if (!menu) return;
 
             const isAlreadyActive = menu.classList.contains('active');
-            
-            // Close all other menus
-            root.querySelectorAll('.filter-menu').forEach(m => {
-                if (m !== menu) m.classList.remove('active');
-            });
-            filterBtns.forEach(b => {
-                if (b !== btn) b.classList.remove('active');
-            });
+            closeAllMenus();
 
             if (!isAlreadyActive) {
                 menu.classList.add('active');
                 btn.classList.add('active');
-            } else {
-                menu.classList.remove('active');
-                btn.classList.remove('active');
+                btn.setAttribute('aria-expanded', 'true');
             }
         });
     });
 
-    // Close menus on click outside
-    document.addEventListener('click', () => {
-        root.querySelectorAll('.filter-menu').forEach(m => m.classList.remove('active'));
-        filterBtns.forEach(b => b.classList.remove('active'));
+    // Close menus on click outside or Escape
+    document.addEventListener('click', closeAllMenus);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeAllMenus();
+        }
     });
 
     // Handle option selection
@@ -49,14 +50,36 @@ export default function InitBiblioteca() {
             const filterName = opt.dataset.filterName;
             const filterValue = opt.dataset.value;
 
-            // Find matching hidden input
-            const hiddenInput = form.querySelector(`input[name="${filterName}"]`);
+            const hiddenInput = form?.querySelector(`input[name="${filterName}"]`);
             if (hiddenInput) {
                 hiddenInput.value = filterValue;
             }
 
-            // Submit form
+            form?.submit();
+        });
+    });
+
+    // Handle 1-click toggle filters (e.g. Favoritos)
+    root.querySelectorAll('.filter-toggle-btn[data-filter-toggle]').forEach(toggleBtn => {
+        toggleBtn.addEventListener('click', () => {
+            const filterName = toggleBtn.dataset.filterToggle;
+            const hiddenInput = form?.querySelector(`input[name="${filterName}"]`);
+            if (!hiddenInput) return;
+
+            hiddenInput.value = hiddenInput.value === '1' ? '' : '1';
             form.submit();
+        });
+    });
+
+    // Handle removable active filter chips
+    root.querySelectorAll('.filter-chip[data-clear-filter]').forEach(chip => {
+        chip.addEventListener('click', () => {
+            const filterName = chip.dataset.clearFilter;
+            const targetInput = form?.querySelector(`input[name="${filterName}"]`);
+            if (targetInput) {
+                targetInput.value = '';
+            }
+            form?.submit();
         });
     });
 }
