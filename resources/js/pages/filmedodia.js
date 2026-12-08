@@ -1,3 +1,5 @@
+import Toast from '../components/toastComp/Toast';
+
 export default function initFilmeDoDia() {
     const page = document.getElementById('filme-dia-page');
     if (!page) return;
@@ -11,32 +13,39 @@ export default function initFilmeDoDia() {
     };
 
     const ui = getUIElements();
+    let isDrawing = false;
 
     const sourceRadios = form.querySelectorAll('input[name="fonte"]');
     const dropdownBiblioteca = document.getElementById('dropdownBiblioteca');
     const dropdownTmdb = document.getElementById('dropdownTmdb');
+    const dropdownColecao = document.getElementById('dropdownColecao');
     const generoInput = document.getElementById('generoInput');
+    const colecaoInput = document.getElementById('colecaoInput');
 
     function toggleSource() {
         const activeRadio = form.querySelector('input[name="fonte"]:checked');
         const activeSource = activeRadio ? activeRadio.value : 'biblioteca';
 
-        if (activeSource === 'biblioteca') {
-            if (dropdownBiblioteca) dropdownBiblioteca.style.display = 'inline-block';
-            if (dropdownTmdb) dropdownTmdb.style.display = 'none';
-            updateHiddenGenre(dropdownBiblioteca);
-        } else {
+        if (activeSource === 'tmdb') {
             if (dropdownBiblioteca) dropdownBiblioteca.style.display = 'none';
             if (dropdownTmdb) dropdownTmdb.style.display = 'inline-block';
+            if (dropdownColecao) dropdownColecao.style.display = 'none';
             updateHiddenGenre(dropdownTmdb);
+        } else {
+            if (dropdownBiblioteca) dropdownBiblioteca.style.display = 'inline-block';
+            if (dropdownTmdb) dropdownTmdb.style.display = 'none';
+            if (dropdownColecao) {
+                dropdownColecao.style.display = activeSource === 'colecao' ? 'inline-block' : 'none';
+            }
+            updateHiddenGenre(dropdownBiblioteca);
         }
     }
 
     function updateHiddenGenre(dropdownContainer) {
-        if (!dropdownContainer) return;
+        if (!dropdownContainer || !generoInput) return;
         const activeOption = dropdownContainer.querySelector('.filter-select-option.active');
-        if (activeOption && generoInput) {
-            generoInput.value = activeOption.dataset.value;
+        if (activeOption) {
+            generoInput.value = activeOption.dataset.value ?? '';
         }
     }
 
@@ -54,8 +63,7 @@ export default function initFilmeDoDia() {
             if (!menu) return;
 
             const isAlreadyActive = menu.classList.contains('active');
-            
-            // Close other menus
+
             form.querySelectorAll('.filter-menu').forEach(m => {
                 if (m !== menu) m.classList.remove('active');
             });
@@ -79,68 +87,112 @@ export default function initFilmeDoDia() {
         filterBtns.forEach(b => b.classList.remove('active'));
     });
 
-    // Option selection
+    // Option selection (Gênero & Coleção)
     const optionBtns = Array.from(form.querySelectorAll('.filter-select-option'));
     optionBtns.forEach(opt => {
         opt.addEventListener('click', (e) => {
             e.stopPropagation();
-            const value = opt.dataset.value;
+            const value = opt.dataset.value ?? '';
+            const targetInputId = opt.dataset.targetInput || 'generoInput';
+            const targetInput = document.getElementById(targetInputId) || (targetInputId === 'colecaoInput' ? colecaoInput : generoInput);
 
-            // Set value to hidden input
-            if (generoInput) {
-                generoInput.value = value;
+            if (targetInput) {
+                targetInput.value = value;
             }
 
-            // Update active state in current list
             const menu = opt.closest('.filter-menu');
             if (menu) {
                 menu.querySelectorAll('.filter-select-option').forEach(o => o.classList.remove('active'));
                 opt.classList.add('active');
                 menu.classList.remove('active');
             }
-            
-            // Remove active class from corresponding btn
+
             const filterType = menu ? menu.dataset.menu : null;
             if (filterType) {
                 const btn = form.querySelector(`.filter-btn[data-filter="${filterType}"]`);
-                if (btn) btn.classList.remove('active');
+                if (btn) {
+                    btn.classList.remove('active');
+                    const labelEl = btn.querySelector('.filter-label');
+                    if (labelEl) {
+                        labelEl.textContent = opt.dataset.label || labelEl.dataset.defaultLabel || labelEl.textContent;
+                    }
+                }
             }
         });
     });
 
-    // Run once on load
     toggleSource();
 
-    form.addEventListener('submit', (e) =>
-        handleSubmit(e, form, ui, urls)
-    );
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isDrawing) return;
+        isDrawing = true;
+
+        if (ui.submitBtn) {
+            ui.submitBtn.disabled = true;
+            ui.submitBtn.textContent = '🎲 Sorteando...';
+        }
+
+        try {
+            await handleSubmit(form, ui, urls);
+        } finally {
+            isDrawing = false;
+            if (ui.submitBtn) {
+                ui.submitBtn.disabled = false;
+                ui.submitBtn.textContent = '🎲 Sortear Filme';
+            }
+        }
+    });
 }
 
 /* =========================
    HANDLER PRINCIPAL
 ========================= */
 
-async function handleSubmit(e, form, ui, urls) {
-    e.preventDefault();
-
+async function handleSubmit(form, ui, urls) {
     const formData = new FormData(form);
+
+    if (ui.resultBox) {
+        ui.resultBox.classList.add('hidden');
+    }
 
     fadeOutPoster(ui.posterImg);
 
-    const filmeSorteado = await sortearFilme(formData, urls.sortear);
-    const filmes = await buscarFilmesAleatorios(formData, urls.aleatorios);
+    try {
+        const [filmeSorteado, filmes] = await Promise.all([
+            sortearFilme(formData, urls.sortear),
+            buscarFilmesAleatorios(formData, urls.aleatorios),
+        ]);
 
-    if (filmeSorteado.error) {
+        if (!filmeSorteado || filmeSorteado.error) {
+            ui.posterImg.classList.remove('animate-fade-out');
+            if (filmeSorteado?.toast) {
+                Toast.show(filmeSorteado.toast);
+            } else {
+                Toast.show({
+                    type: 'warning',
+                    message: filmeSorteado?.error || 'Nenhum filme encontrado com estes filtros.',
+                });
+            }
+            return;
+        }
+
+        const trackList = filmes.length
+            ? filmes
+            : [{ id: filmeSorteado.id, titulo: filmeSorteado.nome, poster: filmeSorteado.poster }];
+
+        montarRoleta(ui.rouletteTrack, trackList, filmeSorteado.poster);
+        await animarRoleta(ui);
+
+        mostrarFilmeSorteado(ui, filmeSorteado);
+    } catch (err) {
+        console.error('Erro ao sortear filme:', err);
         ui.posterImg.classList.remove('animate-fade-out');
-        return;
+        Toast.show({
+            type: 'error',
+            message: 'Não foi possível sortear um filme agora. Tente novamente.',
+        });
     }
-
-    const trackList = filmes.length ? filmes : [{ id: filmeSorteado.id, titulo: filmeSorteado.nome, poster: filmeSorteado.poster }];
-
-    montarRoleta(ui.rouletteTrack, trackList, filmeSorteado.poster);
-    await animarRoleta(ui);
-
-    mostrarFilmeSorteado(ui.posterImg, filmeSorteado);
 }
 
 /* =========================
@@ -151,9 +203,10 @@ async function sortearFilme(formData, url) {
     const res = await fetch(url, {
         method: 'POST',
         headers: {
-            'X-CSRF-TOKEN': formData.get('_token')
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': formData.get('_token'),
         },
-        body: formData
+        body: formData,
     });
 
     return res.json();
@@ -164,10 +217,13 @@ async function buscarFilmesAleatorios(formData, url) {
         ano: formData.get('ano') || '',
         diretor: formData.get('diretor') || '',
         genero: formData.get('genero') || '',
-        fonte: formData.get('fonte') || 'biblioteca'
+        fonte: formData.get('fonte') || 'biblioteca',
+        colecao_id: formData.get('colecao_id') || '',
     });
 
-    const res = await fetch(`${url}?${params}`);
+    const res = await fetch(`${url}?${params}`, {
+        headers: { 'Accept': 'application/json' },
+    });
     const data = await res.json();
 
     return data.results || [];
@@ -182,6 +238,10 @@ function getUIElements() {
         posterImg: document.getElementById('filmePoster'),
         rouletteContainer: document.getElementById('rouletteContainer'),
         rouletteTrack: document.getElementById('rouletteTrack'),
+        submitBtn: document.getElementById('btnSortear'),
+        resultBox: document.getElementById('filmeSorteadoResult'),
+        resultTitle: document.getElementById('filmeSorteadoTitulo'),
+        resultLink: document.getElementById('filmeSorteadoLink'),
     };
 }
 
@@ -245,23 +305,29 @@ async function animarRoleta({ rouletteContainer, rouletteTrack }) {
     rouletteContainer.style.display = 'none';
 }
 
-function mostrarFilmeSorteado(poster, filme) {
-    poster.src = filme.poster;
-    poster.title = filme.nome;
-    poster.style.cursor = 'pointer';
+function mostrarFilmeSorteado(ui, filme) {
+    const targetUrl = filme.fonte === 'biblioteca'
+        ? `/filmes/${filme.id}`
+        : `/filmes/tmdb/${filme.id}`;
 
-    poster.onclick = () => {
-        window.location.href =
-            filme.fonte === 'biblioteca'
-                ? `/filmes/${filme.id}`
-                : `/filmes/tmdb/${filme.id}`;
+    ui.posterImg.src = filme.poster;
+    ui.posterImg.title = filme.nome;
+    ui.posterImg.style.cursor = 'pointer';
+    ui.posterImg.onclick = () => {
+        window.location.href = targetUrl;
     };
 
-    poster.classList.remove('animate-fade-out');
-    poster.classList.add('animate-fade-in');
+    if (ui.resultBox && ui.resultTitle && ui.resultLink) {
+        ui.resultTitle.textContent = filme.nome;
+        ui.resultLink.href = targetUrl;
+        ui.resultBox.classList.remove('hidden');
+    }
+
+    ui.posterImg.classList.remove('animate-fade-out');
+    ui.posterImg.classList.add('animate-fade-in');
 
     setTimeout(() => {
-        poster.classList.remove('animate-fade-in');
+        ui.posterImg.classList.remove('animate-fade-in');
     }, 800);
 }
 

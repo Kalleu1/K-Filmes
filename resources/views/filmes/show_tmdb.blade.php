@@ -110,6 +110,17 @@
                                 {{ $filme ? 'Marcar como Assistido' : 'Adicionar como Assistido' }}
                             </button>
 
+                            @if(!empty($trailer))
+                                <button type="button"
+                                    class="btn-secondary btn-trailer"
+                                    data-action="open-trailer-modal"
+                                    data-trailer-url="{{ $trailer['embed_url'] }}"
+                                    data-trailer-title="{{ $trailer['name'] }}">
+                                    <i class="fa-solid fa-play" aria-hidden="true"></i>
+                                    Assistir Trailer
+                                </button>
+                            @endif
+
                             @if($filme)
                                 <button type="button"
                                     class="btn-icon {{ !empty($filmeColecaoIds) ? 'has-collections' : '' }}"
@@ -139,6 +150,69 @@
                         <h2 class="section-title">Sinopse</h2>
                         <p class="tmdb-overview-text">{{ $tmdbData['overview'] }}</p>
                     </div>
+                @endif
+
+                {{-- Onde assistir no Brasil --}}
+                @php
+                    $hasWatchProviders = !empty($watchProviders['flatrate'])
+                        || !empty($watchProviders['rent'])
+                        || !empty($watchProviders['buy']);
+                @endphp
+                @if($hasWatchProviders)
+                    <section class="tmdb-providers-section">
+                        <div class="tmdb-providers-header">
+                            <h2 class="section-title">Onde assistir (Brasil)</h2>
+                            @if(!empty($watchProviders['link']))
+                                <a href="{{ $watchProviders['link'] }}" target="_blank" rel="noopener noreferrer" class="tmdb-providers-attribution">
+                                    Ver opções no TMDB / JustWatch
+                                </a>
+                            @endif
+                        </div>
+
+                        <div class="tmdb-provider-groups">
+                            @foreach(['flatrate' => 'Streaming', 'rent' => 'Alugar', 'buy' => 'Comprar'] as $groupKey => $groupLabel)
+                                @if(!empty($watchProviders[$groupKey]))
+                                    <div class="tmdb-provider-group">
+                                        <span class="tmdb-provider-group-label">{{ $groupLabel }}</span>
+                                        <div class="tmdb-provider-list">
+                                            @foreach($watchProviders[$groupKey] as $provider)
+                                                <div class="tmdb-provider-chip">
+                                                    @if(!empty($provider['logo_url']))
+                                                        <img src="{{ $provider['logo_url'] }}" alt="{{ $provider['name'] }}" loading="lazy" decoding="async">
+                                                    @endif
+                                                    <span>{{ $provider['name'] }}</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
+                {{-- Elenco principal --}}
+                @if(!empty($cast))
+                    <section class="tmdb-cast-section">
+                        <h2 class="section-title">Elenco principal</h2>
+                        <div class="tmdb-cast-list">
+                            @foreach($cast as $member)
+                                <article class="tmdb-cast-card">
+                                    @if(!empty($member['profile_url']))
+                                        <img src="{{ $member['profile_url'] }}" alt="{{ $member['name'] }}" class="tmdb-cast-avatar" loading="lazy" decoding="async">
+                                    @else
+                                        <div class="tmdb-cast-avatar tmdb-cast-avatar--fallback" aria-hidden="true">
+                                            {{ mb_strtoupper(mb_substr($member['name'], 0, 1)) }}
+                                        </div>
+                                    @endif
+                                    <strong class="tmdb-cast-name" title="{{ $member['name'] }}">{{ $member['name'] }}</strong>
+                                    @if(!empty($member['character']))
+                                        <span class="tmdb-cast-character" title="{{ $member['character'] }}">{{ $member['character'] }}</span>
+                                    @endif
+                                </article>
+                            @endforeach
+                        </div>
+                    </section>
                 @endif
 
                 {{-- Informações adicionais --}}
@@ -323,6 +397,30 @@
             :selectedIds="$filmeColecaoIds ?? []"
             variant="tmdb"
         />
+    @endif
+
+    @if(!empty($trailer))
+        <div id="trailerModal" class="tmdb-modal-overlay tmdb-trailer-modal">
+            <div class="tmdb-modal-content">
+                <div class="tmdb-modal-header">
+                    <h2 class="tmdb-modal-title">{{ $trailer['name'] }}</h2>
+                    <button type="button" class="tmdb-modal-close" data-action="close-modal" aria-label="Fechar modal">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="tmdb-modal-body">
+                    <div class="tmdb-trailer-frame">
+                        <iframe
+                            id="trailerIframe"
+                            src=""
+                            title="{{ $trailer['name'] }}"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
     @endif
 
     <x-poster-selector />

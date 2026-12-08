@@ -111,6 +111,10 @@ class FilmeController extends Controller
         ->pluck('colecoes.id')
         ->all();
 
+    $watchProviders = $tmdbData ? $this->tmdbMovieMapper->extractWatchProviders($tmdbData) : ['link' => null, 'flatrate' => [], 'rent' => [], 'buy' => []];
+    $trailer = $tmdbData ? $this->tmdbMovieMapper->extractTrailer($tmdbData) : null;
+    $cast = $tmdbData ? $this->tmdbMovieMapper->extractCast($tmdbData) : [];
+
     // Escolhe a view com base no status do filme
     if ($filme->assistido) {
         return view('filmes.show', compact(
@@ -118,7 +122,7 @@ class FilmeController extends Controller
         ));
     } else {
         return view('filmes.show_tmdb', compact(
-            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'userColecoes', 'filmeColecaoIds'
+            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast'
         ));
     }
 }
@@ -261,8 +265,12 @@ class FilmeController extends Controller
         if ($director) {
             $directorMovies = $this->tmdb->getMoviesByDirector($director, 7);
         }
+        $watchProviders = $this->tmdbMovieMapper->extractWatchProviders($tmdbData);
+        $trailer = $this->tmdbMovieMapper->extractTrailer($tmdbData);
+        $cast = $this->tmdbMovieMapper->extractCast($tmdbData);
+
         return view('filmes.show_tmdb', compact(
-            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating', 'userColecoes', 'filmeColecaoIds'
+            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast'
         ));
     }
 

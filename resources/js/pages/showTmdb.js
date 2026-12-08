@@ -10,6 +10,7 @@ export default function initMovieDetails() {
     bindWatchedModal(ui);
     bindDeleteModal(ui);
     bindCollectionsModal(ui);
+    bindTrailerModal(ui);
     bindCloseButtons(ui);
     bindRating(ui);
     bindPosterSelector(ui);
@@ -20,15 +21,20 @@ function getUIElements() {
     const watchedModal = document.getElementById('watchedModal');
     const deleteModal = document.getElementById('deleteModal');
     const collectionsModal = document.getElementById('collectionsModal');
+    const trailerModal = document.getElementById('trailerModal');
+    const trailerIframe = document.getElementById('trailerIframe');
 
     return {
         watchedModal,
         deleteModal,
         collectionsModal,
+        trailerModal,
+        trailerIframe,
 
         openWatchedBtn: document.querySelector('[data-action="open-watched-modal"]'),
         openDeleteBtn: document.querySelector('[data-action="open-delete-modal"]'),
         openCollectionsBtn: document.querySelector('[data-action="open-collections-modal"]'),
+        openTrailerBtn: document.querySelector('[data-action="open-trailer-modal"]'),
         openPosterSelectorBtn: document.querySelector('[data-action="open-poster-selector"]'),
 
         closeBtns: document.querySelectorAll('[data-action="close-modal"]'),
@@ -52,6 +58,13 @@ function closeModal(modal) {
     if (!modal) return;
     modal.classList.remove('active');
     document.body.style.overflow = 'auto';
+
+    if (modal.id === 'trailerModal') {
+        const iframe = modal.querySelector('#trailerIframe');
+        if (iframe) {
+            iframe.src = '';
+        }
+    }
 }
 
 function bindWatchedModal(ui) {
@@ -84,6 +97,20 @@ function bindCollectionsModal(ui) {
     bindOverlayClose(ui.collectionsModal);
 }
 
+function bindTrailerModal(ui) {
+    if (!ui.openTrailerBtn || !ui.trailerModal) return;
+
+    ui.openTrailerBtn.addEventListener('click', () => {
+        const embedUrl = ui.openTrailerBtn.dataset.trailerUrl;
+        if (ui.trailerIframe && embedUrl) {
+            ui.trailerIframe.src = embedUrl;
+        }
+        openModal(ui.trailerModal);
+    });
+
+    bindOverlayClose(ui.trailerModal);
+}
+
 function bindOverlayClose(modal) {
     modal.addEventListener('click', (e) => {
         if (e.target === modal) {
@@ -98,6 +125,7 @@ function bindCloseButtons(ui) {
             closeModal(ui.watchedModal);
             closeModal(ui.deleteModal);
             closeModal(ui.collectionsModal);
+            closeModal(ui.trailerModal);
         });
     });
 
@@ -106,6 +134,7 @@ function bindCloseButtons(ui) {
             closeModal(ui.watchedModal);
             closeModal(ui.deleteModal);
             closeModal(ui.collectionsModal);
+            closeModal(ui.trailerModal);
         }
     });
 }

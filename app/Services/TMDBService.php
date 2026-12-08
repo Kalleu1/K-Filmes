@@ -140,18 +140,20 @@ class TMDBService
 
 public function getMovie(int $id, string $language = 'pt-BR')
 {
-    $cacheKey = "tmdb:movie:full:{$id}:{$language}";
+    $cacheKey = "tmdb:movie:v2:{$id}:{$language}";
 
     return $this->remember($cacheKey, 720, function () use ($id, $language) {
 
         $movie = $this->get("movie/{$id}", [
-            'append_to_response' => 'credits,images',
+            'append_to_response' => 'credits,images,videos,watch/providers',
+            'include_video_language' => 'pt,en,null',
             'language' => $language,
         ]);
 
         if (!$movie || empty($movie['id'])) {
             $movie = $this->get("movie/{$id}", [
-                'append_to_response' => 'credits,images',
+                'append_to_response' => 'credits,images,videos,watch/providers',
+                'include_video_language' => 'pt,en,null',
                 'language' => 'en-US',
             ]);
         }
@@ -167,18 +169,21 @@ public function getMovie(int $id, string $language = 'pt-BR')
         }
 
         return [
-            'id'            => $movie['id'],
-            'title'         => $movie['title'] ?? null,
-            'overview'      => $movie['overview'] ?? null,
-            'genres'        => $movie['genres'] ?? [],
-            'director'      => $director,
-            'vote_average'  => $movie['vote_average'] ?? null,
-            'poster_path'   => $movie['poster_path'] ?? null,
-            'backdrop_path' => $movie['backdrop_path'] ?? null,
-            'credits'       => $movie['credits'] ?? [],
+            'id'              => $movie['id'],
+            'title'           => $movie['title'] ?? null,
+            'tagline'         => $movie['tagline'] ?? null,
+            'overview'        => $movie['overview'] ?? null,
+            'genres'          => $movie['genres'] ?? [],
+            'director'        => $director,
+            'vote_average'    => $movie['vote_average'] ?? null,
+            'poster_path'     => $movie['poster_path'] ?? null,
+            'backdrop_path'   => $movie['backdrop_path'] ?? null,
+            'credits'         => $movie['credits'] ?? [],
+            'videos'          => $movie['videos']['results'] ?? [],
+            'watch_providers' => $movie['watch/providers']['results'] ?? [],
             // Adicionado: duração e data de lançamento para uso nas views
-            'runtime'       => $movie['runtime'] ?? null,
-            'release_date'  => $movie['release_date'] ?? null,
+            'runtime'         => $movie['runtime'] ?? null,
+            'release_date'    => $movie['release_date'] ?? null,
         ];
     });
 }

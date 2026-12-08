@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Colecao;
 use App\Models\Filme;
 use App\Services\TMDBService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use App\Support\Toast\ToastMessages;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class FilmeDoDiaController extends Controller
 {
-
     public function __construct()
     {
         $this->middleware('auth');
@@ -18,6 +18,8 @@ class FilmeDoDiaController extends Controller
 
     public function index(TMDBService $tmdbService)
     {
+        $userId = Auth::id();
+
         // Pôster aleatório da biblioteca do próprio usuário logado para servir de placeholder
         $randomFilme = Filme::doUsuario()
             ->whereNotNull('poster')
@@ -39,17 +41,28 @@ class FilmeDoDiaController extends Controller
         foreach ($allGenres as $genreStr) {
             $genres = array_map('trim', explode(',', $genreStr));
             foreach ($genres as $g) {
-                if ($g !== '' && !in_array($g, $bibliotecaGeneros)) {
+                if ($g !== '' && !in_array($g, $bibliotecaGeneros, true)) {
                     $bibliotecaGeneros[] = $g;
                 }
             }
         }
         sort($bibliotecaGeneros);
 
+        // Coleções pessoais do próprio usuário
+        $userColecoes = Colecao::where('user_id', $userId)
+            ->withCount('filmes')
+            ->orderBy('nome')
+            ->get(['id', 'nome']);
+
         // Gêneros oficiais da TMDB
         $tmdbGeneros = $tmdbService->getGenres('pt-BR') ?? [];
 
-        return view('filmes.filme-do-dia', compact('placeholderPoster', 'bibliotecaGeneros', 'tmdbGeneros'));
+        return view('filmes.filme-do-dia', compact(
+            'placeholderPoster',
+            'bibliotecaGeneros',
+            'tmdbGeneros',
+            'userColecoes'
+        ));
     }
 
     public function aleatorios(Request $request, TMDBService $tmdbService)
@@ -59,13 +72,48 @@ class FilmeDoDiaController extends Controller
             $ano = $request->input('ano');
             $diretor = $request->input('diretor');
             $genero = $request->input('genero');
+            $colecaoId = (int) $request->input('colecao_id', 0);
+
+            if ($fonte === 'colecao') {
+                if ($colecaoId <= 0) {
+                    return response()->json(['results' => []]);
+                }
+
+                $query = $this->queryCollectionMovies($colecaoId, $ano, $diretor, $genero, true);
+                $filmes = $query
+                    ? $query->inRandomOrder()->take(10)->get(['filmes.id', 'filmes.nome', 'filmes.poster'])
+                    : collect();
+
+                if ($filmes->isEmpty()) {
+                    $fallbackQuery = $this->queryCollectionMovies($colecaoId, $ano, $diretor, $genero, false);
+                    $filmes = $fallbackQuery
+                        ? $fallbackQuery->inRandomOrder()->take(10)->get(['filmes.id', 'filmes.nome', 'filmes.poster'])
+                        : collect();
+                }
+
+                $results = $filmes->map(function ($filme) {
+                    return [
+                        'id' => $filme->id,
+                        'titulo' => $filme->nome,
+                        'poster' => $filme->poster_url ?? asset('imgs/poster-placeholder.svg'),
+                    ];
+                })->values();
+
+                return response()->json(['results' => $results]);
+            }
 
             if ($fonte === 'biblioteca') {
                 $query = Filme::doUsuario()->naoAssistidos();
 
-                if ($ano) $query->where('ano_lancamento', $ano);
-                if ($diretor) $query->where('diretor', 'like', "%{$diretor}%");
-                if ($genero) $query->where('genero', 'like', "%{$genero}%");
+                if ($ano) {
+                    $query->where('ano_lancamento', $ano);
+                }
+                if ($diretor) {
+                    $query->where('diretor', 'like', "%{$diretor}%");
+                }
+                if ($genero) {
+                    $query->where('genero', 'like', "%{$genero}%");
+                }
 
                 $filmes = $query
                     ->inRandomOrder()
@@ -91,9 +139,9 @@ class FilmeDoDiaController extends Controller
                 if ($diretor) {
                     $directorMovies = $tmdbService->getMoviesByDirector($diretor, 40, 'pt-BR');
                     $filtered = collect($directorMovies);
-                    
+
                     if ($ano) {
-                        $filtered = $filtered->filter(fn($m) => $m->ano == $ano);
+                        $filtered = $filtered->filter(fn ($m) => $m->ano == $ano);
                     }
                     if ($genero) {
                         $tmdbGenresList = $tmdbService->getGenres('pt-BR') ?? [];
@@ -105,15 +153,11 @@ class FilmeDoDiaController extends Controller
                             }
                         }
                         if ($selectedGenreName) {
-                            $filtered = $filtered->filter(fn($m) => $m->genero && strtolower($m->genero) === strtolower($selectedGenreName));
+                            $filtered = $filtered->filter(fn ($m) => $m->genero && strtolower($m->genero) === strtolower($selectedGenreName));
                         }
                     }
-                    
-                    if ($filtered->isEmpty()) {
-                        $filmes = collect();
-                    } else {
-                        $filmes = $filtered->shuffle()->take(10);
-                    }
+
+                    $filmes = $filtered->isEmpty() ? collect() : $filtered->shuffle()->take(10);
                 } else {
                     $params = [
                         'language' => 'pt-BR',
@@ -126,7 +170,7 @@ class FilmeDoDiaController extends Controller
                     if ($ano) {
                         $params['primary_release_year'] = $ano;
                     }
-                    
+
                     $response = $tmdbService->discoverMovies($params);
                     $resultsList = $response['results'] ?? [];
                     if (empty($resultsList)) {
@@ -140,10 +184,11 @@ class FilmeDoDiaController extends Controller
 
                 $results = $filmes->map(function ($filme) use ($tmdbService) {
                     $isObj = is_object($filme);
+
                     return [
                         'id' => $isObj ? $filme->tmdb_id : $filme['id'],
                         'titulo' => $isObj ? $filme->nome : ($filme['title'] ?? 'Sem título'),
-                        'poster' => $isObj 
+                        'poster' => $isObj
                             ? ($filme->poster_url ?? asset('imgs/poster-placeholder.svg'))
                             : (isset($filme['poster_path']) ? $tmdbService->getImageUrl($filme['poster_path'], 'w500') : asset('imgs/poster-placeholder.svg')),
                     ];
@@ -151,12 +196,11 @@ class FilmeDoDiaController extends Controller
             }
 
             return response()->json(['results' => $results]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'results' => [],
                 'error' => 'Erro interno no servidor',
-                'toast' => ToastMessages::tmdbUnavailable()
+                'toast' => ToastMessages::customPayload('error', 'Não foi possível carregar os filmes no momento.'),
             ], 500);
         }
     }
@@ -167,20 +211,28 @@ class FilmeDoDiaController extends Controller
         $ano = $request->input('ano');
         $diretor = $request->input('diretor');
         $genero = $request->input('genero');
+        $colecaoId = (int) $request->input('colecao_id', 0);
 
-        if ($fonte === 'biblioteca') {
-            $query = Filme::doUsuario()->naoAssistidos();
+        if ($fonte === 'colecao') {
+            if ($colecaoId <= 0 || !Colecao::where('user_id', Auth::id())->whereKey($colecaoId)->exists()) {
+                return response()->json([
+                    'error' => 'Selecione uma coleção válida.',
+                    'toast' => ToastMessages::customPayload('warning', 'Selecione uma coleção válida.'),
+                ], 404);
+            }
 
-            if ($ano) $query->where('ano_lancamento', $ano);
-            if ($diretor) $query->where('diretor', 'like', "%{$diretor}%");
-            if ($genero) $query->where('genero', 'like', "%{$genero}%");
+            $query = $this->queryCollectionMovies($colecaoId, $ano, $diretor, $genero, true);
+            $filme = $query?->inRandomOrder()->first();
 
-            $filme = $query->inRandomOrder()->first();
+            if (!$filme) {
+                $fallbackQuery = $this->queryCollectionMovies($colecaoId, $ano, $diretor, $genero, false);
+                $filme = $fallbackQuery?->inRandomOrder()->first();
+            }
 
             if (!$filme) {
                 return response()->json([
-                    'error' => 'Nenhum filme encontrado.',
-                    'toast' => ToastMessages::custom('warning', 'Nenhum filme encontrado.')
+                    'error' => 'Nenhum filme encontrado nesta coleção com estes filtros.',
+                    'toast' => ToastMessages::customPayload('warning', 'Nenhum filme encontrado nesta coleção com estes filtros.'),
                 ], 404);
             }
 
@@ -190,88 +242,155 @@ class FilmeDoDiaController extends Controller
                 'nome' => $filme->nome,
                 'poster' => $filme->poster_url ?? asset('imgs/poster-placeholder.svg'),
             ]);
-        } else {
-            // TMDB
-            $params = [
-                'language' => 'pt-BR',
-                'include_adult' => false,
-            ];
-            if ($genero) {
-                $params['with_genres'] = $genero;
-            }
-            if ($ano) {
-                $params['primary_release_year'] = $ano;
-            }
-
-            if ($diretor) {
-                $directorMovies = $tmdbService->getMoviesByDirector($diretor, 40, 'pt-BR');
-                $filtered = collect($directorMovies);
-                
-                if ($ano) {
-                    $filtered = $filtered->filter(fn($m) => $m->ano == $ano);
-                }
-                if ($genero) {
-                    $tmdbGenresList = $tmdbService->getGenres('pt-BR') ?? [];
-                    $selectedGenreName = null;
-                    foreach ($tmdbGenresList as $g) {
-                        if ($g['id'] == $genero) {
-                            $selectedGenreName = $g['name'];
-                            break;
-                        }
-                    }
-                    if ($selectedGenreName) {
-                        $filtered = $filtered->filter(fn($m) => $m->genero && strtolower($m->genero) === strtolower($selectedGenreName));
-                    }
-                }
-                
-                if ($filtered->isEmpty()) {
-                    return response()->json([
-                        'error' => 'Nenhum filme encontrado na TMDB com estes filtros.',
-                        'toast' => ToastMessages::custom('warning', 'Nenhum filme encontrado na TMDB com estes filtros.')
-                    ], 404);
-                }
-                
-                $filme = $filtered->random();
-                
-                return response()->json([
-                    'fonte' => 'tmdb',
-                    'id' => $filme->tmdb_id,
-                    'nome' => $filme->nome,
-                    'poster' => $filme->poster_url ?? asset('imgs/poster-placeholder.svg'),
-                ]);
-            } else {
-                $params['page'] = rand(1, 15);
-                $response = $tmdbService->discoverMovies($params);
-                $results = $response['results'] ?? [];
-                if (empty($results)) {
-                    $params['page'] = 1;
-                    $response = $tmdbService->discoverMovies($params);
-                    $results = $response['results'] ?? [];
-                }
-
-                if (empty($results)) {
-                    return response()->json([
-                        'error' => 'Nenhum filme encontrado na TMDB.',
-                        'toast' => ToastMessages::custom('warning', 'Nenhum filme encontrado na TMDB.')
-                    ], 404);
-                }
-
-                $filme = collect($results)->random();
-
-                return response()->json([
-                    'fonte' => 'tmdb',
-                    'id' => $filme['id'],
-                    'nome' => $filme['title'] ?? 'Sem título',
-                    'poster' => isset($filme['poster_path'])
-                        ? $tmdbService->getImageUrl($filme['poster_path'], 'w500')
-                        : asset('imgs/poster-placeholder.svg'),
-                ]);
-            }
         }
+
+        if ($fonte === 'biblioteca') {
+            $query = Filme::doUsuario()->naoAssistidos();
+
+            if ($ano) {
+                $query->where('ano_lancamento', $ano);
+            }
+            if ($diretor) {
+                $query->where('diretor', 'like', "%{$diretor}%");
+            }
+            if ($genero) {
+                $query->where('genero', 'like', "%{$genero}%");
+            }
+
+            $filme = $query->inRandomOrder()->first();
+
+            if (!$filme) {
+                return response()->json([
+                    'error' => 'Nenhum filme encontrado.',
+                    'toast' => ToastMessages::customPayload('warning', 'Nenhum filme encontrado.'),
+                ], 404);
+            }
+
+            return response()->json([
+                'fonte' => 'biblioteca',
+                'id' => $filme->id,
+                'nome' => $filme->nome,
+                'poster' => $filme->poster_url ?? asset('imgs/poster-placeholder.svg'),
+            ]);
+        }
+
+        // TMDB (exclui filmes já marcados como assistidos pelo usuário quando possível)
+        $watchedTmdbIds = Filme::doUsuario()
+            ->where('assistido', true)
+            ->whereNotNull('tmdb_id')
+            ->pluck('tmdb_id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+
+        $params = [
+            'language' => 'pt-BR',
+            'include_adult' => false,
+        ];
+        if ($genero) {
+            $params['with_genres'] = $genero;
+        }
+        if ($ano) {
+            $params['primary_release_year'] = $ano;
+        }
+
+        if ($diretor) {
+            $directorMovies = $tmdbService->getMoviesByDirector($diretor, 40, 'pt-BR');
+            $filtered = collect($directorMovies);
+
+            if ($ano) {
+                $filtered = $filtered->filter(fn ($m) => $m->ano == $ano);
+            }
+            if ($genero) {
+                $tmdbGenresList = $tmdbService->getGenres('pt-BR') ?? [];
+                $selectedGenreName = null;
+                foreach ($tmdbGenresList as $g) {
+                    if ($g['id'] == $genero) {
+                        $selectedGenreName = $g['name'];
+                        break;
+                    }
+                }
+                if ($selectedGenreName) {
+                    $filtered = $filtered->filter(fn ($m) => $m->genero && strtolower($m->genero) === strtolower($selectedGenreName));
+                }
+            }
+
+            if ($filtered->isEmpty()) {
+                return response()->json([
+                    'error' => 'Nenhum filme encontrado na TMDB com estes filtros.',
+                    'toast' => ToastMessages::customPayload('warning', 'Nenhum filme encontrado na TMDB com estes filtros.'),
+                ], 404);
+            }
+
+            $unwatched = $filtered->reject(fn ($m) => in_array((int) ($m->tmdb_id ?? 0), $watchedTmdbIds, true));
+            $pool = $unwatched->isNotEmpty() ? $unwatched : $filtered;
+            $filme = $pool->random();
+
+            return response()->json([
+                'fonte' => 'tmdb',
+                'id' => $filme->tmdb_id,
+                'nome' => $filme->nome,
+                'poster' => $filme->poster_url ?? asset('imgs/poster-placeholder.svg'),
+            ]);
+        }
+
+        $params['page'] = rand(1, 15);
+        $response = $tmdbService->discoverMovies($params);
+        $results = $response['results'] ?? [];
+        if (empty($results)) {
+            $params['page'] = 1;
+            $response = $tmdbService->discoverMovies($params);
+            $results = $response['results'] ?? [];
+        }
+
+        if (empty($results)) {
+            return response()->json([
+                'error' => 'Nenhum filme encontrado na TMDB.',
+                'toast' => ToastMessages::customPayload('warning', 'Nenhum filme encontrado na TMDB.'),
+            ], 404);
+        }
+
+        $all = collect($results);
+        $unwatched = $all->reject(fn ($m) => in_array((int) ($m['id'] ?? 0), $watchedTmdbIds, true));
+        $pool = $unwatched->isNotEmpty() ? $unwatched : $all;
+        $filme = $pool->random();
+
+        return response()->json([
+            'fonte' => 'tmdb',
+            'id' => $filme['id'],
+            'nome' => $filme['title'] ?? 'Sem título',
+            'poster' => isset($filme['poster_path'])
+                ? $tmdbService->getImageUrl($filme['poster_path'], 'w500')
+                : asset('imgs/poster-placeholder.svg'),
+        ]);
+    }
+
+    private function queryCollectionMovies(
+        int $colecaoId,
+        ?string $ano,
+        ?string $diretor,
+        ?string $genero,
+        bool $onlyUnwatched
+    ) {
+        $colecao = Colecao::where('user_id', Auth::id())->find($colecaoId);
+        if (!$colecao) {
+            return null;
+        }
+
+        $query = $colecao->filmes()->where('filmes.user_id', Auth::id());
+
+        if ($onlyUnwatched) {
+            $query->where('filmes.assistido', false);
+        }
+        if ($ano) {
+            $query->where('filmes.ano_lancamento', $ano);
+        }
+        if ($diretor) {
+            $query->where('filmes.diretor', 'like', "%{$diretor}%");
+        }
+        if ($genero) {
+            $query->where('filmes.genero', 'like', "%{$genero}%");
+        }
+
+        return $query;
     }
 }
-
-    
-
-
-
