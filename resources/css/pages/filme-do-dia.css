@@ -126,12 +126,12 @@
 }
 
 /* ===== DROPDOWNS DE FILTRO CUSTOMIZADOS ===== */
-.filter-dropdown {
+.filme-dia-page .filter-dropdown {
   position: relative;
   display: inline-block;
 }
 
-.filter-btn {
+.filme-dia-page .filter-btn {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -148,22 +148,22 @@
   font-family: inherit;
 }
 
-.filter-btn:hover,
-.filter-btn.active {
+.filme-dia-page .filter-btn:hover,
+.filme-dia-page .filter-btn.active {
   background: rgba(255, 255, 255, 0.12);
   border-color: var(--color-primary);
   box-shadow: 0 0 15px rgba(212, 160, 23, 0.2);
 }
 
-.filter-arrow {
+.filme-dia-page .filter-arrow {
   transition: transform 0.3s ease;
 }
 
-.filter-btn.active .filter-arrow {
+.filme-dia-page .filter-btn.active .filter-arrow {
   transform: rotate(180deg);
 }
 
-.filter-menu {
+.filme-dia-page .filter-menu {
   position: absolute;
   top: calc(100% + 8px);
   left: 50%;
@@ -181,13 +181,13 @@
   transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
 }
 
-.filter-menu.active {
+.filme-dia-page .filter-menu.active {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
 }
 
-.filter-options-list {
+.filme-dia-page .filter-options-list {
   max-height: 250px;
   overflow-y: auto;
   padding: 0.5rem;
@@ -196,20 +196,20 @@
   gap: 0.25rem;
 }
 
-.filter-options-list::-webkit-scrollbar {
+.filme-dia-page .filter-options-list::-webkit-scrollbar {
   width: 6px;
 }
 
-.filter-options-list::-webkit-scrollbar-track {
+.filme-dia-page .filter-options-list::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.filter-options-list::-webkit-scrollbar-thumb {
+.filme-dia-page .filter-options-list::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.1);
   border-radius: 3px;
 }
 
-.filter-select-option {
+.filme-dia-page .filter-select-option {
   width: 100%;
   padding: 0.6rem 1rem;
   background: transparent;
@@ -223,12 +223,12 @@
   font-family: inherit;
 }
 
-.filter-select-option:hover {
+.filme-dia-page .filter-select-option:hover {
   background: rgba(255, 255, 255, 0.05);
   color: var(--color-text-main);
 }
 
-.filter-select-option.active {
+.filme-dia-page .filter-select-option.active {
   background: rgba(212, 160, 23, 0.15);
   color: var(--color-primary);
   font-weight: 600;

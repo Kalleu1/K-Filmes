@@ -159,11 +159,11 @@
   flex-wrap: wrap;
 }
 
-.filter-dropdown {
+.library-page .filter-dropdown {
   position: relative;
 }
 
-.filter-btn {
+.library-page .filter-btn {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -180,25 +180,25 @@
   font-family: inherit;
 }
 
-.filter-btn:hover,
-.filter-btn.active {
+.library-page .filter-btn:hover,
+.library-page .filter-btn.active {
   background: rgba(255, 215, 0, 0.1);
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
 
-.filter-arrow {
+.library-page .filter-arrow {
   transition: transform 0.3s ease;
   opacity: 0.7;
 }
 
-.filter-btn.active .filter-arrow {
+.library-page .filter-btn.active .filter-arrow {
   transform: rotate(180deg);
   opacity: 1;
 }
 
 /* Custom Dropdown Menu: Arredondado e da cor do site */
-.filter-menu {
+.library-page .filter-menu {
   position: absolute;
   top: calc(100% + 8px);
   left: 50%;
@@ -217,13 +217,13 @@
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.filter-menu.active {
+.library-page .filter-menu.active {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
 }
 
-.filter-options-list {
+.library-page .filter-options-list {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -233,24 +233,24 @@
 }
 
 /* Custom scrollbar for options list */
-.filter-options-list::-webkit-scrollbar {
+.library-page .filter-options-list::-webkit-scrollbar {
   width: 6px;
 }
 
-.filter-options-list::-webkit-scrollbar-track {
+.library-page .filter-options-list::-webkit-scrollbar-track {
   background: rgba(255, 255, 255, 0.01);
 }
 
-.filter-options-list::-webkit-scrollbar-thumb {
+.library-page .filter-options-list::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.15);
   border-radius: 3px;
 }
 
-.filter-options-list::-webkit-scrollbar-thumb:hover {
+.library-page .filter-options-list::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.3);
 }
 
-.filter-select-option {
+.library-page .filter-select-option {
   width: 100%;
   text-align: left;
   background: transparent;
@@ -264,12 +264,12 @@
   font-family: inherit;
 }
 
-.filter-select-option:hover {
+.library-page .filter-select-option:hover {
   background: rgba(255, 255, 255, 0.06);
   color: var(--color-text-main);
 }
 
-.filter-select-option.active {
+.library-page .filter-select-option.active {
   background: rgba(255, 215, 0, 0.15);
   color: var(--color-primary);
   font-weight: 600;
@@ -387,13 +387,13 @@
 
 }
 
-.results-header {
+.library-page .results-header {
   text-align: center;
   margin-bottom: 1.5rem;
 
 }
 
-.results-count {
+.library-page .results-count {
 
   max-width: 200px;
   color: var(--color-text-secondary);
@@ -578,7 +578,7 @@
     padding: 0.5rem 0.25rem;
   }
 
-  .filter-btn {
+  .library-page .filter-btn {
     padding: 0.6rem 1rem;
     font-size: 0.85rem;
     border-radius: 20px;

@@ -58,7 +58,7 @@
 
     {{-- Ano --}}
     @if(in_array('ano', $campos))
-        <p class="filme-titulo">{{ $filme->ano ?? '-' }}</p>
+        <p class="filme-ano">{{ $filme->ano ?? '-' }}</p>
     @endif
 
     {{-- Nota --}}
