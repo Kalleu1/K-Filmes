@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Filme;
+use App\Services\FilmeColorPaletteService;
 use App\Services\TMDBService;
 use App\Support\Toast\ToastMessages;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ class ShareController extends Controller
 {
     private const ALLOWED_THEMES = [
         'movie-backdrop',
+        'movie-palette',
         'full-poster',
         'custom-canvas',
         'noir',
@@ -26,10 +28,13 @@ class ShareController extends Controller
 
     protected $tmdb;
 
-    public function __construct(TMDBService $tmdb)
+    protected FilmeColorPaletteService $paletteService;
+
+    public function __construct(TMDBService $tmdb, FilmeColorPaletteService $paletteService)
     {
         $this->middleware('auth');
         $this->tmdb = $tmdb;
+        $this->paletteService = $paletteService;
     }
 
     private function resolveTheme(?string $theme): string
@@ -102,6 +107,7 @@ class ShareController extends Controller
             'bgType' => in_array($bgType, ['backdrop', 'poster'], true) ? $bgType : 'backdrop',
             'showTitle' => filter_var($request->input('show_title', true), FILTER_VALIDATE_BOOLEAN),
             'showRating' => filter_var($request->input('show_rating', true), FILTER_VALIDATE_BOOLEAN),
+            'showPalette' => filter_var($request->input('show_palette', true), FILTER_VALIDATE_BOOLEAN),
             'ratingStyle' => in_array($ratingStyle, ['number', 'stars'], true) ? $ratingStyle : 'number',
         ];
     }
@@ -167,8 +173,9 @@ class ShareController extends Controller
 
         $backdropUrl = $this->resolveBackdropUrl($filme);
         $posterUrl = $this->resolvePosterUrl($filme);
+        $colorThemeData = $this->paletteService->ensureSynced($filme);
 
-        return view('filmes.share', compact('filme', 'backdropUrl', 'posterUrl'));
+        return view('filmes.share', compact('filme', 'backdropUrl', 'posterUrl', 'colorThemeData'));
     }
 
     public function generate(Request $request, $id)
@@ -180,6 +187,7 @@ class ShareController extends Controller
         $theme = $params['theme'];
         $backdropUrl = $this->resolveBackdropUrl($filme, $request->input('custom_backdrop_url'));
         $posterUrl = $this->resolvePosterUrl($filme, $request->input('custom_poster_url'));
+        $colorThemeData = $this->paletteService->ensureSynced($filme);
 
         // LISTA DE CSS FIXOS + TEMA DINAMICO
         $cssFiles = [
@@ -203,6 +211,7 @@ class ShareController extends Controller
             'filme' => $filme,
             'backdropUrl' => $backdropUrl,
             'posterUrl' => $posterUrl,
+            'colorThemeData' => $colorThemeData,
             ...$params,
         ])->render();
 
@@ -255,11 +264,13 @@ class ShareController extends Controller
         $params = $this->extractShareParams($request);
         $backdropUrl = $this->resolveBackdropUrl($filme, $request->input('custom_backdrop_url'));
         $posterUrl = $this->resolvePosterUrl($filme, $request->input('custom_poster_url'));
+        $colorThemeData = $this->paletteService->ensureSynced($filme);
 
         return view('filmes.share-render', [
             'filme' => $filme,
             'backdropUrl' => $backdropUrl,
             'posterUrl' => $posterUrl,
+            'colorThemeData' => $colorThemeData,
             ...$params,
         ]);
     }

@@ -32,6 +32,13 @@
                     <i class="fa-solid fa-image"></i>
                 </button>
 
+                <button class="theme-btn theme-btn-palette"
+                    data-theme="movie-palette"
+                    style="background: linear-gradient(135deg, rgb({{ $colorThemeData['primary'] ?? '186,192,202' }}), rgb({{ $colorThemeData['secondary'] ?? '124,132,146' }}));"
+                    title="Paleta do Filme (Automático)">
+                    <i class="fa-solid fa-palette"></i>
+                </button>
+
                 <button class="theme-btn theme-btn-full-poster"
                     data-theme="full-poster"
                     style="background-image: url('{{ $posterUrl }}'); background-size: cover; background-position: center;"
@@ -112,7 +119,17 @@
         <p id="canvas-drag-hint" class="canvas-drag-hint hidden"><i class="fa-solid fa-arrows-up-down-left-right"></i> Arraste o pôster ou o título para posicionar livremente</p>
 
         {{-- PREVIEW HTML --}}
-        <div id="share-preview" class="share-preview theme-movie-backdrop">
+        <div
+            id="share-preview"
+            class="share-preview theme-movie-backdrop"
+            style="
+                --share-primary: {{ $colorThemeData['primary'] ?? '186,192,202' }};
+                --share-secondary: {{ $colorThemeData['secondary'] ?? '124,132,146' }};
+                --share-dark: {{ $colorThemeData['dark'] ?? '20,22,26' }};
+                --share-muted: {{ $colorThemeData['muted'] ?? '98,104,116' }};
+                --share-on-primary: {{ $colorThemeData['on_primary'] ?? '15,15,15' }};
+            "
+        >
             {{-- Fundo Backdrop Full-Screen --}}
             <div class="preview-bg-wrapper">
                 <img src="{{ $backdropUrl }}" class="preview-bg-image preview-bg-backdrop" alt="" aria-hidden="true">
@@ -161,8 +178,24 @@
                         @endif
                     </div>
                 </div>
+
+                @if(!empty($colorThemeData['swatches']))
+                <div id="preview-palette-strip" class="preview-palette-strip" aria-label="Paleta de cores do filme">
+                    @foreach($colorThemeData['swatches'] as $swatch)
+                        <span class="preview-palette-dot" style="background: rgb({{ $swatch }});"></span>
+                    @endforeach
+                </div>
+                @endif
             </div>
         </div>
+
+        @if(!empty($colorThemeData['swatches']))
+        <div class="share-palette-toggle-row">
+            <button type="button" id="btn-toggle-palette" class="canvas-toggle-btn active" data-target="palette">
+                <i class="fa-solid fa-palette"></i> Exibir paleta no Story
+            </button>
+        </div>
+        @endif
 
         {{-- CONTROLES DO CANVAS (Escala, Desfoque, Brilho e Reset) --}}
         <div id="canvas-controls-bar" class="canvas-controls hidden">
@@ -289,6 +322,7 @@
             <input type="hidden" name="bg_type" id="share-bg-type-input" value="backdrop">
             <input type="hidden" name="show_title" id="share-show-title-input" value="1">
             <input type="hidden" name="show_rating" id="share-show-rating-input" value="1">
+            <input type="hidden" name="show_palette" id="share-show-palette-input" value="1">
             <input type="hidden" name="rating_style" id="share-rating-style-input" value="number">
             <input type="hidden" name="bg_blur" id="share-bg-blur-input" value="6">
             <input type="hidden" name="bg_brightness" id="share-bg-brightness-input" value="0.68">

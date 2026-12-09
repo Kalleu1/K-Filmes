@@ -586,3 +586,16 @@
         padding: 14px 10px;
     }
 }
+
+.share-palette-toggle-row {
+    display: flex;
+    justify-content: center;
+    margin: -10px auto 22px;
+}
+
+.theme-btn-palette {
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

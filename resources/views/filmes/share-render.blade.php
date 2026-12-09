@@ -8,7 +8,17 @@
     <title>Compartilhar Filme</title>
 </head>
 <body class="theme-{{ $theme }}">
-    <div id="share-preview" class="share-preview theme-{{ $theme }}">
+    <div
+        id="share-preview"
+        class="share-preview theme-{{ $theme }}"
+        style="
+            --share-primary: {{ $colorThemeData['primary'] ?? '186,192,202' }};
+            --share-secondary: {{ $colorThemeData['secondary'] ?? '124,132,146' }};
+            --share-dark: {{ $colorThemeData['dark'] ?? '20,22,26' }};
+            --share-muted: {{ $colorThemeData['muted'] ?? '98,104,116' }};
+            --share-on-primary: {{ $colorThemeData['on_primary'] ?? '15,15,15' }};
+        "
+    >
         {{-- Fundo Backdrop / Poster Full-Screen --}}
         @php
             $overlayOpacity = max(0, min(1, (1.5 - ($bgBrightness ?? 0.68)) / 1.2));
@@ -60,6 +70,14 @@
                     @endif
                 </div>
             </div>
+
+            @if(!empty($colorThemeData['swatches']) && ($showPalette ?? true))
+            <div class="preview-palette-strip" aria-label="Paleta de cores do filme">
+                @foreach($colorThemeData['swatches'] as $swatch)
+                    <span class="preview-palette-dot" style="background: rgb({{ $swatch }});"></span>
+                @endforeach
+            </div>
+            @endif
         </div>
     </div>
 </body>

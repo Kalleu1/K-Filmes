@@ -221,3 +221,34 @@
     line-height: 1;
     text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
 }
+
+/* FAIXA DE PALETA CINEMATOGRÁFICA (SWATCHES NO STORY) */
+.preview-palette-strip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(10, 10, 14, 0.46);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+    margin-top: 2px;
+}
+
+.preview-palette-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    flex-shrink: 0;
+}
+
+.share-preview.theme-custom-canvas .preview-palette-strip {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 3;
+}

@@ -206,6 +206,7 @@ export default function initShare() {
     const btnBgTypePoster   = document.getElementById('btn-bg-type-poster');
     const btnToggleTitle    = document.getElementById('btn-toggle-title');
     const btnToggleRating   = document.getElementById('btn-toggle-rating');
+    const btnTogglePalette  = document.getElementById('btn-toggle-palette');
     const btnRatingStyleNumber = document.getElementById('btn-rating-style-number');
     const btnRatingStyleStars  = document.getElementById('btn-rating-style-stars');
 
@@ -219,6 +220,7 @@ export default function initShare() {
     const bgTypeInput     = document.getElementById('share-bg-type-input');
     const showTitleInput  = document.getElementById('share-show-title-input');
     const showRatingInput = document.getElementById('share-show-rating-input');
+    const showPaletteInput = document.getElementById('share-show-palette-input');
     const ratingStyleInput = document.getElementById('share-rating-style-input');
     const bgBlurInput     = document.getElementById('share-bg-blur-input');
     const bgBrightnessInput = document.getElementById('share-bg-brightness-input');
@@ -231,6 +233,7 @@ export default function initShare() {
     let currentBgType = 'backdrop';
     let isTitleVisible = true;
     let isRatingVisible = true;
+    let isPaletteVisible = true;
     let currentRatingStyle = 'number';
 
     const scaleValueSpan = document.getElementById('poster-scale-value');
@@ -291,6 +294,7 @@ export default function initShare() {
         const previewTitle = preview.querySelector('.preview-title');
         const previewRatingBadge = preview.querySelector('.preview-rating-badge');
         const metaSeparator = preview.querySelector('.meta-separator');
+        const paletteStrip = preview.querySelector('#preview-palette-strip');
 
         if (previewTitle) {
             previewTitle.style.setProperty('display', isTitleVisible ? '' : 'none', 'important');
@@ -302,9 +306,13 @@ export default function initShare() {
             const showSep = isTitleVisible && isRatingVisible;
             metaSeparator.style.setProperty('display', showSep ? '' : 'none', 'important');
         }
+        if (paletteStrip) {
+            paletteStrip.style.setProperty('display', isPaletteVisible ? '' : 'none', 'important');
+        }
 
         if (showTitleInput) showTitleInput.value = isTitleVisible ? '1' : '0';
         if (showRatingInput) showRatingInput.value = isRatingVisible ? '1' : '0';
+        if (showPaletteInput) showPaletteInput.value = isPaletteVisible ? '1' : '0';
 
         if (isTitleVisible) {
             btnToggleTitle?.classList.add('active');
@@ -316,6 +324,12 @@ export default function initShare() {
             btnToggleRating?.classList.add('active');
         } else {
             btnToggleRating?.classList.remove('active');
+        }
+
+        if (isPaletteVisible) {
+            btnTogglePalette?.classList.add('active');
+        } else {
+            btnTogglePalette?.classList.remove('active');
         }
     }
 
@@ -332,6 +346,11 @@ export default function initShare() {
 
     btnToggleRating?.addEventListener('click', () => {
         isRatingVisible = !isRatingVisible;
+        updateElementVisibility();
+    });
+
+    btnTogglePalette?.addEventListener('click', () => {
+        isPaletteVisible = !isPaletteVisible;
         updateElementVisibility();
     });
 

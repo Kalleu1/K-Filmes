@@ -1,0 +1,52 @@
+/* Tema dinâmico gerado a partir da paleta extraída do próprio filme */
+.theme-movie-palette {
+    background:
+        radial-gradient(
+            ellipse 90% 50% at 50% 24%,
+            rgba(var(--share-primary, 186, 192, 202), 0.36),
+            rgba(var(--share-muted, 98, 104, 116), 0.22) 44%,
+            rgba(var(--share-dark, 20, 22, 26), 0.92) 78%
+        ),
+        radial-gradient(
+            ellipse 85% 40% at 50% 95%,
+            rgba(var(--share-secondary, 124, 132, 146), 0.28),
+            transparent 68%
+        ),
+        linear-gradient(
+            180deg,
+            rgb(var(--share-dark, 20, 22, 26)) 0%,
+            #0b0c10 55%,
+            rgb(var(--share-dark, 20, 22, 26)) 100%
+        );
+}
+
+.theme-movie-palette .preview-poster-card {
+    box-shadow:
+        0 26px 56px rgba(0, 0, 0, 0.72),
+        0 0 65px rgba(var(--share-primary, 186, 192, 202), 0.32),
+        0 0 0 1px rgba(var(--share-primary, 186, 192, 202), 0.34);
+}
+
+.theme-movie-palette .preview-title {
+    color: #f8f9fc;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-shadow:
+        0 3px 16px rgba(0, 0, 0, 0.7),
+        0 0 24px rgba(var(--share-primary, 186, 192, 202), 0.25);
+}
+
+.theme-movie-palette .preview-rating-badge .star-icon {
+    color: rgb(var(--share-primary, 186, 192, 202));
+    opacity: 1;
+}
+
+.theme-movie-palette .preview-rating-badge .rating-value {
+    color: #ffffff;
+    text-shadow: 0 0 18px rgba(var(--share-primary, 186, 192, 202), 0.45);
+}
+
+.theme-movie-palette .preview-palette-strip {
+    border-color: rgba(var(--share-primary, 186, 192, 202), 0.3);
+    background: rgba(var(--share-dark, 20, 22, 26), 0.62);
+}
