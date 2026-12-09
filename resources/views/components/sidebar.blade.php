@@ -10,7 +10,9 @@
             {{-- Header do Sidebar --}}
             <div class="sidebar-header">
                 <header class="sidebar-logo">
-                    <div class="logo-icon" aria-hidden="true">🎬</div>
+                    <div class="logo-icon" aria-hidden="true">
+                        <img src="{{ asset('imgs/logo-k-filmes-symbol.svg') }}" alt="" class="logo-icon-img">
+                    </div>
                     <div class="logo-text">
                         <h1>K-Filmes</h1>
                         <p>Sua biblioteca de filmes</p>

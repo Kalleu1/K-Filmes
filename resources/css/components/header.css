@@ -42,12 +42,11 @@
 }
 
 .header-logo {
-    width: 108px;
-    height: 34px;
-    object-fit: cover;
-    object-position: center;
+    width: auto;
+    height: 42px;
+    object-fit: contain;
+    object-position: left center;
     display: block;
-    mix-blend-mode: lighten;
 }
 
 .header-desktop-nav {
@@ -111,8 +110,8 @@
 
 @media (max-width: 420px) {
     .header-logo {
-        width: 98px;
-        height: 32px;
+        width: auto;
+        height: 36px;
     }
 }
 

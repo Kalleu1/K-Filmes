@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>K-Filmes</title><g transform="translate(5.12 5.12) scale(0.96)">
+  <title id="title">K-Filmes — Favicon</title>
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="#0C0C0E"/>
+  <g transform="translate(36, 36) scale(0.72)">
+    <rect x="26" y="30" width="42" height="196" rx="4" fill="#F5F0E8"/>
+    <path fill="#F5F0E8" d="M 90 116 L 176 30 H 230 L 132 128 L 230 226 H 176 L 90 140 Z"/>
+    <circle cx="202" cy="128" r="24" fill="#F59E0B"/>
+  </g>
+</g></svg>

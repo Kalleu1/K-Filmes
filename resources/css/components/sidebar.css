@@ -27,13 +27,21 @@
 .logo-icon {
   width: 3rem;
   height: 3rem;
-  background: linear-gradient(135deg, var(--color-primary), #ff6b35);
+  background: #0c0c0e;
+  border: 1px solid rgba(var(--color-primary-rgb), 0.28);
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
-  box-shadow: 0 4px 15px rgba(var(--color-primary-rgb), 0.3);
+  flex-shrink: 0;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45);
+}
+
+.sidebar-logo .logo-icon-img {
+  width: 1.75rem;
+  height: 1.75rem;
+  display: block;
+  object-fit: contain;
 }
 
 .logo-text h1 {

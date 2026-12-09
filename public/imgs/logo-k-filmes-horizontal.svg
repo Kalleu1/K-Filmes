@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 256" width="780" height="256" role="img" aria-labelledby="title">
+  <title id="title">K-Filmes — Feixe K (horizontal, fundo escuro)</title>
+  <g id="symbol" transform="translate(16, 36) scale(0.72)">
+    <rect x="30" y="36" width="40" height="184" rx="4" fill="#F5F0E8"/>
+    <path fill="#F5F0E8" d="M 90 116 L 170 36 H 226 L 134 128 L 226 220 H 170 L 90 140 Z"/>
+    <circle cx="198" cy="128" r="22" fill="#F59E0B"/>
+  </g>
+  <g id="wordmark" transform="translate(226, 4)" fill="#F5F0E8">
+    <path d="M 0 72 H 15 V 118 L 48 72 H 67 L 30 124 L 68 176 H 49 L 15 129 V 176 H 0 Z"/>
+    <rect x="79" y="128" width="34" height="13" rx="2"/>
+    <path d="M 125 72 H 185 V 86 H 140 V 118 H 178 V 132 H 140 V 176 H 125 Z"/>
+    <rect x="197" y="100" width="15" height="76"/>
+    <circle cx="204.5" cy="81" r="8.5"/>
+    <rect x="226" y="72" width="15" height="104"/>
+    <path d="M 256 100 H 270 V 101.3 A 27 27 0 0 1 303 106.9 A 27 27 0 0 1 350 125 V 176 H 336 V 125 A 13 13 0 0 0 310 125 V 176 H 296 V 125 A 13 13 0 0 0 270 125 V 176 H 256 Z"/>
+    <path fill-rule="evenodd" d="M 439.6 144 A 37 40 0 1 0 433.3 161 L 421.8 153.5 A 23 27 0 0 1 380.6 144 H 439.6 Z M 380.6 132 A 23 27 0 0 1 425.4 132 Z"/>
+    <path d="M 506 113 C 501 103 493 98 482 98 C 466 98 455 106 455 119 C 455 135 467 141 482 146 C 492 149 496 152 496 157 C 496 162 490 165 481 165 C 472 165 468 160 466 155 L 453 160 C 457 171 467 178 481 178 C 499 178 511 170 511 157 C 511 141 498 135 482 130 C 473 127 469 124 469 119 C 469 114 474 111 482 111 C 488 111 492 114 494 118 Z"/>
+  </g>
+</svg>

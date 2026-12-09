@@ -5,7 +5,10 @@
     <section class="login-container">
 
         <div class="page-header">
-            <h1 class="page-title">K-Filmes</h1>
+            <div class="login-brand-lockup">
+                <img src="{{ asset('imgs/logo-k-filmes-horizontal.svg') }}" alt="K-Filmes" class="login-brand-logo">
+                <h1 class="login-sr-only">K-Filmes</h1>
+            </div>
             <p class="page-subtitle">
                 Sua biblioteca pessoal de filmes
             </p>

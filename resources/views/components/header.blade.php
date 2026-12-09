@@ -1,7 +1,7 @@
 <header class="site-header">
     <div class="header-pill">
         <a href="{{ route('dashboard') }}" class="header-brand" aria-label="K-Filmes - Início">
-            <img src="{{ asset('imgs/pwa-icon-192.png') }}" alt="K-Filmes" class="header-logo">
+            <img src="{{ asset('imgs/logo-k-filmes-horizontal.svg') }}" alt="K-Filmes" class="header-logo">
         </a>
 
         @auth
