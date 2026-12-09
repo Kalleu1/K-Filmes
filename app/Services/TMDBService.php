@@ -295,6 +295,36 @@ public function getMovieBackdrops(int $tmdbId)
         return rtrim($this->imageBase, '/') . '/' . $sizeToUse . '/' . ltrim($path, '/');
     }
 
+    public function fetchImageBytes(?string $path, string $size = 'w300'): ?string
+    {
+        if (!$path) {
+            return null;
+        }
+
+        $imageUrl = $this->getImageUrl($path, $size);
+
+        if (!$imageUrl) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(8)->retry(2, 200)->get($imageUrl);
+
+            if (!$response->successful() || $response->body() === '') {
+                return null;
+            }
+
+            return $response->body();
+        } catch (\Throwable $e) {
+            Log::warning('TMDB image bytes download failed', [
+                'url' => $imageUrl,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
+
     public function ensureImageSaved(
         ?string $path,
         string $size,

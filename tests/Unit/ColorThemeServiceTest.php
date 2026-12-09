@@ -8,97 +8,87 @@ use Tests\TestCase;
 
 class ColorThemeServiceTest extends TestCase
 {
-    private function createTempColoredPng(int $red, int $green, int $blue): string
+    private function makeSolidOrSplitPng(array $leftRgb, ?array $rightRgb = null): string
     {
-        $path = tempnam(sys_get_temp_dir(), 'kfilmes_theme_') . '.png';
-        $img = imagecreatetruecolor(16, 16);
-        $color = imagecolorallocate($img, $red, $green, $blue);
-        imagefilledrectangle($img, 0, 0, 15, 15, $color);
-        imagepng($img, $path);
+        $img = imagecreatetruecolor(80, 80);
+        $left = imagecolorallocate($img, $leftRgb[0], $leftRgb[1], $leftRgb[2]);
+        imagefilledrectangle($img, 0, 0, 79, 79, $left);
+
+        if ($rightRgb !== null) {
+            $right = imagecolorallocate($img, $rightRgb[0], $rightRgb[1], $rightRgb[2]);
+            imagefilledrectangle($img, 45, 0, 79, 79, $right);
+        }
+
+        ob_start();
+        imagepng($img);
+        $bytes = ob_get_clean();
         imagedestroy($img);
 
-        return $path;
+        return (string) $bytes;
     }
 
-    public function test_extract_cached_caches_by_identifier_and_cleans_up_temp_file(): void
+    public function test_extracts_semantic_palette_from_vibrant_two_tone_image(): void
     {
-        if (!function_exists('imagecreatetruecolor')) {
-            $this->markTestSkipped('GD extension is required.');
-        }
+        $service = new ColorThemeService;
+        // Laranja cinematográfico (esquerda) + azul petróleo (direita)
+        $bytes = $this->makeSolidOrSplitPng([225, 110, 35], [28, 120, 175]);
 
+        $theme = $service->extractFromBytes($bytes);
+
+        $this->assertSame(ColorThemeService::CACHE_VERSION, $theme['version']);
+        $this->assertFalse($theme['is_monochrome']);
+        $this->assertMatchesRegularExpression('/^\d+,\d+,\d+$/', $theme['primary']);
+        $this->assertMatchesRegularExpression('/^\d+,\d+,\d+$/', $theme['secondary']);
+        $this->assertMatchesRegularExpression('/^\d+,\d+,\d+$/', $theme['dark']);
+        $this->assertMatchesRegularExpression('/^\d+,\d+,\d+$/', $theme['muted']);
+        $this->assertContains($theme['on_primary'], ['255,255,255', '15,15,15']);
+        $this->assertGreaterThanOrEqual(4.5, $theme['contrast_ratio']);
+        $this->assertNotSame($theme['primary'], $theme['secondary']);
+        $this->assertNotEmpty($theme['swatches']);
+    }
+
+    public function test_detects_monochrome_noir_image(): void
+    {
+        $service = new ColorThemeService;
+        $bytes = $this->makeSolidOrSplitPng([95, 95, 95], [150, 150, 150]);
+
+        $theme = $service->extractFromBytes($bytes);
+
+        $this->assertTrue($theme['is_monochrome']);
+        $this->assertSame('186,192,202', $theme['primary']);
+        $this->assertSame('20,22,26', $theme['dark']);
+        $this->assertNotEmpty($theme['swatches']);
+    }
+
+    public function test_returns_safe_fallback_for_invalid_or_empty_bytes(): void
+    {
+        $service = new ColorThemeService;
+
+        $emptyTheme = $service->extractFromBytes('');
+        $corruptTheme = $service->extractFromBytes('not-an-image');
+
+        $this->assertSame($service->fallback(), $emptyTheme);
+        $this->assertSame($service->fallback(), $corruptTheme);
+    }
+
+    public function test_extract_cached_from_bytes_uses_cache_on_subsequent_calls(): void
+    {
         Cache::flush();
-        $service = new ColorThemeService();
-        $calls = 0;
 
-        $first = $service->extractCached('tmdb:999:/backdrop_a.jpg', function () use (&$calls) {
-            $calls++;
+        $service = new ColorThemeService;
+        $bytes = $this->makeSolidOrSplitPng([180, 40, 120], [40, 160, 190]);
+        $resolverCalls = 0;
 
-            return $this->createTempColoredPng(180, 90, 40);
-        });
+        $resolver = function () use (&$resolverCalls, $bytes): string {
+            $resolverCalls++;
 
-        $this->assertSame(1, $calls);
-        $this->assertArrayHasKey('primary', $first);
-        $this->assertArrayHasKey('secondary', $first);
-        $this->assertMatchesRegularExpression('/^\d+,\d+,\d+$/', $first['primary']);
-        $this->assertMatchesRegularExpression('/^\d+,\d+,\d+$/', $first['secondary']);
+            return $bytes;
+        };
 
-        // Second call with the same identifier must hit cache without calling resolver
-        $second = $service->extractCached('tmdb:999:/backdrop_a.jpg', function () use (&$calls) {
-            $calls++;
+        $first = $service->extractCachedFromBytes('unit-test-movie:1', $resolver);
+        $second = $service->extractCachedFromBytes('unit-test-movie:1', $resolver);
 
-            return $this->createTempColoredPng(20, 40, 200);
-        });
-
-        $this->assertSame(1, $calls);
+        $this->assertSame(1, $resolverCalls);
         $this->assertSame($first, $second);
-
-        // Changing backdrop identifier must re-extract instead of returning stale palette
-        $third = $service->extractCached('tmdb:999:/backdrop_b.jpg', function () use (&$calls) {
-            $calls++;
-
-            return $this->createTempColoredPng(30, 160, 210);
-        });
-
-        $this->assertSame(2, $calls);
-        $this->assertNotSame($first['primary'], $third['primary']);
-    }
-
-    public function test_extract_cached_unlinks_resolved_file_and_does_not_cache_missing_file(): void
-    {
-        if (!function_exists('imagecreatetruecolor')) {
-            $this->markTestSkipped('GD extension is required.');
-        }
-
-        Cache::flush();
-        $service = new ColorThemeService();
-        $createdPath = null;
-
-        $theme = $service->extractCached('tmdb:1001:/backdrop_cleanup.jpg', function () use (&$createdPath) {
-            $createdPath = $this->createTempColoredPng(120, 140, 160);
-
-            return $createdPath;
-        });
-
-        $this->assertNotNull($createdPath);
-        $this->assertFileDoesNotExist($createdPath);
-        $this->assertArrayHasKey('primary', $theme);
-
-        // Missing file must return fallback and NOT cache the fallback
-        $calls = 0;
-        $fallback = $service->extractCached('tmdb:1002:/missing.jpg', function () use (&$calls) {
-            $calls++;
-
-            return null;
-        });
-
-        $this->assertSame(['primary' => '34,34,34', 'secondary' => '18,18,18'], $fallback);
-
-        $service->extractCached('tmdb:1002:/missing.jpg', function () use (&$calls) {
-            $calls++;
-
-            return null;
-        });
-
-        $this->assertSame(2, $calls);
     }
 }

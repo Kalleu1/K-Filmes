@@ -84,17 +84,16 @@ class FilmeController extends Controller
 
     $colorThemeData = null;
 
-    if ($filme->assistido && !empty($selectedBackdropPath) && $filme->tmdb_id) {
-        $colorThemeData = $colorTheme->extractCached(
-            "tmdb:{$filme->tmdb_id}:{$selectedBackdropPath}",
-            fn () => $this->tmdb->ensureImageSaved(
-                $selectedBackdropPath,
-                'w1280',
-                (int) $filme->tmdb_id,
-                'posters_banners',
-                $selectedBackdropPath
-            )
-        );
+    if ($filme->assistido && $filme->tmdb_id) {
+        $themeImagePath = $selectedBackdropPath ?: ($tmdbData['poster_path'] ?? null);
+        $themeImageSize = $selectedBackdropPath ? 'w300' : 'w154';
+
+        if (!empty($themeImagePath)) {
+            $colorThemeData = $colorTheme->extractCachedFromBytes(
+                "tmdb:{$filme->tmdb_id}:{$themeImagePath}",
+                fn () => $this->tmdb->fetchImageBytes($themeImagePath, $themeImageSize)
+            );
+        }
     }
 
 
@@ -467,15 +466,9 @@ class FilmeController extends Controller
         $filme->save();
 
         $theme = $filme->tmdb_id
-            ? $colorTheme->extractCached(
+            ? $colorTheme->extractCachedFromBytes(
                 "tmdb:{$filme->tmdb_id}:{$backdropPath}",
-                fn () => $this->tmdb->ensureImageSaved(
-                    $backdropPath,
-                    'w1280',
-                    (int) $filme->tmdb_id,
-                    'posters_banners',
-                    $backdropPath
-                )
+                fn () => $this->tmdb->fetchImageBytes($backdropPath, 'w300')
             )
             : null;
 
