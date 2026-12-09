@@ -91,4 +91,15 @@ class ColorThemeServiceTest extends TestCase
         $this->assertSame(1, $resolverCalls);
         $this->assertSame($first, $second);
     }
+
+    public function test_converts_rgb_string_to_hex_with_safe_fallback(): void
+    {
+        $service = new ColorThemeService;
+
+        $this->assertSame('#14161a', $service->rgbStringToHex('20,22,26'));
+        $this->assertSame('#ff0080', $service->rgbStringToHex(' 255,0,128 '));
+        $this->assertSame('#0c0c0e', $service->rgbStringToHex(null));
+        $this->assertSame('#0c0c0e', $service->rgbStringToHex('999,0,0'));
+        $this->assertSame('#111318', $service->rgbStringToHex('invalid', '#111318'));
+    }
 }

@@ -199,6 +199,17 @@ class ColorThemeService
             && (int) $matches[3] <= 255;
     }
 
+    public function rgbStringToHex(?string $rgb, string $fallback = '#0c0c0e'): string
+    {
+        if (! $this->isValidRgbString($rgb)) {
+            return $fallback;
+        }
+
+        [$r, $g, $b] = array_map('intval', explode(',', trim((string) $rgb)));
+
+        return sprintf('#%02x%02x%02x', $r, $g, $b);
+    }
+
     /**
      * Recalcula os tokens semânticos quando o usuário escolhe manualmente um swatch/cor.
      */

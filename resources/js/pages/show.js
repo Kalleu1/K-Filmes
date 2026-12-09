@@ -266,5 +266,22 @@ function applyMovieTheme(moviePage, theme) {
     if (theme.on_primary) {
         moviePage.style.setProperty('--accent-on-primary-rgb', theme.on_primary);
     }
+    if (theme.dark) {
+        const hex = rgbStringToHex(theme.dark);
+        if (hex) {
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', hex);
+        }
+    }
+}
+
+function rgbStringToHex(rgb) {
+    if (typeof rgb !== 'string') return null;
+    const match = rgb.trim().match(/^(\d{1,3}),(\d{1,3}),(\d{1,3})$/);
+    if (!match) return null;
+
+    const channels = [Number(match[1]), Number(match[2]), Number(match[3])];
+    if (channels.some((c) => c < 0 || c > 255)) return null;
+
+    return `#${channels.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 

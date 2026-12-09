@@ -1,5 +1,6 @@
 @extends('layouts.base')
 
+@section('theme-color', app(\App\Services\ColorThemeService::class)->rgbStringToHex($colorThemeData['dark'] ?? null))
 
 @section('content')
 

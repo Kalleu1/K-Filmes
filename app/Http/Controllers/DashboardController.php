@@ -4,14 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Filme;
 use App\Services\FilmeBibliotecaService;
+use App\Services\FilmeColorPaletteService;
 use App\Services\TMDBService;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    public function index(TMDBService $tmdb, FilmeBibliotecaService $bibliotecaService)
-    {
-        $stats = $bibliotecaService->getDashboardStats(Auth::id());
+    public function index(
+        TMDBService $tmdb,
+        FilmeBibliotecaService $bibliotecaService,
+        FilmeColorPaletteService $paletteService
+    ) {
+        $userId = Auth::id();
+        $stats = $bibliotecaService->getDashboardStats($userId);
 
         // Estatísticas rápidas para o sidebar
         $totalFilmes = $stats['total'];
@@ -19,35 +25,45 @@ class DashboardController extends Controller
         $mediaNotas = number_format((float) $stats['average_rating'], 1, '.', '');
         $totalFavoritos = $stats['favorites'];
 
-        // Banner Hero
-        $destaques = Filme::doUsuario()
-            ->inRandomOrder()
-            ->take(6)
-            ->get()
-            ->map(function ($filme) use ($tmdb) {
-                $posterUrl = $filme->poster_url;
-                $backdropUrl = $filme->poster_banner_url;
+        // Banner Hero único: último filme assistido (fallback: último adicionado)
+        $heroFilme = Filme::doUsuario()
+            ->where('assistido', true)
+            ->orderByRaw('data_assistida IS NULL, data_assistida DESC')
+            ->orderByDesc('updated_at')
+            ->first();
 
-                if ($posterUrl && $backdropUrl) {
-                    $filme->responsiveBackdrop = (object) [
-                        'mobile_url' => $posterUrl,
-                        'desktop_url' => $backdropUrl,
-                        'mobile_path' => $filme->poster,
-                        'desktop_path' => $filme->poster_banner,
-                    ];
+        if (! $heroFilme) {
+            $heroFilme = Filme::doUsuario()
+                ->latest('updated_at')
+                ->first();
+        }
 
-                    return $filme;
+        $dashboardTheme = null;
+        $heroBadgeLabel = null;
+
+        if ($heroFilme) {
+            $posterUrl = $heroFilme->poster_url;
+            $backdropUrl = $heroFilme->poster_banner_url;
+
+            if ($posterUrl && $backdropUrl) {
+                $heroFilme->responsiveBackdrop = (object) [
+                    'mobile_url' => $posterUrl,
+                    'desktop_url' => $backdropUrl,
+                    'mobile_path' => $heroFilme->poster,
+                    'desktop_path' => $heroFilme->poster_banner,
+                ];
+            } elseif ($heroFilme->tmdb_id) {
+                $tmdbMovie = $tmdb->getMovie((int) $heroFilme->tmdb_id);
+                if ($tmdbMovie) {
+                    $heroFilme->responsiveBackdrop = $tmdb->getResponsiveBackdrop($tmdbMovie);
                 }
+            }
 
-                if ($filme->tmdb_id) {
-                    $tmdbMovie = $tmdb->getMovie((int) $filme->tmdb_id);
-                    if ($tmdbMovie) {
-                        $filme->responsiveBackdrop = $tmdb->getResponsiveBackdrop($tmdbMovie);
-                    }
-                }
-
-                return $filme;
-            });
+            $dashboardTheme = $paletteService->ensureSynced($heroFilme);
+            $heroBadgeLabel = $heroFilme->assistido
+                ? 'Último assistido' . ($heroFilme->data_assistida ? ' · ' . Carbon::parse($heroFilme->data_assistida)->format('d/m') : '')
+                : 'Último adicionado';
+        }
 
         // Seções Dashboard
         $melhoresAno = Filme::doUsuario()
@@ -66,7 +82,9 @@ class DashboardController extends Controller
         return view('pages.dashboard', compact(
             'melhoresAno',
             'assistidosRecentemente',
-            'destaques',
+            'heroFilme',
+            'dashboardTheme',
+            'heroBadgeLabel',
             'totalFilmes',
             'totalAssistidos',
             'mediaNotas',

@@ -1,11 +1,25 @@
 @extends('layouts.base')
 
+@if(!empty($dashboardTheme['dark']))
+    @section('theme-color', app(\App\Services\ColorThemeService::class)->rgbStringToHex($dashboardTheme['dark']))
+@endif
+
 @section('header')
     @include('components.header')
 @endsection
 
 @section('content')
-    <div class="dashboard">
+    <div
+        class="dashboard {{ !empty($dashboardTheme) ? 'dashboard--tinted' : '' }}"
+        @if(!empty($dashboardTheme))
+            style="
+                --dash-accent-rgb: {{ $dashboardTheme['primary'] ?? '186,192,202' }};
+                --dash-secondary-rgb: {{ $dashboardTheme['secondary'] ?? '124,132,146' }};
+                --dash-dark-rgb: {{ $dashboardTheme['dark'] ?? '20,22,26' }};
+                --dash-on-primary-rgb: {{ $dashboardTheme['on_primary'] ?? '15,15,15' }};
+            "
+        @endif
+    >
 
         {{-- Barra lateral (desktop >= 1024px) --}}
         <x-sidebar 
@@ -18,70 +32,57 @@
 
         <div class ="dashboard_main">
         
-            {{-- Banner Hero com Imagens Responsivas --}}       
-            <section class="dashboard-hero">
-                @foreach($destaques as $index => $filme)
-                    <div class="hero-slide {{ $index === 0 ? 'active' : '' }}">
+            {{-- Banner Hero único com o último filme assistido --}}
+            @if($heroFilme)
+                <section class="dashboard-hero">
+                    <div class="hero-slide active">
                         <a href="{{ 
-            isset($filme->id) 
-                ? route('filmes.show', $filme->id) 
-                : (isset($filme->tmdb_id) ? route('filmes.showTmdb', $filme->tmdb_id) : '#') 
-        }}">
+                            isset($heroFilme->id) 
+                                ? route('filmes.show', $heroFilme->id) 
+                                : (isset($heroFilme->tmdb_id) ? route('filmes.showTmdb', $heroFilme->tmdb_id) : '#') 
+                        }}">
                             {{-- Picture responsiva: poster mobile, backdrop desktop --}}
-                            @if(isset($filme->responsiveBackdrop))
+                            @if(isset($heroFilme->responsiveBackdrop))
                                 <picture>
                                     {{-- Desktop: backdrop landscape (w1280) --}}
                                     <source 
                                         media="(min-width: 768px)" 
-                                        srcset="{{ $filme->responsiveBackdrop->desktop_url }}"
-                                        alt="Banner de {{ $filme->nome }}">
+                                        srcset="{{ $heroFilme->responsiveBackdrop->desktop_url }}"
+                                        alt="Banner de {{ $heroFilme->nome }}">
                                     
                                     {{-- Mobile: poster vertical (w500) --}}
                                     <img 
-                                        src="{{ $filme->responsiveBackdrop->mobile_url }}"
-                                        alt="Banner de {{ $filme->nome }}"
+                                        src="{{ $heroFilme->responsiveBackdrop->mobile_url }}"
+                                        alt="Banner de {{ $heroFilme->nome }}"
                                         class="hero-poster">
                                 </picture>
                             @else
                                 {{-- Fallback para filmes sem imagem responsiva --}}
                                 <img 
-                                    src="{{ $filme->poster_banner_url ?? asset('imgs/poster-placeholder.svg') }}"
-                                    alt="Banner de {{ $filme->nome }}" 
+                                    src="{{ $heroFilme->poster_banner_url ?? asset('imgs/poster-placeholder.svg') }}"
+                                    alt="Banner de {{ $heroFilme->nome }}" 
                                     class="hero-poster">
                             @endif
                         </a>
 
                         <div class="hero-info">
-                            <h2 class="hero-title">{{ $filme->nome }}</h2>
-                            @if($filme->nota)
-                                <p class="hero-rating">⭐ {{ number_format($filme->nota, 1) }}/10</p>
+                            @if($heroBadgeLabel)
+                                <span class="hero-eyebrow">
+                                    <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+                                    {{ $heroBadgeLabel }}
+                                </span>
                             @endif
-                            <p class="hero-meta">{{ $filme->genero }} | {{ $filme->diretor }}</p>
+                            <h2 class="hero-title">{{ $heroFilme->nome }}</h2>
+                            @if($heroFilme->nota)
+                                <p class="hero-rating">⭐ {{ number_format($heroFilme->nota, 1) }}/10</p>
+                            @endif
+                            @if($heroFilme->genero || $heroFilme->diretor)
+                                <p class="hero-meta">{{ implode(' | ', array_filter([$heroFilme->genero, $heroFilme->diretor])) }}</p>
+                            @endif
                         </div>
                     </div>
-                @endforeach
-
-                @if($destaques->count() > 1)
-                    <button type="button" class="hero-nav-btn hero-nav-btn--prev" data-hero-prev aria-label="Slide anterior">
-                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-                    </button>
-                    <button type="button" class="hero-nav-btn hero-nav-btn--next" data-hero-next aria-label="Próximo slide">
-                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                    </button>
-
-                    <div class="hero-dots" role="tablist" aria-label="Destaques">
-                        @foreach($destaques as $index => $filme)
-                            <button
-                                type="button"
-                                class="hero-dot {{ $index === 0 ? 'active' : '' }}"
-                                data-hero-dot="{{ $index }}"
-                                aria-label="Ir para destaque {{ $index + 1 }}"
-                                aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
-                            ></button>
-                        @endforeach
-                    </div>
-                @endif
-            </section>
+                </section>
+            @endif
 
             {{-- Filmes Adicionado Recentemente --}}
 
