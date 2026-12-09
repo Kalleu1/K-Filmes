@@ -112,7 +112,7 @@ class FilmeController extends Controller
         ));
     } else {
         return view('filmes.show_tmdb', compact(
-            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast'
+            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast'
         ));
     }
 }
@@ -219,7 +219,7 @@ class FilmeController extends Controller
 }
 
 
-    public function showTmdb($tmdb_id)
+    public function showTmdb($tmdb_id, FilmeColorPaletteService $paletteService, ColorThemeService $colorTheme)
     {
         $tmdbData = $this->tmdb->getMovie((int) $tmdb_id);
 
@@ -259,8 +259,21 @@ class FilmeController extends Controller
         $trailer = $this->tmdbMovieMapper->extractTrailer($tmdbData);
         $cast = $this->tmdbMovieMapper->extractCast($tmdbData);
 
+        if ($filme) {
+            $colorThemeData = $paletteService->ensureSynced($filme, $tmdbData);
+        } else {
+            $previewPath = $tmdbData['backdrop_path'] ?? $tmdbData['poster_path'] ?? null;
+            $previewSize = ! empty($tmdbData['backdrop_path']) ? 'w300' : 'w154';
+            $colorThemeData = $previewPath
+                ? $colorTheme->extractCachedFromBytes(
+                    "tmdb:{$tmdb_id}:{$previewSize}:{$previewPath}",
+                    fn () => $this->tmdb->fetchImageBytes($previewPath, $previewSize)
+                )
+                : $colorTheme->fallback();
+        }
+
         return view('filmes.show_tmdb', compact(
-            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast'
+            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast'
         ));
     }
 

@@ -4,8 +4,17 @@
 @section('content')
 
 
-    <div class="movie-page" style=" --accent-rgb: {{ $colorThemeData['primary'] ?? '34,34,34' }};
-                                    --accent-secondary-rgb: {{ $colorThemeData['secondary'] ?? '18,18,18' }};">
+    <div
+        class="movie-page"
+        data-filme-id="{{ $filme->id }}"
+        style="
+            --accent-rgb: {{ $colorThemeData['primary'] ?? '186,192,202' }};
+            --accent-secondary-rgb: {{ $colorThemeData['secondary'] ?? '124,132,146' }};
+            --accent-dark-rgb: {{ $colorThemeData['dark'] ?? '20,22,26' }};
+            --accent-muted-rgb: {{ $colorThemeData['muted'] ?? '98,104,116' }};
+            --accent-on-primary-rgb: {{ $colorThemeData['on_primary'] ?? '15,15,15' }};
+        "
+    >
 
         {{-- HERO — O FILME --}}
         <section class="movie-hero"
@@ -111,6 +120,43 @@
                         </button>
 
                     </div>
+
+                    @if(!empty($colorThemeData['swatches']))
+                        <div
+                            class="movie-palette-bar"
+                            data-palette-bar
+                            data-filme-id="{{ $filme->id }}"
+                            data-color-accent-url="{{ route('filmes.updateColorAccent', $filme->id) }}"
+                            data-custom-accent="{{ $filme->custom_accent_rgb ?? '' }}"
+                        >
+                            <span class="movie-palette-label">Atmosfera</span>
+                            <div class="movie-palette-swatches" data-palette-swatches role="group" aria-label="Escolher cor de destaque do filme">
+                                @foreach($colorThemeData['swatches'] as $swatch)
+                                    @php
+                                        $isActiveSwatch = !empty($filme->custom_accent_rgb) && trim($filme->custom_accent_rgb) === trim($swatch);
+                                    @endphp
+                                    <button
+                                        type="button"
+                                        class="palette-swatch-btn {{ $isActiveSwatch ? 'is-active' : '' }}"
+                                        data-swatch-rgb="{{ $swatch }}"
+                                        style="--swatch-rgb: {{ $swatch }};"
+                                        aria-label="Usar cor rgb({{ $swatch }}) como destaque"
+                                        aria-pressed="{{ $isActiveSwatch ? 'true' : 'false' }}"
+                                        title="Usar esta cor como destaque"
+                                    ></button>
+                                @endforeach
+                            </div>
+                            <button
+                                type="button"
+                                class="palette-reset-btn {{ !empty($filme->custom_accent_rgb) ? 'is-visible' : '' }}"
+                                data-action="reset-color-accent"
+                                aria-label="Restaurar cor automática do filme"
+                                title="Restaurar cor automática"
+                            >
+                                Auto
+                            </button>
+                        </div>
+                    @endif
                 </div>
 
             </div>

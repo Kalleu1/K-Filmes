@@ -2,8 +2,17 @@
 
 @section('content')
 
-    <div class="tmdb-movie-details-page"
-         id="movie-details-page">
+    <div
+        class="tmdb-movie-details-page"
+        id="movie-details-page"
+        style="
+            --accent-rgb: {{ $colorThemeData['primary'] ?? '186,192,202' }};
+            --accent-secondary-rgb: {{ $colorThemeData['secondary'] ?? '124,132,146' }};
+            --accent-dark-rgb: {{ $colorThemeData['dark'] ?? '20,22,26' }};
+            --accent-muted-rgb: {{ $colorThemeData['muted'] ?? '98,104,116' }};
+            --accent-on-primary-rgb: {{ $colorThemeData['on_primary'] ?? '15,15,15' }};
+        "
+    >
         {{-- Background com backdrop do filme --}}
         
         <div class="tmdb-movie-backdrop-overlay"></div>

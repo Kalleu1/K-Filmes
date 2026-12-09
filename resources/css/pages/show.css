@@ -10,9 +10,20 @@
 }
 
 .movie-page {
-    background: #111318;
+    background:
+      radial-gradient(
+        ellipse 90% 45% at 50% 0%,
+        rgba(var(--accent-dark-rgb, 20, 22, 26), 0.72),
+        transparent 68%
+      ),
+      #111318;
     color: #eaeaea;
     font-family: var(--font-sans);
+}
+
+.movie-page ::selection {
+    background: rgba(var(--accent-rgb), 0.38);
+    color: #ffffff;
 }
 
 .movie-page::before {
@@ -38,18 +49,19 @@
     background:
     linear-gradient(
       180deg,
-      rgba(var(--accent-rgb), 0.06),
-      rgba(0,0,0,0.0) 40%
+      rgba(var(--accent-rgb), 0.065),
+      rgba(var(--accent-dark-rgb, 20, 22, 26), 0.14) 42%,
+      rgba(0,0,0,0.0) 100%
     ),
     var(--bg-section-soft);
 
   box-shadow:
     0 30px 80px rgba(0,0,0,0.35),
-    inset 0 1px 0 rgba(255,255,255,0.03);
+    inset 0 1px 0 rgba(var(--accent-muted-rgb, 98, 104, 116), 0.18);
   border-radius: 24px;
   padding: 3.5rem 3rem;
   margin-bottom: 4rem;
-  
+  transition: box-shadow 0.45s ease, border-color 0.45s ease;
 }
 
 
@@ -389,10 +401,100 @@ background:
   transition: transform 0.2s, background 0.2s;
 }
 
-.btn-icon:hover {
-  background: var(--color-primary);
-  color: var(--color-button-text);
+.movie-page .btn-icon:hover {
+  background: rgb(var(--accent-rgb));
+  color: rgb(var(--accent-on-primary-rgb, 15, 15, 15));
+  box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.35);
   transform: translateY(-2px);
+}
+
+.movie-page .hero-poster {
+  box-shadow:
+    0 24px 55px rgba(0, 0, 0, 0.55),
+    0 0 38px rgba(var(--accent-rgb), 0.22);
+  transition: box-shadow 0.5s ease, transform 0.3s ease;
+}
+
+/* Swatches interativos da paleta do filme */
+.movie-palette-bar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(12, 13, 18, 0.58);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(var(--accent-rgb), 0.22);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.movie-palette-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.movie-palette-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.palette-swatch-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  background: rgb(var(--swatch-rgb));
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.palette-swatch-btn:hover {
+  transform: scale(1.18);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.palette-swatch-btn:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb));
+  outline-offset: 2px;
+}
+
+.palette-swatch-btn.is-active {
+  transform: scale(1.15);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(var(--swatch-rgb), 0.38);
+}
+
+.palette-reset-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.palette-reset-btn.is-visible {
+  display: inline-flex;
+}
+
+.palette-reset-btn:hover {
+  background: rgba(var(--accent-rgb), 0.25);
+  border-color: rgba(var(--accent-rgb), 0.65);
 }
 
 /* ============================= */
@@ -449,19 +551,21 @@ background:
 .movie-diary {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    145deg,
-    rgba(var(--color-primary-rgb), 0.06),
-    rgba(255, 255, 255, 0.03)
-  );
   padding: 3.5rem 3.5rem 3rem 4.5rem;
   border-radius: 22px;
   margin-bottom: 6rem;
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.35),
-    inset 0 0 0 1px rgba(var(--color-primary-rgb), 0.12);
-  background: var(--bg-section);
-  border-left: 3px solid var(--color-primary);
+    inset 0 0 0 1px rgba(var(--accent-rgb), 0.14);
+  background:
+    linear-gradient(
+      145deg,
+      rgba(var(--accent-dark-rgb, 20, 22, 26), 0.52),
+      rgba(255, 255, 255, 0.02)
+    ),
+    var(--bg-section);
+  border-left: 3px solid rgb(var(--accent-rgb));
+  transition: border-color 0.45s ease, box-shadow 0.45s ease;
 }
 
 .movie-diary::before {
