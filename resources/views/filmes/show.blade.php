@@ -26,137 +26,102 @@
 
             <div class="movie-hero-content">
 
-                <div class="hero-poster-wrapper">
-                    <img
-                        src="{{ $filme->poster ? $filme->poster_url : ($posterUrl ?? asset('imgs/poster-placeholder.svg')) }}"
-                        alt="Poster de {{ $filme->nome }}"
-                        class="hero-poster">
+                <div class="hero-left">
+                    <div class="hero-poster-wrapper">
+                        <div class="hero-poster-media">
+                            <img
+                                src="{{ $filme->poster ? $filme->poster_url : ($posterUrl ?? asset('imgs/poster-placeholder.svg')) }}"
+                                alt="Poster de {{ $filme->nome }}"
+                                class="hero-poster">
 
-                    {{-- Badges sobre o poster --}}
-                    @if($filme->nota)
-                        <div class="badge badge-rating">
-                            ⭐ {{ number_format($filme->nota, 1) }}
-                        </div>
-                    @endif
+                            {{-- Badges sobre o poster --}}
+                            @if($filme->nota)
+                                <div class="badge badge-rating">
+                                    ⭐ {{ number_format($filme->nota, 1) }}
+                                </div>
+                            @endif
 
-                    <button
-                        type="button"
-                        class="favorite-btn {{ $filme->favorito ? 'favorited' : '' }}"
-                        data-filme-id="{{ $filme->id }}"
-                        aria-label="{{ $filme->favorito ? 'Remover dos favoritos' : 'Favoritar filme' }}"
-                        aria-pressed="{{ $filme->favorito ? 'true' : 'false' }}"
-                    >
-                        <i class="fa-solid fa-heart" aria-hidden="true"></i>
-                    </button>
-
-                    @if($filme->tmdb_id)
-                        <button
-                            type="button"
-                            class="edit-poster-btn"
-                            data-action="open-poster-selector"
-                            data-filme-id="{{ $filme->id }}"
-                            data-tmdb-id="{{ $filme->tmdb_id }}"
-                            data-current-poster="{{ $filme->poster ? '/' . basename($filme->poster) : '' }}"
-                            aria-label="Alterar pôster"
-                            title="Alterar pôster"
-                        >
-                            <i class="fa-solid fa-camera" aria-hidden="true"></i>
-                        </button>
-                    @endif
-                </div>
-
-                <div class="hero-details">
-                    <h1 class="movie-title">{{ $filme->nome }}</h1>
-
-                    <div class="movie-subinfo">
-                        @if($filme->ano_lancamento)
-                            <span>{{ $filme->ano_lancamento }}</span>
-                        @endif
-
-                        @if($filme->diretor)
-                            <span>• {{ $filme->diretor }}</span>
-                        @endif
-                    </div>
-
-                    <div class="hero-actions">
-
-                        <x-back-button context="icon" />
-                        <x-back-to-dashboard context="icon"/>
-                        
-                        <button type="button" class="btn-icon" data-action="open-edit-modal" aria-label="Editar informações" title="Editar informações">
-                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                        </button>
-
-                        @if($filme->tmdb_id)
-                            <button type="button" class="btn-icon" 
-                                    data-action="open-backdrop-selector"
-                                    data-filme-id="{{ $filme->id }}"
-                                    data-tmdb-id="{{ $filme->tmdb_id }}"
-                                    data-current-backdrop="{{ $filme->poster_banner ? '/' . basename($filme->poster_banner) : '' }}"
-                                    aria-label="Alterar imagem de fundo"
-                                    title="Alterar imagem de fundo">
-                                <i class="fa-solid fa-image" aria-hidden="true"></i>
-                            </button>
-                        @endif
-
-                        <button type="button" class="btn-icon" data-action="open-delete-modal" aria-label="Remover da biblioteca" title="Remover da biblioteca">
-                            <i class="fa-solid fa-trash" aria-hidden="true"></i>
-                        </button>
-
-                        <button type="button"
-                            class="btn-icon {{ !empty($filmeColecaoIds) ? 'has-collections' : '' }}"
-                            data-action="open-collections-modal"
-                            aria-label="Gerenciar coleções"
-                            title="Adicionar a coleções">
-                            <i class="fa-solid fa-folder-plus" aria-hidden="true"></i>
-                        </button>
-
-                        <button type="button" class="btn-icon"
-                            data-action="share-movie"
-                            data-share-url="{{ route('filme.share.preview', $filme->id) }}"
-                            aria-label="Compartilhar filme"
-                            title="Compartilhar filme">
-                            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
-                        </button>
-
-                    </div>
-
-                    @if(!empty($colorThemeData['swatches']))
-                        <div
-                            class="movie-palette-bar"
-                            data-palette-bar
-                            data-filme-id="{{ $filme->id }}"
-                            data-color-accent-url="{{ route('filmes.updateColorAccent', $filme->id) }}"
-                            data-custom-accent="{{ $filme->custom_accent_rgb ?? '' }}"
-                        >
-                            <span class="movie-palette-label">Atmosfera</span>
-                            <div class="movie-palette-swatches" data-palette-swatches role="group" aria-label="Escolher cor de destaque do filme">
-                                @foreach($colorThemeData['swatches'] as $swatch)
-                                    @php
-                                        $isActiveSwatch = !empty($filme->custom_accent_rgb) && trim($filme->custom_accent_rgb) === trim($swatch);
-                                    @endphp
-                                    <button
-                                        type="button"
-                                        class="palette-swatch-btn {{ $isActiveSwatch ? 'is-active' : '' }}"
-                                        data-swatch-rgb="{{ $swatch }}"
-                                        style="--swatch-rgb: {{ $swatch }};"
-                                        aria-label="Usar cor rgb({{ $swatch }}) como destaque"
-                                        aria-pressed="{{ $isActiveSwatch ? 'true' : 'false' }}"
-                                        title="Usar esta cor como destaque"
-                                    ></button>
-                                @endforeach
-                            </div>
                             <button
                                 type="button"
-                                class="palette-reset-btn {{ !empty($filme->custom_accent_rgb) ? 'is-visible' : '' }}"
-                                data-action="reset-color-accent"
-                                aria-label="Restaurar cor automática do filme"
-                                title="Restaurar cor automática"
+                                class="favorite-btn {{ $filme->favorito ? 'favorited' : '' }}"
+                                data-filme-id="{{ $filme->id }}"
+                                aria-label="{{ $filme->favorito ? 'Remover dos favoritos' : 'Favoritar filme' }}"
+                                aria-pressed="{{ $filme->favorito ? 'true' : 'false' }}"
                             >
-                                Auto
+                                <i class="fa-solid fa-heart" aria-hidden="true"></i>
                             </button>
+
+                            @if($filme->tmdb_id)
+                                <button
+                                    type="button"
+                                    class="edit-poster-btn"
+                                    data-action="open-poster-selector"
+                                    data-filme-id="{{ $filme->id }}"
+                                    data-tmdb-id="{{ $filme->tmdb_id }}"
+                                    data-current-poster="{{ $filme->poster ? '/' . basename($filme->poster) : '' }}"
+                                    aria-label="Alterar pôster"
+                                    title="Alterar pôster"
+                                >
+                                    <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                                </button>
+                            @endif
                         </div>
-                    @endif
+
+                        <h1 class="movie-title">{{ $filme->nome }}</h1>
+
+                        <div class="movie-subinfo">
+                            @if($filme->ano_lancamento)
+                                <span>{{ $filme->ano_lancamento }}</span>
+                            @endif
+
+                            @if($filme->diretor)
+                                <span>• {{ $filme->diretor }}</span>
+                            @endif
+                        </div>
+
+                        <div class="hero-actions">
+
+                            <x-back-button context="icon" />
+                            <x-back-to-dashboard context="icon"/>
+                            
+                            <button type="button" class="btn-icon" data-action="open-edit-modal" aria-label="Editar informações" title="Editar informações">
+                                <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                            </button>
+
+                            @if($filme->tmdb_id)
+                                <button type="button" class="btn-icon" 
+                                        data-action="open-backdrop-selector"
+                                        data-filme-id="{{ $filme->id }}"
+                                        data-tmdb-id="{{ $filme->tmdb_id }}"
+                                        data-current-backdrop="{{ $filme->poster_banner ? '/' . basename($filme->poster_banner) : '' }}"
+                                        aria-label="Alterar imagem de fundo"
+                                        title="Alterar imagem de fundo">
+                                    <i class="fa-solid fa-image" aria-hidden="true"></i>
+                                </button>
+                            @endif
+
+                            <button type="button" class="btn-icon" data-action="open-delete-modal" aria-label="Remover da biblioteca" title="Remover da biblioteca">
+                                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                            </button>
+
+                            <button type="button"
+                                class="btn-icon {{ !empty($filmeColecaoIds) ? 'has-collections' : '' }}"
+                                data-action="open-collections-modal"
+                                aria-label="Gerenciar coleções"
+                                title="Adicionar a coleções">
+                                <i class="fa-solid fa-folder-plus" aria-hidden="true"></i>
+                            </button>
+
+                            <button type="button" class="btn-icon"
+                                data-action="share-movie"
+                                data-share-url="{{ route('filme.share.preview', $filme->id) }}"
+                                aria-label="Compartilhar filme"
+                                title="Compartilhar filme">
+                                <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+                            </button>
+
+                        </div>
+                    </div>
                 </div>
 
             </div>

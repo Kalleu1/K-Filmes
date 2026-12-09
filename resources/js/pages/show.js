@@ -14,7 +14,6 @@ export default function initPersonalMovie() {
     bindCloseButtons(ui);
     bindPosterSelector(ui);
     bindBackdropSelector(ui);
-    bindPaletteSwatches(page);
 }
 
 
@@ -228,7 +227,7 @@ function bindBackdropSelector(ui) {
                         }
                         const moviePage = document.querySelector('.movie-page');
                         if (moviePage && data.theme) {
-                            applyMovieTheme(moviePage, data.theme, null);
+                            applyMovieTheme(moviePage, data.theme);
                         }
                         ui.openBackdropSelectorBtn.dataset.currentBackdrop = selectedBackdropPath;
                         Toast.show({
@@ -249,7 +248,7 @@ function bindBackdropSelector(ui) {
     });
 }
 
-function applyMovieTheme(moviePage, theme, customAccentRgb = undefined) {
+function applyMovieTheme(moviePage, theme) {
     if (!moviePage || !theme) return;
 
     if (theme.primary) {
@@ -267,114 +266,5 @@ function applyMovieTheme(moviePage, theme, customAccentRgb = undefined) {
     if (theme.on_primary) {
         moviePage.style.setProperty('--accent-on-primary-rgb', theme.on_primary);
     }
-
-    const paletteBar = moviePage.querySelector('[data-palette-bar]');
-    if (!paletteBar) return;
-
-    const swatchesContainer = paletteBar.querySelector('[data-palette-swatches]');
-    const resetBtn = paletteBar.querySelector('[data-action="reset-color-accent"]');
-    const activeRgb = customAccentRgb === undefined
-        ? (paletteBar.dataset.customAccent || '')
-        : (customAccentRgb || '');
-
-    paletteBar.dataset.customAccent = activeRgb;
-
-    if (swatchesContainer && Array.isArray(theme.swatches) && theme.swatches.length > 0) {
-        const existingValues = Array.from(swatchesContainer.querySelectorAll('.palette-swatch-btn'))
-            .map((btn) => btn.dataset.swatchRgb);
-        const swatchesChanged = existingValues.length !== theme.swatches.length
-            || existingValues.some((val, idx) => val !== theme.swatches[idx]);
-
-        if (swatchesChanged) {
-            swatchesContainer.innerHTML = '';
-            theme.swatches.forEach((swatch) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'palette-swatch-btn';
-                btn.dataset.swatchRgb = swatch;
-                btn.style.setProperty('--swatch-rgb', swatch);
-                btn.setAttribute('aria-label', `Usar cor rgb(${swatch}) como destaque`);
-                btn.setAttribute('title', 'Usar esta cor como destaque');
-                swatchesContainer.appendChild(btn);
-            });
-        }
-    }
-
-    if (swatchesContainer) {
-        swatchesContainer.querySelectorAll('.palette-swatch-btn').forEach((btn) => {
-            const isActive = Boolean(activeRgb) && btn.dataset.swatchRgb === activeRgb;
-            btn.classList.toggle('is-active', isActive);
-            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        });
-    }
-
-    if (resetBtn) {
-        resetBtn.classList.toggle('is-visible', Boolean(activeRgb));
-    }
-}
-
-function bindPaletteSwatches(page) {
-    const paletteBar = page.querySelector('[data-palette-bar]');
-    if (!paletteBar) return;
-
-    const endpoint = paletteBar.dataset.colorAccentUrl;
-    if (!endpoint) return;
-
-    let pending = false;
-
-    const saveAccent = (accentRgb) => {
-        if (pending) return;
-        pending = true;
-
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
-
-        fetch(endpoint, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-                'Accept': 'application/json',
-            },
-            body: JSON.stringify({ accent_rgb: accentRgb }),
-        })
-        .then((res) => {
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return res.json();
-        })
-        .then((data) => {
-            if (data.success && data.theme) {
-                applyMovieTheme(page, data.theme, data.custom_accent_rgb ?? null);
-                Toast.show({
-                    type: 'success',
-                    message: accentRgb
-                        ? 'Atmosfera personalizada salva!'
-                        : 'Cor automática restaurada.',
-                });
-            }
-        })
-        .catch((err) => {
-            console.error('Erro ao atualizar cor de destaque:', err);
-            Toast.show({
-                type: 'error',
-                message: 'Não foi possível salvar a cor escolhida.',
-            });
-        })
-        .finally(() => {
-            pending = false;
-        });
-    };
-
-    paletteBar.addEventListener('click', (event) => {
-        const swatchBtn = event.target.closest('.palette-swatch-btn');
-        if (swatchBtn && swatchBtn.dataset.swatchRgb) {
-            saveAccent(swatchBtn.dataset.swatchRgb);
-            return;
-        }
-
-        const resetBtn = event.target.closest('[data-action="reset-color-accent"]');
-        if (resetBtn) {
-            saveAccent(null);
-        }
-    });
 }
 
