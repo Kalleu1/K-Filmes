@@ -1,31 +1,47 @@
 @extends('layouts.base')
 
+@section('header')
+    @include('components.header')
+@endsection
+
+@php
+    $nameParts = preg_split('/\s+/u', trim($user->name ?? ''), -1, PREG_SPLIT_NO_EMPTY);
+    $initials = '';
+    if (!empty($nameParts)) {
+        $initials .= mb_strtoupper(mb_substr($nameParts[0], 0, 1));
+        if (count($nameParts) > 1) {
+            $initials .= mb_strtoupper(mb_substr($nameParts[count($nameParts) - 1], 0, 1));
+        }
+    }
+    $initials = $initials !== '' ? $initials : 'U';
+@endphp
+
 @section('content')
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
+<main class="profile-page">
+    <div class="profile-container">
+        <div class="profile-topbar">
+            <x-back-button context="icon" href="{{ route('dashboard') }}" />
+        </div>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
+        <header class="profile-header">
+            <p class="profile-eyebrow">Conta</p>
+            <h1 class="profile-title">Meu perfil</h1>
+            <p class="profile-subtitle">Gerencie suas informações de acesso, senha e preferências da conta.</p>
+        </header>
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
+        <section class="profile-summary" aria-label="Resumo da conta">
+            <div class="profile-avatar" aria-hidden="true">{{ $initials }}</div>
+            <div class="profile-summary__info">
+                <p class="profile-summary__name">{{ $user->name }}</p>
+                <p class="profile-summary__email">{{ $user->email }}</p>
             </div>
+        </section>
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
+        <div class="profile-sections">
+            @include('profile.partials.update-profile-information-form')
+            @include('profile.partials.update-password-form')
+            @include('profile.partials.delete-user-form')
         </div>
     </div>
+</main>
 @endsection

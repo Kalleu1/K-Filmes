@@ -1,55 +1,64 @@
-<section class="space-y-6">
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Delete Account') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
-        </p>
+<section class="profile-card profile-card--danger" aria-labelledby="profile-delete-heading">
+    <header class="profile-card__header">
+        <h2 id="profile-delete-heading" class="profile-card__title">Excluir conta</h2>
+        <p class="profile-card__description">Ao excluir sua conta, todos os seus dados, filmes e coleções serão removidos permanentemente. Esta ação não pode ser desfeita.</p>
     </header>
 
-    <x-danger-button
-        x-data=""
-        x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
-    >{{ __('Delete Account') }}</x-danger-button>
+    <div class="profile-card__actions">
+        <button type="button" class="profile-btn profile-btn--danger" data-profile-modal-open="deleteAccountModal">
+            Excluir conta
+        </button>
+    </div>
 
-    <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
-            @csrf
-            @method('delete')
+    <div
+        id="deleteAccountModal"
+        class="profile-modal {{ $errors->userDeletion->isNotEmpty() ? 'is-open' : '' }}"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deleteAccountTitle"
+        data-open-on-load="{{ $errors->userDeletion->isNotEmpty() ? 'true' : 'false' }}"
+        @if($errors->userDeletion->isEmpty()) hidden @endif
+    >
+        <div class="profile-modal__dialog">
+            <form method="post" action="{{ route('profile.destroy') }}" class="profile-form">
+                @csrf
+                @method('delete')
 
-            <h2 class="text-lg font-medium text-gray-900">
-                {{ __('Are you sure you want to delete your account?') }}
-            </h2>
+                <div class="profile-modal__header">
+                    <h3 id="deleteAccountTitle" class="profile-modal__title">Confirmar exclusão da conta</h3>
+                    <button type="button" class="profile-modal__close" data-profile-modal-close aria-label="Fechar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
 
-            <p class="mt-1 text-sm text-gray-600">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
-            </p>
+                <p class="profile-card__description">
+                    Digite sua senha atual para confirmar que deseja excluir permanentemente sua conta e todos os seus dados.
+                </p>
 
-            <div class="mt-6">
-                <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
+                <div class="profile-field">
+                    <label for="delete_account_password">Senha atual</label>
+                    <input
+                        id="delete_account_password"
+                        name="password"
+                        type="password"
+                        placeholder="Digite sua senha"
+                        autocomplete="current-password"
+                        required
+                    >
+                    @foreach ($errors->userDeletion->get('password') as $message)
+                        <p class="profile-error" role="alert">{{ $message }}</p>
+                    @endforeach
+                </div>
 
-                <x-text-input
-                    id="password"
-                    name="password"
-                    type="password"
-                    class="mt-1 block w-3/4"
-                    placeholder="{{ __('Password') }}"
-                />
-
-                <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
-            </div>
-
-            <div class="mt-6 flex justify-end">
-                <x-secondary-button x-on:click="$dispatch('close')">
-                    {{ __('Cancel') }}
-                </x-secondary-button>
-
-                <x-danger-button class="ms-3">
-                    {{ __('Delete Account') }}
-                </x-danger-button>
-            </div>
-        </form>
-    </x-modal>
+                <div class="profile-modal__actions">
+                    <button type="button" class="profile-btn profile-btn--secondary" data-profile-modal-close>
+                        Cancelar
+                    </button>
+                    <button type="submit" class="profile-btn profile-btn--danger">
+                        Confirmar exclusão
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </section>

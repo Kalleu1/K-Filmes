@@ -4,6 +4,7 @@ import initPersonalMovie from './pages/show';
 import initMovieDetails from './pages/showTmdb';
 import initToast from './components/toastComp/init_Toast';
 import initDashboard from './pages/dashboard';
+import initProfile from './pages/profile';
 import './components/loading/auto-loading';
 import { initMobileNavigation } from './ui/navigation';
 import ArtworkSelector from './components/poster-selector';
@@ -23,4 +24,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initPersonalMovie();
     initMovieDetails();
     initDashboard();
+    initProfile();
 });
