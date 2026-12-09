@@ -82,6 +82,9 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/filmes/{id}/update-backdrop', [FilmeController::class, 'updateBackdrop'])
         ->name('filmes.updateBackdrop');
 
+    Route::patch('/filmes/{id}/color-accent', [FilmeController::class, 'updateColorAccent'])
+        ->name('filmes.updateColorAccent');
+
 
     Route::get('/tmdb/movie/{tmdb_id}/backdrops', [FilmeController::class, 'getBackdrops'])
         ->name('filmes.tmdb.backdrops');

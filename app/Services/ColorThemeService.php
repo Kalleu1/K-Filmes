@@ -184,6 +184,58 @@ class ColorThemeService
         ];
     }
 
+    public function isValidRgbString(?string $rgb): bool
+    {
+        if (! is_string($rgb)) {
+            return false;
+        }
+
+        if (! preg_match('/^(\d{1,3}),(\d{1,3}),(\d{1,3})$/', trim($rgb), $matches)) {
+            return false;
+        }
+
+        return (int) $matches[1] <= 255
+            && (int) $matches[2] <= 255
+            && (int) $matches[3] <= 255;
+    }
+
+    /**
+     * Recalcula os tokens semânticos quando o usuário escolhe manualmente um swatch/cor.
+     */
+    public function buildThemeFromCustomAccent(string $rgb, array $basePalette = []): array
+    {
+        $base = ! empty($basePalette) && isset($basePalette['primary'])
+            ? array_merge($this->fallback(), $basePalette)
+            : $this->fallback();
+
+        if (! $this->isValidRgbString($rgb)) {
+            return $base;
+        }
+
+        [$r, $g, $b] = array_map('intval', explode(',', trim($rgb)));
+        [$h, $s, $l] = $this->rgbToHsl($r, $g, $b);
+
+        $tunedPrimary = $s < 0.12
+            ? [$r, $g, $b]
+            : $this->tuneForDarkAccent($h, $s, $l, 0.32, 0.88, 0.42, 0.68);
+
+        [$ph, $ps] = $this->rgbToHsl($tunedPrimary[0], $tunedPrimary[1], $tunedPrimary[2]);
+        $darkRgb = $this->hslToRgb($ph, min($ps * 0.65, 0.45), 0.11);
+        $mutedRgb = $this->hslToRgb($ph, min($ps * 0.55, 0.38), 0.34);
+        [$onPrimary, $contrastRatio] = $this->resolveOnPrimaryContrast($tunedPrimary);
+
+        return array_merge($base, [
+            'primary' => $this->rgbToString($tunedPrimary),
+            'dark' => $this->rgbToString($darkRgb),
+            'muted' => $this->rgbToString($mutedRgb),
+            'on_primary' => $onPrimary,
+            'contrast_ratio' => round($contrastRatio, 2),
+            'hue' => (int) round($ph) % 360,
+            'is_custom' => true,
+            'custom_source_rgb' => trim($rgb),
+        ]);
+    }
+
     private function cacheKey(string $identifier): string
     {
         return sprintf(

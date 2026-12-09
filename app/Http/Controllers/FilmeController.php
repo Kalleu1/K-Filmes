@@ -6,8 +6,9 @@ use App\Http\Requests\SaveTmdbFilmeRequest;
 use App\Http\Requests\UpdateFilmeRequest;
 use App\Models\Colecao;
 use App\Models\Filme;
-use App\Services\FilmeBibliotecaService;
 use App\Services\ColorThemeService;
+use App\Services\FilmeBibliotecaService;
+use App\Services\FilmeColorPaletteService;
 use App\Services\FilmeMediaService;
 use App\Services\TMDBService;
 use App\Services\TmdbMovieMapperService;
@@ -40,7 +41,7 @@ class FilmeController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id, ColorThemeService $colorTheme)
+    public function show(string $id, FilmeColorPaletteService $paletteService)
 {
     
     $filme = $this->findUserFilmeOrFail($id);
@@ -82,19 +83,7 @@ class FilmeController extends Controller
         }
     }
 
-    $colorThemeData = null;
-
-    if ($filme->assistido && $filme->tmdb_id) {
-        $themeImagePath = $selectedBackdropPath ?: ($tmdbData['poster_path'] ?? null);
-        $themeImageSize = $selectedBackdropPath ? 'w300' : 'w154';
-
-        if (!empty($themeImagePath)) {
-            $colorThemeData = $colorTheme->extractCachedFromBytes(
-                "tmdb:{$filme->tmdb_id}:{$themeImagePath}",
-                fn () => $this->tmdb->fetchImageBytes($themeImagePath, $themeImageSize)
-            );
-        }
-    }
+    $colorThemeData = $paletteService->ensureSynced($filme, $tmdbData);
 
 
 
@@ -276,7 +265,7 @@ class FilmeController extends Controller
     }
 
     // Salvar/atualizar no banco
-    public function saveTmdb(SaveTmdbFilmeRequest $request, $tmdb_id)
+    public function saveTmdb(SaveTmdbFilmeRequest $request, $tmdb_id, FilmeColorPaletteService $paletteService)
     {
         $validated = $request->validated();
 
@@ -301,6 +290,8 @@ class FilmeController extends Controller
             $request->input('descricao')
         )
     );
+
+        $paletteService->ensureSynced($filme, $tmdbData);
 
 
         $toast = $filme->wasRecentlyCreated
@@ -431,7 +422,7 @@ class FilmeController extends Controller
     }
 
 
-    public function updatePoster(Request $request, $id)
+    public function updatePoster(Request $request, $id, FilmeColorPaletteService $paletteService)
     {
         $filme = $this->findUserFilmeOrFail($id);
 
@@ -445,13 +436,18 @@ class FilmeController extends Controller
         $filme->poster = $fullUrl;
         $filme->save();
 
+        $theme = empty($filme->poster_banner)
+            ? $paletteService->syncFromTmdbPath($filme, $posterPath, 'w154')
+            : $filme->resolved_color_theme;
+
         return response()->json([
             'success' => true,
             'new_url' => $fullUrl,
+            'theme' => $theme,
         ]);
     }
 
-    public function updateBackdrop(Request $request, $id, ColorThemeService $colorTheme)
+    public function updateBackdrop(Request $request, $id, FilmeColorPaletteService $paletteService)
     {
         $filme = $this->findUserFilmeOrFail($id);
 
@@ -465,17 +461,38 @@ class FilmeController extends Controller
         $filme->poster_banner = $fullUrl;
         $filme->save();
 
-        $theme = $filme->tmdb_id
-            ? $colorTheme->extractCachedFromBytes(
-                "tmdb:{$filme->tmdb_id}:{$backdropPath}",
-                fn () => $this->tmdb->fetchImageBytes($backdropPath, 'w300')
-            )
-            : null;
+        $theme = $paletteService->syncFromTmdbPath($filme, $backdropPath, 'w300', true);
 
         return response()->json([
             'success' => true,
             'new_url' => $fullUrl,
             'theme' => $theme,
+        ]);
+    }
+
+    public function updateColorAccent(Request $request, $id, FilmeColorPaletteService $paletteService, ColorThemeService $colorTheme)
+    {
+        $filme = $this->findUserFilmeOrFail($id);
+
+        $validated = $request->validate([
+            'accent_rgb' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        $accentRgb = $validated['accent_rgb'] ?? null;
+
+        if ($accentRgb !== null && trim($accentRgb) !== '' && ! $colorTheme->isValidRgbString($accentRgb)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Formato de cor RGB inválido.',
+            ], 422);
+        }
+
+        $theme = $paletteService->updateCustomAccent($filme, $accentRgb);
+
+        return response()->json([
+            'success' => true,
+            'theme' => $theme,
+            'custom_accent_rgb' => $filme->custom_accent_rgb,
         ]);
     }
 

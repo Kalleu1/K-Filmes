@@ -1,10 +1,11 @@
 <?php
 
 namespace App\Models;
-use Illuminate\Support\Str;
+use App\Services\ColorThemeService;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class Filme extends Model
 {
@@ -23,6 +24,8 @@ class Filme extends Model
         'comentarios',
         'poster',
         'poster_banner',
+        'color_palette',
+        'custom_accent_rgb',
         'assistido',
         'favorito',
         'generos',
@@ -30,9 +33,10 @@ class Filme extends Model
     ];
 
     protected $casts = [
-    'assistido' => 'boolean',
-    'favorito' => 'boolean',
-    'ano_lancamento' => 'integer',
+        'assistido' => 'boolean',
+        'favorito' => 'boolean',
+        'ano_lancamento' => 'integer',
+        'color_palette' => 'array',
     ];
 
     public function user()
@@ -113,6 +117,30 @@ class Filme extends Model
     }
 
     
+
+    public function hasCurrentColorPalette(): bool
+    {
+        $palette = $this->color_palette;
+
+        return is_array($palette)
+            && ($palette['version'] ?? null) === ColorThemeService::CACHE_VERSION
+            && isset($palette['primary'], $palette['secondary'], $palette['dark']);
+    }
+
+    public function getResolvedColorThemeAttribute(): array
+    {
+        $service = app(ColorThemeService::class);
+
+        $base = is_array($this->color_palette) && isset($this->color_palette['primary'])
+            ? array_merge($service->fallback(), $this->color_palette)
+            : $service->fallback();
+
+        if (! empty($this->custom_accent_rgb) && $service->isValidRgbString($this->custom_accent_rgb)) {
+            return $service->buildThemeFromCustomAccent($this->custom_accent_rgb, $base);
+        }
+
+        return $base;
+    }
 
     public function scopeDoUsuario($query)
 {
