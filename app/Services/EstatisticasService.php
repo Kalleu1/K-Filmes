@@ -70,6 +70,8 @@ class EstatisticasService
             'favorito',
             'data_assistida',
             'ano_lancamento',
+            'color_palette',
+            'custom_accent_rgb',
         ]);
 
         return $this->buildStatsFromCollection(
@@ -278,6 +280,110 @@ class EstatisticasService
             'top_directors' => $topDirectors,
             'top_platforms' => $topPlatforms,
             'highlights' => $highlights,
+            'color_profile' => $this->buildColorProfile($watchedFilmes),
+        ];
+    }
+
+    private function buildColorProfile(Collection $watchedFilmes): array
+    {
+        $withColor = $watchedFilmes
+            ->filter(static fn (Filme $f): bool => is_array($f->color_palette) && isset($f->color_palette['primary']))
+            ->values();
+
+        if ($withColor->isEmpty()) {
+            return [
+                'has_colors' => false,
+                'barcode' => [],
+                'aura_colors' => [],
+                'moods' => [],
+            ];
+        }
+
+        // Movie Barcode cronológico (até 40 filmes mais recentes do período)
+        $ordered = $withColor
+            ->sortBy(static fn (Filme $f): string => sprintf('%s-%010d', $f->data_assistida ?: '0000-00-00', $f->id))
+            ->values();
+
+        if ($ordered->count() > 40) {
+            $ordered = $ordered->slice($ordered->count() - 40)->values();
+        }
+
+        $barcode = $ordered->map(static function (Filme $filme): array {
+            $theme = $filme->resolved_color_theme;
+
+            return [
+                'id' => $filme->id,
+                'nome' => $filme->nome,
+                'primary' => $theme['primary'],
+                'secondary' => $theme['secondary'],
+                'date_label' => $filme->data_assistida
+                    ? date('d/m/Y', strtotime((string) $filme->data_assistida))
+                    : null,
+                'nota' => $filme->nota !== null ? number_format((float) $filme->nota, 1) : null,
+            ];
+        })->all();
+
+        // Aura dos favoritos (fallback para maiores notas)
+        $auraSource = $withColor->where('favorito', true)->values();
+        if ($auraSource->count() < 3) {
+            $auraSource = $withColor
+                ->sortByDesc(static fn (Filme $f): float => (float) ($f->nota ?? 0))
+                ->values();
+        }
+
+        $auraColors = $auraSource
+            ->map(static fn (Filme $f): string => $f->resolved_color_theme['primary'])
+            ->unique()
+            ->take(5)
+            ->values()
+            ->all();
+
+        // Distribuição por clima cromático
+        $moodBuckets = [
+            'quentes' => ['label' => 'Quentes & Dourados', 'swatch' => '230,135,62', 'count' => 0],
+            'naturais' => ['label' => 'Verdes & Naturais', 'swatch' => '74,178,128', 'count' => 0],
+            'frios' => ['label' => 'Frios & Noturnos', 'swatch' => '72,148,214', 'count' => 0],
+            'neon' => ['label' => 'Neon & Violeta', 'swatch' => '176,92,224', 'count' => 0],
+            'noir' => ['label' => 'Noir & P&B', 'swatch' => '172,178,190', 'count' => 0],
+        ];
+
+        foreach ($withColor as $filme) {
+            $theme = $filme->resolved_color_theme;
+            if (! empty($theme['is_monochrome'])) {
+                $moodBuckets['noir']['count']++;
+                continue;
+            }
+
+            $hue = (int) ($theme['hue'] ?? 0);
+            if ($hue < 65 || $hue >= 330) {
+                $moodBuckets['quentes']['count']++;
+            } elseif ($hue < 165) {
+                $moodBuckets['naturais']['count']++;
+            } elseif ($hue < 260) {
+                $moodBuckets['frios']['count']++;
+            } else {
+                $moodBuckets['neon']['count']++;
+            }
+        }
+
+        $totalColored = $withColor->count();
+        $moods = collect($moodBuckets)
+            ->filter(static fn (array $bucket): bool => $bucket['count'] > 0)
+            ->sortByDesc('count')
+            ->map(static fn (array $bucket): array => [
+                'label' => $bucket['label'],
+                'swatch' => $bucket['swatch'],
+                'count' => $bucket['count'],
+                'percent' => (int) round(($bucket['count'] / max(1, $totalColored)) * 100),
+            ])
+            ->values()
+            ->all();
+
+        return [
+            'has_colors' => true,
+            'barcode' => $barcode,
+            'aura_colors' => $auraColors,
+            'moods' => $moods,
         ];
     }
 }

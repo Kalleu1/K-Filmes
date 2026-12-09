@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Colecao;
 use App\Models\Filme;
+use App\Services\ColorThemeService;
 use App\Services\TMDBService;
 use App\Support\Toast\ToastMessages;
 use Illuminate\Http\Request;
@@ -205,7 +206,7 @@ class FilmeDoDiaController extends Controller
         }
     }
 
-    public function sortear(Request $request, TMDBService $tmdbService)
+    public function sortear(Request $request, TMDBService $tmdbService, ColorThemeService $colorTheme)
     {
         $fonte = $request->input('fonte', 'biblioteca');
         $ano = $request->input('ano');
@@ -241,6 +242,7 @@ class FilmeDoDiaController extends Controller
                 'id' => $filme->id,
                 'nome' => $filme->nome,
                 'poster' => $filme->poster_url ?? asset('imgs/poster-placeholder.svg'),
+                'theme' => $filme->resolved_color_theme,
             ]);
         }
 
@@ -271,6 +273,7 @@ class FilmeDoDiaController extends Controller
                 'id' => $filme->id,
                 'nome' => $filme->nome,
                 'poster' => $filme->poster_url ?? asset('imgs/poster-placeholder.svg'),
+                'theme' => $filme->resolved_color_theme,
             ]);
         }
 
@@ -330,6 +333,7 @@ class FilmeDoDiaController extends Controller
                 'id' => $filme->tmdb_id,
                 'nome' => $filme->nome,
                 'poster' => $filme->poster_url ?? asset('imgs/poster-placeholder.svg'),
+                'theme' => $this->resolveTmdbTheme($tmdbService, $colorTheme, (int) $filme->tmdb_id, $filme->poster_banner ?? null, $filme->poster ?? null),
             ]);
         }
 
@@ -361,7 +365,34 @@ class FilmeDoDiaController extends Controller
             'poster' => isset($filme['poster_path'])
                 ? $tmdbService->getImageUrl($filme['poster_path'], 'w500')
                 : asset('imgs/poster-placeholder.svg'),
+            'theme' => $this->resolveTmdbTheme(
+                $tmdbService,
+                $colorTheme,
+                (int) $filme['id'],
+                $filme['backdrop_path'] ?? null,
+                $filme['poster_path'] ?? null
+            ),
         ]);
+    }
+
+    private function resolveTmdbTheme(
+        TMDBService $tmdbService,
+        ColorThemeService $colorTheme,
+        int $tmdbId,
+        ?string $backdropPath,
+        ?string $posterPath
+    ): array {
+        $path = $backdropPath ?: $posterPath;
+        $size = $backdropPath ? 'w300' : 'w154';
+
+        if (! $path || ! str_starts_with($path, '/')) {
+            return $colorTheme->fallback();
+        }
+
+        return $colorTheme->extractCachedFromBytes(
+            "tmdb:{$tmdbId}:{$size}:{$path}",
+            fn () => $tmdbService->fetchImageBytes($path, $size)
+        );
     }
 
     private function queryCollectionMovies(

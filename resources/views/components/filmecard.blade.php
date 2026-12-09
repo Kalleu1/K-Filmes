@@ -19,8 +19,17 @@
     } elseif (isset($filme->tmdb_id)) {
         $cardHref = route('filmes.showTmdb', $filme->tmdb_id);
     }
+
+    $cardAccentRgb = null;
+    if ($filme instanceof \App\Models\Filme && is_array($filme->color_palette) && isset($filme->color_palette['primary'])) {
+        $cardAccentRgb = $filme->resolved_color_theme['primary'] ?? null;
+    }
 @endphp
-<div class="filme-card" data-movie-id="{{ $movieId }}"> {{-- Poster --}}
+<div
+    class="filme-card {{ $cardAccentRgb ? 'filme-card--has-accent' : '' }}"
+    data-movie-id="{{ $movieId }}"
+    @if($cardAccentRgb) style="--card-accent-rgb: {{ $cardAccentRgb }};" @endif
+> {{-- Poster --}}
 
     @if(in_array('poster', $campos))
         @if(is_array($libraryStatus))

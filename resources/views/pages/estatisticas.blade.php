@@ -95,6 +95,69 @@
                 </div>
             </section>
 
+            @php
+                $colorProfile = $stats['color_profile'] ?? ['has_colors' => false];
+            @endphp
+            @if(!empty($colorProfile['has_colors']))
+                @php
+                    $auraList = $colorProfile['aura_colors'] ?? [];
+                    $auraCss = count($auraList) >= 2
+                        ? 'linear-gradient(120deg, ' . implode(', ', array_map(fn ($rgb) => "rgb({$rgb})", $auraList)) . ')'
+                        : 'linear-gradient(120deg, rgb(' . ($auraList[0] ?? '186,192,202') . '), rgba(20,22,28,0.9))';
+                @endphp
+                <section class="stats-panel stats-panel--colors" aria-label="Sua paleta de cinema">
+                    <div class="stats-panel__header">
+                        <h2>Sua Paleta de Cinema</h2>
+                        <span>{{ count($colorProfile['barcode']) }} filme(s) em cores</span>
+                    </div>
+
+                    <div class="stats-color-aura" style="background: {{ $auraCss }};">
+                        <div class="stats-color-aura__overlay">
+                            <span class="stats-color-aura__eyebrow">Aura cinematográfica</span>
+                            <p class="stats-color-aura__caption">
+                                Cores predominantes dos seus filmes {{ $selectedYear ? "em {$selectedYear}" : 'mais marcantes' }}.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="stats-barcode-block">
+                        <div class="stats-barcode-head">
+                            <span>Linha do tempo em cores (Movie Barcode)</span>
+                            <span>Clique em uma faixa para abrir o filme</span>
+                        </div>
+                        <div class="stats-barcode-strip" role="list" aria-label="Código de cores dos filmes assistidos">
+                            @foreach($colorProfile['barcode'] as $slice)
+                                @php
+                                    $sliceTitle = $slice['nome']
+                                        . ($slice['nota'] ? " · ★ {$slice['nota']}" : '')
+                                        . ($slice['date_label'] ? " ({$slice['date_label']})" : '');
+                                @endphp
+                                <a
+                                    href="{{ route('filmes.show', $slice['id']) }}"
+                                    class="stats-barcode-slice"
+                                    role="listitem"
+                                    style="background: linear-gradient(180deg, rgb({{ $slice['primary'] }}) 0%, rgb({{ $slice['secondary'] }}) 100%);"
+                                    title="{{ $sliceTitle }}"
+                                    aria-label="{{ $sliceTitle }}"
+                                ></a>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    @if(!empty($colorProfile['moods']))
+                        <div class="stats-moods-list">
+                            @foreach($colorProfile['moods'] as $mood)
+                                <div class="stats-mood-pill">
+                                    <span class="stats-mood-dot" style="background: rgb({{ $mood['swatch'] }});"></span>
+                                    <span class="stats-mood-label">{{ $mood['label'] }}</span>
+                                    <strong class="stats-mood-pct">{{ $mood['percent'] }}%</strong>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
+            @endif
+
             <div class="stats-insights-grid">
                 <section class="stats-panel">
                     <div class="stats-panel__header">

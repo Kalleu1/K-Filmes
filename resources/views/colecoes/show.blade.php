@@ -5,8 +5,22 @@
 @endsection
 
 @section('content')
-<main class="collections-page collections-show-page">
-    <section class="collection-hero {{ $heroFilme ? 'collection-hero--image' : '' }}"
+@php
+    $collectionColors = $colecao->filmes
+        ->filter(fn ($f) => is_array($f->color_palette) && isset($f->color_palette['primary']))
+        ->map(fn ($f) => $f->resolved_color_theme['primary'])
+        ->unique()
+        ->take(5)
+        ->values()
+        ->all();
+    $colAccent1 = $collectionColors[0] ?? '186,192,202';
+    $colAccent2 = $collectionColors[1] ?? $colAccent1;
+@endphp
+<main
+    class="collections-page collections-show-page"
+    style="--collection-accent-1: {{ $colAccent1 }}; --collection-accent-2: {{ $colAccent2 }};"
+>
+    <section class="collection-hero {{ $heroFilme ? 'collection-hero--image' : '' }} {{ !empty($collectionColors) ? 'collection-hero--tinted' : '' }}"
         @if($heroFilme)
             style="--collection-backdrop: url('{{ $heroFilme->poster_banner_url ?: $heroFilme->poster_url }}')"
         @endif>
@@ -17,6 +31,13 @@
                 <h1>{{ $colecao->nome }}</h1>
                 <p>{{ $colecao->descricao ?: 'Uma seleção especial da sua biblioteca.' }}</p>
                 <span>{{ $colecao->filmes->count() }} {{ $colecao->filmes->count() === 1 ? 'filme' : 'filmes' }}</span>
+                @if(!empty($collectionColors))
+                    <div class="collection-palette-dots collection-palette-dots--hero" aria-label="Paleta da coleção">
+                        @foreach($collectionColors as $dotRgb)
+                            <span class="collection-palette-dot" style="background: rgb({{ $dotRgb }});"></span>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </div>
     </section>

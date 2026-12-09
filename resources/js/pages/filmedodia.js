@@ -310,6 +310,17 @@ function mostrarFilmeSorteado(ui, filme) {
         ? `/filmes/${filme.id}`
         : `/filmes/tmdb/${filme.id}`;
 
+    const pageEl = document.getElementById('filme-dia-page');
+    if (pageEl && filme.theme) {
+        if (filme.theme.primary) {
+            pageEl.style.setProperty('--day-accent-rgb', filme.theme.primary);
+        }
+        if (filme.theme.secondary) {
+            pageEl.style.setProperty('--day-secondary-rgb', filme.theme.secondary);
+        }
+        pageEl.classList.add('has-drawn-theme');
+    }
+
     ui.posterImg.src = filme.poster;
     ui.posterImg.title = filme.nome;
     ui.posterImg.style.cursor = 'pointer';

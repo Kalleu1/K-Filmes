@@ -38,8 +38,21 @@
                         $capa = $colecao->filmes->first(function ($filme) {
                             return $filme->poster_banner || $filme->poster;
                         });
+                        $colecaoColors = $colecao->filmes
+                            ->filter(fn ($f) => is_array($f->color_palette) && isset($f->color_palette['primary']))
+                            ->map(fn ($f) => $f->resolved_color_theme['primary'])
+                            ->unique()
+                            ->take(4)
+                            ->values()
+                            ->all();
+                        $c1 = $colecaoColors[0] ?? '186,192,202';
+                        $c2 = $colecaoColors[1] ?? $c1;
                     @endphp
-                    <a href="{{ route('colecoes.show', $colecao) }}" class="collection-tile">
+                    <a
+                        href="{{ route('colecoes.show', $colecao) }}"
+                        class="collection-tile {{ !empty($colecaoColors) ? 'collection-tile--tinted' : '' }}"
+                        style="--collection-accent-1: {{ $c1 }}; --collection-accent-2: {{ $c2 }};"
+                    >
                         <div class="collection-tile__cover">
                             @if($capa)
                                 <img src="{{ $capa->poster_banner_url ?: $capa->poster_url }}" alt="">
@@ -51,6 +64,13 @@
                         <div class="collection-tile__details">
                             <h2>{{ $colecao->nome }}</h2>
                             <p>{{ $colecao->descricao ?: 'Coleção pessoal' }}</p>
+                            @if(!empty($colecaoColors))
+                                <div class="collection-palette-dots" aria-hidden="true">
+                                    @foreach($colecaoColors as $dotRgb)
+                                        <span class="collection-palette-dot" style="background: rgb({{ $dotRgb }});"></span>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
                     </a>
                 @endforeach
