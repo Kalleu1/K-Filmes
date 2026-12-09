@@ -40,13 +40,16 @@ class DashboardController extends Controller
 
         $dashboardTheme = null;
         $heroBadgeLabel = null;
+        $heroBackdrop = null;
 
         if ($heroFilme) {
+            $dashboardTheme = $paletteService->ensureSynced($heroFilme);
+
             $posterUrl = $heroFilme->poster_url;
             $backdropUrl = $heroFilme->poster_banner_url;
 
             if ($posterUrl && $backdropUrl) {
-                $heroFilme->responsiveBackdrop = (object) [
+                $heroBackdrop = (object) [
                     'mobile_url' => $posterUrl,
                     'desktop_url' => $backdropUrl,
                     'mobile_path' => $heroFilme->poster,
@@ -55,11 +58,10 @@ class DashboardController extends Controller
             } elseif ($heroFilme->tmdb_id) {
                 $tmdbMovie = $tmdb->getMovie((int) $heroFilme->tmdb_id);
                 if ($tmdbMovie) {
-                    $heroFilme->responsiveBackdrop = $tmdb->getResponsiveBackdrop($tmdbMovie);
+                    $heroBackdrop = $tmdb->getResponsiveBackdrop($tmdbMovie);
                 }
             }
 
-            $dashboardTheme = $paletteService->ensureSynced($heroFilme);
             $heroBadgeLabel = $heroFilme->assistido
                 ? 'Último assistido' . ($heroFilme->data_assistida ? ' · ' . Carbon::parse($heroFilme->data_assistida)->format('d/m') : '')
                 : 'Último adicionado';
@@ -83,6 +85,7 @@ class DashboardController extends Controller
             'melhoresAno',
             'assistidosRecentemente',
             'heroFilme',
+            'heroBackdrop',
             'dashboardTheme',
             'heroBadgeLabel',
             'totalFilmes',

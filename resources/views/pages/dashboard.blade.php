@@ -42,17 +42,17 @@
                                 : (isset($heroFilme->tmdb_id) ? route('filmes.showTmdb', $heroFilme->tmdb_id) : '#') 
                         }}">
                             {{-- Picture responsiva: poster mobile, backdrop desktop --}}
-                            @if(isset($heroFilme->responsiveBackdrop))
+                            @if($heroBackdrop)
                                 <picture>
                                     {{-- Desktop: backdrop landscape (w1280) --}}
                                     <source 
                                         media="(min-width: 768px)" 
-                                        srcset="{{ $heroFilme->responsiveBackdrop->desktop_url }}"
+                                        srcset="{{ $heroBackdrop->desktop_url }}"
                                         alt="Banner de {{ $heroFilme->nome }}">
                                     
                                     {{-- Mobile: poster vertical (w500) --}}
                                     <img 
-                                        src="{{ $heroFilme->responsiveBackdrop->mobile_url }}"
+                                        src="{{ $heroBackdrop->mobile_url }}"
                                         alt="Banner de {{ $heroFilme->nome }}"
                                         class="hero-poster">
                                 </picture>

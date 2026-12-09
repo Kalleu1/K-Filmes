@@ -27,7 +27,13 @@ class FilmeColorPaletteService
             $filme->color_palette = $palette;
 
             if ($filme->exists) {
-                $filme->saveQuietly();
+                $encodedPalette = json_encode($palette, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                if ($encodedPalette !== false) {
+                    Filme::whereKey($filme->getKey())->update([
+                        'color_palette' => $encodedPalette,
+                    ]);
+                    $filme->syncOriginalAttribute('color_palette');
+                }
             }
         }
 
