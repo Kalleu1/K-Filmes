@@ -45,4 +45,9 @@ return [
         'chrome_path' => env('BROWSERSHOT_CHROME_PATH', '/usr/bin/google-chrome'),
     ],
 
+    'omdb' => [
+        'key' => env('OMDB_API_KEY'),
+        'base_url' => env('OMDB_BASE_URL', 'https://www.omdbapi.com/'),
+    ],
+
 ];

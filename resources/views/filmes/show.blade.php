@@ -227,7 +227,7 @@
             {{-- ============================= --}}
             @if(!empty($similarMovies))
                 <section class="movie-related">
-                    <h2>Filmes Similares</h2>
+                    <h2>Recomendados a partir deste filme</h2>
 
                     <div class="dashboard_grid">
                         @foreach($similarMovies as $similar)

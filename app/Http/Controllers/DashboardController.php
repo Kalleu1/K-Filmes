@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Filme;
 use App\Services\FilmeBibliotecaService;
 use App\Services\FilmeColorPaletteService;
+use App\Services\RecomendacaoPessoalService;
 use App\Services\TMDBService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -14,7 +15,8 @@ class DashboardController extends Controller
     public function index(
         TMDBService $tmdb,
         FilmeBibliotecaService $bibliotecaService,
-        FilmeColorPaletteService $paletteService
+        FilmeColorPaletteService $paletteService,
+        RecomendacaoPessoalService $recomendacaoService
     ) {
         $userId = Auth::id();
         $stats = $bibliotecaService->getDashboardStats($userId);
@@ -81,9 +83,17 @@ class DashboardController extends Controller
             ->take(10)
             ->get();
 
+        try {
+            $dailyPicks = $recomendacaoService->getDailyRecommendations($userId);
+        } catch (\Throwable $e) {
+            report($e);
+            $dailyPicks = null;
+        }
+
         return view('pages.dashboard', compact(
             'melhoresAno',
             'assistidosRecentemente',
+            'dailyPicks',
             'heroFilme',
             'heroBackdrop',
             'dashboardTheme',

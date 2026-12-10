@@ -141,7 +141,7 @@ class TMDBService
 
 public function getMovie(int $id, string $language = 'pt-BR')
 {
-    $cacheKey = "tmdb:movie:v2:{$id}:{$language}";
+    $cacheKey = "tmdb:movie:v3:{$id}:{$language}";
 
     return $this->remember($cacheKey, 720, function () use ($id, $language) {
 
@@ -171,6 +171,7 @@ public function getMovie(int $id, string $language = 'pt-BR')
 
         return [
             'id'              => $movie['id'],
+            'imdb_id'         => $movie['imdb_id'] ?? null,
             'title'           => $movie['title'] ?? null,
             'tagline'         => $movie['tagline'] ?? null,
             'overview'        => $movie['overview'] ?? null,
@@ -492,6 +493,95 @@ public function getSimilarMovies(int $tmdbId, string $language = 'pt-BR', int $l
             array_slice($results, 0, $limit)
         );
     });
+}
+
+public function getRecommendedMovies(
+    int $tmdbId,
+    string $language = 'pt-BR',
+    int $limit = 10,
+    bool $fallbackToSimilar = true
+): array {
+    $key = "tmdb:recommendations:v1:{$tmdbId}:{$language}";
+
+    $results = $this->remember($key, 360, function () use ($tmdbId, $language) {
+        $response = $this->get("movie/{$tmdbId}/recommendations", [
+            'language' => $language,
+        ]);
+
+        return $response['results'] ?? [];
+    });
+
+    if (empty($results) && $fallbackToSimilar) {
+        return $this->getSimilarMovies($tmdbId, $language, $limit);
+    }
+
+    return $this->normalizeMovies(
+        array_slice($results, 0, $limit)
+    );
+}
+
+public function getRecommendedMoviesBatch(array $tmdbIds, string $language = 'pt-BR'): array
+{
+    $ids = array_values(array_unique(array_filter(
+        array_map('intval', $tmdbIds),
+        static fn (int $id): bool => $id > 0
+    )));
+
+    if ($ids === []) {
+        return [];
+    }
+
+    $results = [];
+    $misses = [];
+
+    foreach ($ids as $id) {
+        $cacheKey = "tmdb:recommendations:v1:{$id}:{$language}";
+        $cached = Cache::get($cacheKey);
+
+        if (is_array($cached)) {
+            $results[$id] = $cached;
+            continue;
+        }
+
+        $misses[$id] = [
+            'cacheKey' => $cacheKey,
+            'url' => rtrim($this->base, '/') . "/movie/{$id}/recommendations",
+            'query' => [
+                'api_key' => $this->key,
+                'language' => $language,
+            ],
+        ];
+    }
+
+    if ($misses !== []) {
+        $responses = Http::pool(function (Pool $pool) use ($misses) {
+            foreach ($misses as $id => $item) {
+                $pool->as((string) $id)->timeout(6)->get($item['url'], $item['query']);
+            }
+        });
+
+        foreach ($misses as $id => $item) {
+            $response = $responses[(string) $id] ?? null;
+
+            if ($response instanceof Response && $response->successful()) {
+                $payload = $response->json()['results'] ?? [];
+                if (is_array($payload)) {
+                    Cache::put($item['cacheKey'], $payload, now()->addMinutes(360));
+                    $results[$id] = $payload;
+                    continue;
+                }
+            }
+
+            $results[$id] = [];
+        }
+    }
+
+    $ordered = [];
+    foreach ($ids as $id) {
+        $ordered[$id] = $results[$id] ?? [];
+    }
+
+    return $ordered;
 }
 
 

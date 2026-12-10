@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\FilmeBibliotecaService;
+use App\Services\RecomendacaoPessoalService;
 use App\Services\TMDBService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,8 +13,11 @@ class DiscoverController extends Controller
     /**
      * Exibe a página principal de descoberta com base nas coleções configuradas.
      */
-    public function index(TMDBService $tmdb, FilmeBibliotecaService $bibliotecaService)
-    {
+    public function index(
+        TMDBService $tmdb,
+        FilmeBibliotecaService $bibliotecaService,
+        RecomendacaoPessoalService $recomendacaoService
+    ) {
         // Ler coleções do arquivo de configuração
         $collectionsConfig = config('discover_collections.collections', []);
         $batched = $tmdb->getPaginatedCollectionsBatch($collectionsConfig, 1);
@@ -46,7 +50,15 @@ class DiscoverController extends Controller
         // Obter os gêneros do TMDB para a barra de tags rápidas
         $genres = $tmdb->getGenres();
 
-        return view('discover.index', compact('collections', 'genres'));
+        $personalCollection = null;
+        try {
+            $personalCollection = $recomendacaoService->getDailyRecommendations(Auth::id());
+        } catch (\Throwable $e) {
+            report($e);
+            $personalCollection = null;
+        }
+
+        return view('discover.index', compact('collections', 'genres', 'personalCollection'));
     }
 
     /**

@@ -36,6 +36,16 @@
         @endif
 
         <div class="discover-content-wrapper">
+            @if(!empty($personalCollection['movies']))
+                <div class="discover-section discover-section--personal">
+                    <x-discover.collection-header
+                        title="{{ $personalCollection['title'] }}"
+                        subtitle="{{ $personalCollection['subtitle'] ?? '' }}"
+                    />
+                    <x-discover.collection-carousel :movies="$personalCollection['movies']" />
+                </div>
+            @endif
+
             @foreach($collections as $collection)
                 <div class="discover-section">
                     <x-discover.collection-header 

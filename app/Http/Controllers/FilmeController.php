@@ -10,6 +10,8 @@ use App\Services\ColorThemeService;
 use App\Services\FilmeBibliotecaService;
 use App\Services\FilmeColorPaletteService;
 use App\Services\FilmeMediaService;
+use App\Services\OMDbService;
+use App\Services\RecomendacaoPessoalService;
 use App\Services\TMDBService;
 use App\Services\TmdbMovieMapperService;
 use App\Support\Toast\ToastMessages;
@@ -41,7 +43,13 @@ class FilmeController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id, FilmeColorPaletteService $paletteService)
+    public function show(
+        string $id,
+        FilmeColorPaletteService $paletteService,
+        FilmeBibliotecaService $bibliotecaService,
+        RecomendacaoPessoalService $recomendacaoService,
+        OMDbService $omdbService
+    )
 {
     
     $filme = $this->findUserFilmeOrFail($id);
@@ -74,12 +82,19 @@ class FilmeController extends Controller
                 $filme->poster_banner
             ) ?? ($tmdbData['backdrop_path'] ?? null);
 
-            // Filmes similares
-            $similarMovies = $this->tmdb->getSimilarMovies((int) $filme->tmdb_id);
+            // Filmes recomendados a partir deste filme (com fallback para similares)
+            $similarMovies = $this->tmdb->getRecommendedMovies((int) $filme->tmdb_id, 'pt-BR', 10, true);
             // Filmes do mesmo diretor
             if ($director) {
                 $directorMovies = $this->tmdb->getMoviesByDirector($director, 7);
             }
+
+            [$similarMovies, $directorMovies] = $this->enrichRelatedMovies(
+                $bibliotecaService,
+                $similarMovies,
+                $directorMovies,
+                (int) $filme->tmdb_id
+            );
         }
     }
 
@@ -111,8 +126,24 @@ class FilmeController extends Controller
             'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds'
         ));
     } else {
+        $genreList = ! empty($tmdbData['genres'])
+            ? array_column($tmdbData['genres'], 'name')
+            : array_filter(array_map('trim', explode(',', (string) $filme->genero)));
+
+        $movieAffinity = $filme->tmdb_id
+            ? $recomendacaoService->getMovieAffinity(Auth::id(), [
+                'tmdb_id' => (int) $filme->tmdb_id,
+                'director' => $director ?? $filme->diretor,
+                'genres' => $genreList,
+            ])
+            : null;
+
+        $externalRatings = ! empty($tmdbData['imdb_id'])
+            ? $omdbService->getRatingsByImdbId($tmdbData['imdb_id'])
+            : $omdbService->emptyRatings();
+
         return view('filmes.show_tmdb', compact(
-            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast'
+            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings'
         ));
     }
 }
@@ -219,8 +250,14 @@ class FilmeController extends Controller
 }
 
 
-    public function showTmdb($tmdb_id, FilmeColorPaletteService $paletteService, ColorThemeService $colorTheme)
-    {
+    public function showTmdb(
+        $tmdb_id,
+        FilmeColorPaletteService $paletteService,
+        ColorThemeService $colorTheme,
+        FilmeBibliotecaService $bibliotecaService,
+        RecomendacaoPessoalService $recomendacaoService,
+        OMDbService $omdbService
+    ) {
         $tmdbData = $this->tmdb->getMovie((int) $tmdb_id);
 
         if (!$tmdbData) {
@@ -250,14 +287,34 @@ class FilmeController extends Controller
                 ->all()
             : [];
 
-        $similarMovies = $this->tmdb->getSimilarMovies((int) $tmdb_id);
+        $similarMovies = $this->tmdb->getRecommendedMovies((int) $tmdb_id, 'pt-BR', 10, true);
         $directorMovies = [];
         if ($director) {
             $directorMovies = $this->tmdb->getMoviesByDirector($director, 7);
         }
+
+        [$similarMovies, $directorMovies] = $this->enrichRelatedMovies(
+            $bibliotecaService,
+            $similarMovies,
+            $directorMovies,
+            (int) $tmdb_id
+        );
+
         $watchProviders = $this->tmdbMovieMapper->extractWatchProviders($tmdbData);
         $trailer = $this->tmdbMovieMapper->extractTrailer($tmdbData);
         $cast = $this->tmdbMovieMapper->extractCast($tmdbData);
+
+        $movieAffinity = (! $filme || ! $filme->assistido)
+            ? $recomendacaoService->getMovieAffinity(Auth::id(), [
+                'tmdb_id' => (int) $tmdb_id,
+                'director' => $director,
+                'genres' => array_column($tmdbData['genres'] ?? [], 'name'),
+            ])
+            : null;
+
+        $externalRatings = ! empty($tmdbData['imdb_id'])
+            ? $omdbService->getRatingsByImdbId($tmdbData['imdb_id'])
+            : $omdbService->emptyRatings();
 
         if ($filme) {
             $colorThemeData = $paletteService->ensureSynced($filme, $tmdbData);
@@ -273,7 +330,7 @@ class FilmeController extends Controller
         }
 
         return view('filmes.show_tmdb', compact(
-            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast'
+            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings'
         ));
     }
 
@@ -517,6 +574,41 @@ class FilmeController extends Controller
             'theme' => $theme,
             'custom_accent_rgb' => $filme->custom_accent_rgb,
         ]);
+    }
+
+    private function enrichRelatedMovies(
+        FilmeBibliotecaService $bibliotecaService,
+        array $similarMovies,
+        array $directorMovies,
+        int $excludeTmdbId
+    ): array {
+        $filterSelf = static fn (array $list): array => array_values(array_filter(
+            $list,
+            static fn ($movie): bool => (int) ($movie->tmdb_id ?? 0) !== $excludeTmdbId
+        ));
+
+        $similarMovies = $filterSelf($similarMovies);
+        $directorMovies = $filterSelf($directorMovies);
+
+        $relatedIds = [];
+        foreach (array_merge($similarMovies, $directorMovies) as $movie) {
+            $id = (int) ($movie->tmdb_id ?? 0);
+            if ($id > 0) {
+                $relatedIds[] = $id;
+            }
+        }
+
+        $libraryStatuses = $bibliotecaService->getUserLibraryStatusByTmdbIds(Auth::id(), $relatedIds);
+
+        foreach ($similarMovies as $movie) {
+            $movie->library_status = $libraryStatuses[(int) ($movie->tmdb_id ?? 0)] ?? null;
+        }
+
+        foreach ($directorMovies as $movie) {
+            $movie->library_status = $libraryStatuses[(int) ($movie->tmdb_id ?? 0)] ?? null;
+        }
+
+        return [$similarMovies, $directorMovies];
     }
 
     private function userFilmesQuery()

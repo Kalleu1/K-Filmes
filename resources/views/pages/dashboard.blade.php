@@ -97,6 +97,24 @@
                 </div>
             </section>
 
+            {{-- Escolhidos do dia para você --}}
+            @if(!empty($dailyPicks['movies']))
+                <section class="dashboard_section dashboard_section--personalized">
+                    <div class="dashboard-section-header dashboard-section-header--stacked">
+                        <h3 class="dashboard_section_title">{{ $dailyPicks['title'] }}</h3>
+                        @if(!empty($dailyPicks['subtitle']))
+                            <p class="dashboard-section-subtitle">{{ $dailyPicks['subtitle'] }}</p>
+                        @endif
+                    </div>
+
+                    <div class="dashboard_grid">
+                        @foreach($dailyPicks['movies'] as $movie)
+                            <x-filmecard :filme="$movie" :campos="['poster']" />
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
 
             {{-- Filmes Maiores Notas --}}
             <section class="dashboard_section">

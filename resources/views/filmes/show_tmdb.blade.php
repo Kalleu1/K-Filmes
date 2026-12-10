@@ -80,30 +80,75 @@
                                 </div>
                             @endif
 
-                            {{-- Exibição da nota da TMDB (estilo circular inline) --}}
-                            @if(isset($tmdbRating))
-                                @php
-                                    $percent = round($tmdbRating * 10); // TMDB vem de 0–10 → 0–100%
-                                    if ($percent >= 70) {
-                                        $color = '#21d07a'; // verde
-                                    } elseif ($percent >= 40) {
-                                        $color = '#d2d531'; // amarelo
-                                    } else {
-                                        $color = '#db2360'; // vermelho
-                                    }
-                                @endphp
+                            {{-- Avaliações externas (IMDb e Rotten Tomatoes) --}}
+                            @if(!empty($externalRatings['imdb']) || !empty($externalRatings['rotten_tomatoes']))
+                                <div class="tmdb-external-ratings" aria-label="Avaliações externas">
+                                    @if(!empty($externalRatings['imdb']))
+                                        @php $imdb = $externalRatings['imdb']; @endphp
+                                        @if(!empty($imdb['url']))
+                                            <a href="{{ $imdb['url'] }}" target="_blank" rel="noopener noreferrer" class="external-rating-pill external-rating-pill--imdb" title="Ver no IMDb">
+                                        @else
+                                            <div class="external-rating-pill external-rating-pill--imdb" title="Nota no IMDb">
+                                        @endif
+                                                <span class="external-rating-icon external-rating-icon--imdb" aria-hidden="true">IMDb</span>
+                                                <div class="external-rating-values">
+                                                    <strong>{{ $imdb['score'] }}<small>/10</small></strong>
+                                                    @if(!empty($imdb['votes']))
+                                                        <span class="external-rating-sub">{{ $imdb['votes'] }} votos</span>
+                                                    @endif
+                                                </div>
+                                        @if(!empty($imdb['url']))
+                                            </a>
+                                        @else
+                                            </div>
+                                        @endif
+                                    @endif
 
-                                <div class="tmdb-meta-item tmdb-tmdb-meta">
-                                    <div class="tmdb-score">
-                                        <div class="tmdb-circle" style="--percent: {{ $percent }}; --color: {{ $color }}">
-                                            <span>{{ $percent }}<small>%</small></span>
+                                    @if(!empty($externalRatings['rotten_tomatoes']))
+                                        @php $rt = $externalRatings['rotten_tomatoes']; @endphp
+                                        <div class="external-rating-pill external-rating-pill--rotten {{ $rt['fresh'] ? 'is-fresh' : 'is-rotten' }}" title="Rotten Tomatoes (Tomatometer)">
+                                            <span class="external-rating-icon external-rating-icon--rotten" aria-hidden="true">
+                                                @if($rt['fresh'])
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <circle cx="12" cy="13.5" r="8.2" fill="#FA320A"/>
+                                                        <ellipse cx="9.2" cy="10.8" rx="2.4" ry="1.3" transform="rotate(-25 9.2 10.8)" fill="#FF795C" opacity="0.75"/>
+                                                        <path d="M12 6.8C10.8 4.6 8.3 4.2 6.8 5.4C8.4 6.2 9.8 6.8 11.4 7.1C9.8 7.5 8.1 8.4 7.4 9.7C9.3 9.1 10.9 8.3 12 7.4C13.1 8.3 14.7 9.1 16.6 9.7C15.9 8.4 14.2 7.5 12.6 7.1C14.2 6.8 15.6 6.2 17.2 5.4C15.7 4.2 13.2 4.6 12 6.8Z" fill="#39B54A"/>
+                                                        <path d="M12 3.2C12.3 4.5 12.3 5.8 12 7" stroke="#248F35" stroke-width="1.6" stroke-linecap="round"/>
+                                                    </svg>
+                                                @else
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M12 3.5L14.1 6.7L17.9 5.1L17.3 8.9L21 10.4L18.2 13.2L20.3 16.7L16.4 17.2L15.6 21L12.3 18.6L8.8 20.9L8.2 17.1L4.3 16.6L6.4 13.1L3.5 10.3L7.3 8.8L6.7 5L10.4 6.6L12 3.5Z" fill="#59B82A"/>
+                                                        <circle cx="10" cy="12" r="1.4" fill="#3B8716"/>
+                                                        <circle cx="14.5" cy="13.5" r="1.1" fill="#3B8716"/>
+                                                    </svg>
+                                                @endif
+                                            </span>
+                                            <div class="external-rating-values">
+                                                <strong>{{ $rt['label'] }}</strong>
+                                                <span class="external-rating-sub">Rotten Tomatoes</span>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <span class="tmdb-label">TMDB</span>
+                                    @endif
                                 </div>
                             @endif
                         </div>
 
+
+                        @if(!empty($movieAffinity))
+                            <div class="tmdb-affinity-card {{ ($movieAffinity['level'] ?? '') === 'high' ? 'tmdb-affinity-card--high' : '' }}">
+                                <div class="tmdb-affinity-header">
+                                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                                    <span>{{ $movieAffinity['headline'] }}</span>
+                                </div>
+                                @if(!empty($movieAffinity['reasons']))
+                                    <ul class="tmdb-affinity-reasons">
+                                        @foreach($movieAffinity['reasons'] as $reason)
+                                            <li>{{ $reason }}</li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            </div>
+                        @endif
 
                         {{-- Botões de ação --}}
                         <div class="tmdb-movie-actions">
@@ -273,10 +318,10 @@
                 </div>
                 @endif
 
-                {{-- Filmes Similares --}}
+                {{-- Recomendados a partir deste filme --}}
             @if(!empty($similarMovies))
             <div class="tmdb-similar-movies-section">
-                <h2 class="section-title">Filmes Similares</h2>
+                <h2 class="section-title">Recomendados a partir deste filme</h2>
                 <div class="tmdb-similar-movies-list dashboard_grid">
                     @foreach($similarMovies as $similar)
                         <x-filmecard :filme="$similar" :campos="['poster']" />
