@@ -28,6 +28,7 @@
 <div
     class="filme-card {{ $cardAccentRgb ? 'filme-card--has-accent' : '' }}"
     data-movie-id="{{ $movieId }}"
+    data-watched="{{ (!empty($libraryStatus['assistido'])) ? '1' : '0' }}"
     @if($cardAccentRgb) style="--card-accent-rgb: {{ $cardAccentRgb }};" @endif
 > {{-- Poster --}}
 

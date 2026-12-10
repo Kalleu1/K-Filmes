@@ -2,12 +2,10 @@
  * Módulo Descobrir
  */
 
-// 1. Desativar restauração de scroll automática do navegador
 if ('scrollRestoration' in history) {
     history.scrollRestoration = 'manual';
 }
 
-// Gerenciador centralizado de estado da página
 const DiscoverState = {
     getSelectedMovie() {
         return sessionStorage.getItem('discover:selectedMovie');
@@ -15,20 +13,25 @@ const DiscoverState = {
     getSavedCollection() {
         return sessionStorage.getItem('discover:collection');
     },
-    save(movieId, collectionId) {
+    getSavedSectionKey() {
+        return sessionStorage.getItem('discover:sectionKey');
+    },
+    save(movieId, collectionId, sectionKey) {
         sessionStorage.setItem('discover:selectedMovie', movieId || '');
         sessionStorage.setItem('discover:collection', collectionId || '');
+        sessionStorage.setItem('discover:sectionKey', sectionKey || '');
     },
     clear() {
         sessionStorage.removeItem('discover:selectedMovie');
         sessionStorage.removeItem('discover:collection');
+        sessionStorage.removeItem('discover:sectionKey');
     }
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('Módulo Descobrir inicializado com sucesso!');
+    const discoverPage = document.querySelector('.discover-page');
+    if (!discoverPage) return;
 
-    // Helper para inicializar detector de carregamento em cartazes individuais
     const initImageFadeIn = (img) => {
         if (img.complete) {
             img.classList.add('loaded');
@@ -42,8 +45,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // 2. Configurar carrosséis e setas
+    // 1. Configurar carrosséis e setas (usando classes, sem sobrescrever CSS hover inline)
+    const carouselUpdaters = [];
     const carousels = document.querySelectorAll('.collection-carousel-wrapper');
+
     carousels.forEach(wrapper => {
         const carousel = wrapper.querySelector('.collection-carousel');
         const prevBtn = wrapper.querySelector('.carousel-control.prev');
@@ -64,25 +69,75 @@ document.addEventListener('DOMContentLoaded', () => {
                 const scrollLeft = carousel.scrollLeft;
                 const maxScrollLeft = carousel.scrollWidth - carousel.clientWidth;
 
-                prevBtn.style.opacity = scrollLeft > 5 ? '1' : '0';
-                prevBtn.style.pointerEvents = scrollLeft > 5 ? 'auto' : 'none';
-
-                nextBtn.style.opacity = scrollLeft < maxScrollLeft - 5 ? '1' : '0';
-                nextBtn.style.pointerEvents = scrollLeft < maxScrollLeft - 5 ? 'auto' : 'none';
+                prevBtn.classList.toggle('is-hidden', scrollLeft <= 5);
+                nextBtn.classList.toggle('is-hidden', scrollLeft >= maxScrollLeft - 5);
             };
 
             carousel.addEventListener('scroll', toggleButtons);
             window.addEventListener('resize', toggleButtons);
+            carouselUpdaters.push(toggleButtons);
 
             setTimeout(toggleButtons, 150);
         }
     });
 
-    // 3. Monitoramento de carregamento de imagens para fade-in suave
+    const refreshAllCarousels = () => {
+        carouselUpdaters.forEach(fn => fn());
+    };
+
+    // 2. Toggle "Ocultar assistidos" na página principal
+    const hideWatchedBtn = document.getElementById('btn-discover-hide-watched');
+    if (hideWatchedBtn) {
+        const storageKey = 'discover:hideWatched';
+
+        const applyHideWatched = (enabled) => {
+            discoverPage.classList.toggle('discover-page--hide-watched', enabled);
+            hideWatchedBtn.classList.toggle('active', enabled);
+            hideWatchedBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+
+            const label = hideWatchedBtn.querySelector('span');
+            if (label) {
+                label.textContent = enabled ? 'Mostrando só inéditos' : 'Ocultar assistidos';
+            }
+
+            requestAnimationFrame(refreshAllCarousels);
+        };
+
+        const initialEnabled = localStorage.getItem(storageKey) === '1';
+        if (initialEnabled) {
+            applyHideWatched(true);
+        }
+
+        hideWatchedBtn.addEventListener('click', () => {
+            const nextState = !discoverPage.classList.contains('discover-page--hide-watched');
+            localStorage.setItem(storageKey, nextState ? '1' : '0');
+            applyHideWatched(nextState);
+        });
+    }
+
+    // 3. Seletor de ordenação na página de coleção
+    const sortSelect = document.getElementById('discover-collection-sort');
+    if (sortSelect) {
+        sortSelect.addEventListener('change', () => {
+            const url = new URL(window.location.href);
+            const value = sortSelect.value;
+
+            if (!value || value === 'default') {
+                url.searchParams.delete('sort');
+            } else {
+                url.searchParams.set('sort', value);
+            }
+            url.searchParams.delete('page');
+
+            window.location.href = url.toString();
+        });
+    }
+
+    // 4. Monitoramento de carregamento de imagens para fade-in suave
     const moviePosters = document.querySelectorAll('.discover-page .filme-poster');
     moviePosters.forEach(initImageFadeIn);
 
-    // 4. Salvar ID do filme e coleção ao clicar em um card de filme
+    // 5. Salvar ID do filme, coleção e seção exata ao clicar em um card
     document.addEventListener('click', (event) => {
         const card = event.target.closest('[data-movie-id]');
         if (card) {
@@ -90,34 +145,50 @@ document.addEventListener('DOMContentLoaded', () => {
             if (movieId) {
                 const collectionPage = document.querySelector('.discover-collection-page');
                 const collectionId = collectionPage ? collectionPage.dataset.collectionId : '';
-                DiscoverState.save(movieId, collectionId);
+                const sectionEl = card.closest('.discover-section[data-section-key]');
+                const sectionKey = sectionEl ? sectionEl.dataset.sectionKey : '';
+                DiscoverState.save(movieId, collectionId, sectionKey);
             }
         }
     });
 
-    // 5. Fluxo de Restauração baseada no Filme Selecionado e Paginação Infinita
+    // 6. Fluxo de Restauração baseada no Filme Selecionado e Paginação Infinita
     const gridContainer = document.querySelector('.discover-movies-grid');
     const collectionPage = document.querySelector('.discover-collection-page');
 
     if (gridContainer && collectionPage) {
         const collectionId = collectionPage.dataset.collectionId;
         const totalPages = parseInt(collectionPage.dataset.totalPages, 10) || 1;
-        
-        let currentPage = 1;
+        const currentSort = collectionPage.dataset.sort || 'default';
+        const hideWatched = collectionPage.dataset.hideWatched === '1';
+
+        const MAX_RESTORE_PAGES = 5;
+        let restoredPagesCount = 0;
+        let currentPage = parseInt(collectionPage.dataset.currentPage, 10) || 1;
         let isLoading = false;
 
-        // Verificar se estamos retornando para esta coleção específica
         const selectedMovieId = DiscoverState.getSelectedMovie();
         const savedCollection = DiscoverState.getSavedCollection();
-        const isReturning = selectedMovieId && savedCollection === collectionId;
+        const isReturning = Boolean(selectedMovieId && savedCollection === collectionId);
 
-        // Criar indicador visual de carregamento (Spinner)
         const loader = document.createElement('div');
         loader.className = 'discover-loader';
         loader.innerHTML = '<div class="spinner"></div>';
         gridContainer.parentNode.appendChild(loader);
 
-        // Função para carregar a página seguinte
+        const buildNextPageUrl = (nextPage) => {
+            const params = new URLSearchParams();
+            params.set('page', String(nextPage));
+            if (currentSort && currentSort !== 'default') {
+                params.set('sort', currentSort);
+            }
+            if (hideWatched) {
+                params.set('hide_watched', '1');
+            }
+
+            return `/descobrir/colecao/${encodeURIComponent(collectionId)}?${params.toString()}`;
+        };
+
         const loadNextPage = (onComplete) => {
             if (currentPage >= totalPages) {
                 if (onComplete) onComplete();
@@ -128,9 +199,8 @@ document.addEventListener('DOMContentLoaded', () => {
             loader.classList.add('loading');
 
             const nextPage = currentPage + 1;
-            const url = `/descobrir/colecao/${collectionId}?page=${nextPage}`;
 
-            fetch(url, {
+            fetch(buildNextPageUrl(nextPage), {
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest'
                 }
@@ -153,14 +223,15 @@ document.addEventListener('DOMContentLoaded', () => {
                                 initImageFadeIn(poster);
                             }
                         }
-
-                        currentPage = data.page;
-                        collectionPage.dataset.currentPage = currentPage;
-
-                        if (currentPage >= totalPages) {
-                            loader.style.display = 'none';
-                        }
                     }
+
+                    currentPage = data.page || nextPage;
+                    collectionPage.dataset.currentPage = String(currentPage);
+
+                    if (currentPage >= totalPages) {
+                        loader.style.display = 'none';
+                    }
+
                     if (onComplete) onComplete();
                 })
                 .catch(error => {
@@ -173,18 +244,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
         };
 
-        // Inicializar o IntersectionObserver para a paginação infinita
         const initObserver = () => {
             if (currentPage >= totalPages) {
                 loader.style.display = 'none';
                 return;
             }
-
-            const observerOptions = {
-                root: null,
-                rootMargin: '250px',
-                threshold: 0.1
-            };
 
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
@@ -192,47 +256,45 @@ document.addEventListener('DOMContentLoaded', () => {
                         loadNextPage();
                     }
                 });
-            }, observerOptions);
+            }, {
+                root: null,
+                rootMargin: '250px',
+                threshold: 0.1
+            });
 
             observer.observe(loader);
         };
 
-        // Rolar até o filme selecionado
         const scrollToSelectedMovie = () => {
             const element = document.querySelector(`[data-movie-id="${selectedMovieId}"]`);
             if (element) {
-                // Centralizar o card do filme na tela instantaneamente
                 element.scrollIntoView({
                     block: 'center',
                     behavior: 'instant'
                 });
-                
-                // Limpar dados de retorno após a restauração
                 DiscoverState.clear();
                 return true;
             }
             return false;
         };
 
-        // Carregar páginas progressivamente até encontrar o filme no DOM
         const restorePages = () => {
             if (scrollToSelectedMovie()) {
                 initObserver();
                 return;
             }
 
-            if (currentPage < totalPages) {
+            if (currentPage < totalPages && restoredPagesCount < MAX_RESTORE_PAGES) {
+                restoredPagesCount += 1;
                 loadNextPage(() => {
                     restorePages();
                 });
             } else {
-                // Fim das páginas e não encontrou o filme
                 DiscoverState.clear();
                 initObserver();
             }
         };
 
-        // Decidir fluxo inicial
         if (isReturning) {
             restorePages();
         } else {
@@ -240,13 +302,21 @@ document.addEventListener('DOMContentLoaded', () => {
             initObserver();
         }
     } else {
-        // Estamos na página principal de descoberta
         const selectedMovieId = DiscoverState.getSelectedMovie();
         const savedCollection = DiscoverState.getSavedCollection();
-        
-        // Só restaura se não havia coleção ativa cadastrada (significa que veio da index)
+        const savedSectionKey = DiscoverState.getSavedSectionKey();
+
         if (selectedMovieId && !savedCollection) {
-            const element = document.querySelector(`[data-movie-id="${selectedMovieId}"]`);
+            let element = null;
+            if (savedSectionKey) {
+                element = document.querySelector(
+                    `.discover-section[data-section-key="${CSS.escape(savedSectionKey)}"] [data-movie-id="${CSS.escape(selectedMovieId)}"]`
+                );
+            }
+            if (!element) {
+                element = document.querySelector(`[data-movie-id="${CSS.escape(selectedMovieId)}"]`);
+            }
+
             if (element) {
                 element.scrollIntoView({
                     block: 'center',

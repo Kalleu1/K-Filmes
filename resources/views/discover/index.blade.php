@@ -16,10 +16,39 @@
 <div class="discover-page">
     <div class="discover-container">
         <div class="discover-header">
-            <x-back-button context="icon" href="{{ route('dashboard') }}" />
-            <h1 class="discover-title">✨ Descobrir</h1>
-            <p class="discover-subtitle">Explore novas coleções e recomendações cinematográficas</p>
+            <div class="discover-header-top">
+                <div class="discover-header-copy">
+                    <x-back-button context="icon" href="{{ route('dashboard') }}" />
+                    <h1 class="discover-title">✨ Descobrir</h1>
+                    <p class="discover-subtitle">Explore novas coleções, streamings e descobertas que mudam todos os dias</p>
+                </div>
+
+                <div class="discover-toolbar-actions">
+                    <a href="{{ route('discover.index', ['seed' => $nextSeed ?? 1]) }}" class="discover-action-btn" title="Trazer novos filmes nas coleções">
+                        <i class="fa-solid fa-shuffle" aria-hidden="true"></i>
+                        <span>Renovar sugestões</span>
+                    </a>
+                    <button type="button" id="btn-discover-hide-watched" class="discover-action-btn" aria-pressed="false">
+                        <i class="fa-regular fa-eye-slash" aria-hidden="true"></i>
+                        <span>Ocultar assistidos</span>
+                    </button>
+                </div>
+            </div>
         </div>
+
+        {{-- Seção de Streamings (Brasil) --}}
+        @if(!empty($streamingProviders))
+            <section class="discover-providers" aria-label="Explorar por streaming no Brasil">
+                <h2 class="genres-title">📺 Onde Assistir (BR)</h2>
+                <div class="providers-list">
+                    @foreach($streamingProviders as $provider)
+                        <a href="{{ route('discover.collection', $provider['slug']) }}" class="provider-pill">
+                            {{ $provider['name'] }}
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         {{-- Seção de Gêneros --}}
         @if(!empty($genres))
@@ -37,7 +66,7 @@
 
         <div class="discover-content-wrapper">
             @if(!empty($personalCollection['movies']))
-                <div class="discover-section discover-section--personal">
+                <div class="discover-section discover-section--personal" data-section-key="daily_for_you">
                     <x-discover.collection-header
                         title="{{ $personalCollection['title'] }}"
                         subtitle="{{ $personalCollection['subtitle'] ?? '' }}"
@@ -47,7 +76,7 @@
             @endif
 
             @foreach($collections as $collection)
-                <div class="discover-section">
+                <div class="discover-section" data-section-key="{{ $collection['slug'] }}">
                     <x-discover.collection-header 
                         title="{{ $collection['title'] }}" 
                         subtitle="{{ $collection['subtitle'] ?? '' }}"

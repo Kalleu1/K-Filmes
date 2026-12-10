@@ -776,8 +776,9 @@ public function getPaginatedCollectionsBatch(array $configs, int $page = 1, stri
     $misses = [];
 
     foreach ($configs as $configKey => $config) {
+        $itemPage = max(1, (int) ($config['page'] ?? $page));
         $slug = $config['slug'] ?? (string) $configKey;
-        $cacheKey = "tmdb:collection:{$slug}:{$page}:{$language}";
+        $cacheKey = "tmdb:collection:{$slug}:{$itemPage}:{$language}";
         $cached = Cache::get($cacheKey);
 
         if (is_array($cached)) {
@@ -785,12 +786,12 @@ public function getPaginatedCollectionsBatch(array $configs, int $page = 1, stri
             continue;
         }
 
-        $resolved = $this->resolveCollectionEndpointAndQuery($config, $page, $language);
+        $resolved = $this->resolveCollectionEndpointAndQuery($config, $itemPage, $language);
         if ($resolved === null) {
             $results[$configKey] = [
                 'results' => [],
                 'total_pages' => 1,
-                'page' => $page,
+                'page' => $itemPage,
             ];
             continue;
         }
@@ -798,6 +799,7 @@ public function getPaginatedCollectionsBatch(array $configs, int $page = 1, stri
         $resolved['query']['api_key'] = $this->key;
         $misses[$configKey] = [
             'cacheKey' => $cacheKey,
+            'page' => $itemPage,
             'url' => rtrim($this->base, '/') . '/' . ltrim($resolved['endpoint'], '/'),
             'query' => $resolved['query'],
         ];
@@ -818,7 +820,7 @@ public function getPaginatedCollectionsBatch(array $configs, int $page = 1, stri
                 $payload = [
                     'results' => $data['results'] ?? [],
                     'total_pages' => $data['total_pages'] ?? 1,
-                    'page' => $data['page'] ?? 1,
+                    'page' => $data['page'] ?? $item['page'],
                 ];
                 Cache::put($item['cacheKey'], $payload, now()->addMinutes(60));
                 $results[$configKey] = $payload;
@@ -826,18 +828,19 @@ public function getPaginatedCollectionsBatch(array $configs, int $page = 1, stri
                 $results[$configKey] = [
                     'results' => [],
                     'total_pages' => 1,
-                    'page' => $page,
+                    'page' => $item['page'],
                 ];
             }
         }
     }
 
     $ordered = [];
-    foreach ($configs as $configKey => $_) {
+    foreach ($configs as $configKey => $config) {
+        $itemPage = max(1, (int) ($config['page'] ?? $page));
         $ordered[$configKey] = $results[$configKey] ?? [
             'results' => [],
             'total_pages' => 1,
-            'page' => $page,
+            'page' => $itemPage,
         ];
     }
 

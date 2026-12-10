@@ -24,11 +24,12 @@
 - `getResponsiveBackdrop()` devolve `{ mobile_url (w500 poster), desktop_url (w1280 backdrop) }` usado no `<picture>` do hero do Dashboard.
 
 ## Discover (`/descobrir` e `/descobrir/colecao/{id}`)
-- Para adicionar ou editar coleções editoriais, basta editar `config/discover_collections.php`.
-- Tipos suportados por `TMDBService::getPaginatedCollection()`: `trending`, `popular`, `top_rated`, `now_playing`, `upcoming`, `genre`, `discover`.
-- Se `{id}` for numérico e não estiver em `discover_collections.php`, `DiscoverController::collection()` trata como ID de gênero da TMDB.
-- Paginação infinita: `discover.js` faz `fetch('/descobrir/colecao/{id}?page=N')` com header `X-Requested-With: XMLHttpRequest`; o controller retorna JSON `{ html, page, total_pages }` renderizando `discover.partials.movie-grid-items`.
-- `discover.js` usa `sessionStorage` (`discover:selectedMovie`, `discover:collection`) + `[data-movie-id]` para restaurar páginas e rolar até o filme ao voltar.
+- Para adicionar ou editar coleções editoriais e provedores de streaming BR, edite `config/discover_collections.php`.
+- Coleções com `'rotate_pages' => [min, max]` rotacionam automaticamente a página base e embaralham de forma determinística por usuário/dia/seed (`?seed=N` via botão *Renovar sugestões*), priorizando filmes não assistidos e deduplicando títulos já exibidos nas faixas anteriores.
+- Tipos suportados por `TMDBService::getPaginatedCollection()`: `trending`, `popular`, `top_rated`, `now_playing`, `upcoming`, `genre`, `discover` (além de slugs `streaming-{key}` resolvidos para `watch_region=BR` e IDs numéricos de gênero).
+- `collection()` aceita `sort` (`default`, `popularity.desc`, `vote_average.desc`, `primary_release_date.desc`) e `hide_watched=1`; `discover.js` também persiste `Ocultar assistidos` em `localStorage` na index e limita `restorePages()` a no máximo 5 páginas.
+- Paginação infinita: `discover.js` faz `fetch('/descobrir/colecao/{id}?page=N...')` com header `X-Requested-With: XMLHttpRequest`; o controller retorna JSON `{ html, page, total_pages }` renderizando `discover.partials.movie-grid-items`.
+- `discover.js` usa `sessionStorage` (`discover:selectedMovie`, `discover:collection`, `discover:sectionKey`) + `[data-movie-id]` para restaurar páginas e rolar até a seção/filme exatos ao voltar.
 
 ## Filme do Dia (`/filme-do-dia`)
 - Suporta `fonte=biblioteca` (filtra `Filme::doUsuario()->naoAssistidos()` com fallback para toda a biblioteca do usuário em `aleatorios()`) e `fonte=tmdb`.

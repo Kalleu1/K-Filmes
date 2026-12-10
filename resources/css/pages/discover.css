@@ -13,11 +13,62 @@
 }
 
 .discover-header {
-    margin-bottom: 3.5rem;
+    margin-bottom: 2.25rem;
     position: relative;
+}
+
+.discover-header-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.discover-header-copy {
     display: flex;
     flex-direction: column;
+    gap: 0.65rem;
+}
+
+.discover-toolbar-actions {
+    display: flex;
+    align-items: center;
     gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.discover-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.05rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--color-text-main);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.discover-action-btn:hover {
+    background: rgba(var(--color-primary-rgb), 0.12);
+    border-color: rgba(var(--color-primary-rgb), 0.5);
+    color: var(--color-primary);
+    transform: translateY(-1px);
+}
+
+.discover-action-btn.active {
+    background: rgba(var(--color-primary-rgb), 0.18);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.discover-page--hide-watched .carousel-item:has(.filme-card[data-watched="1"]) {
+    display: none;
 }
 
 .discover-title {
@@ -40,13 +91,48 @@
     margin: 0;
 }
 
-/* Discover Genres Section (Filters) */
-.discover-genres {
-    margin-bottom: 4rem;
+/* Discover Providers & Genres Section (Filters) */
+.discover-providers {
+    margin-bottom: 1.25rem;
     background: var(--bg-section);
     border: 1px solid var(--bg-divider);
     border-radius: 16px;
-    padding: 1.75rem;
+    padding: 1.25rem 1.5rem;
+    backdrop-filter: blur(10px);
+}
+
+.providers-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.provider-pill {
+    background: rgba(var(--color-primary-rgb), 0.07);
+    border: 1px solid rgba(var(--color-primary-rgb), 0.2);
+    color: var(--color-text-main);
+    padding: 0.5rem 1.1rem;
+    border-radius: 30px;
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+}
+
+.provider-pill:hover {
+    background: rgba(var(--color-primary-rgb), 0.18);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    transform: translateY(-2px);
+}
+
+.discover-genres {
+    margin-bottom: 2.75rem;
+    background: var(--bg-section);
+    border: 1px solid var(--bg-divider);
+    border-radius: 16px;
+    padding: 1.35rem 1.5rem;
     backdrop-filter: blur(10px);
 }
 
@@ -285,6 +371,11 @@
     opacity: 1;
 }
 
+.carousel-control.is-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
 .carousel-control:hover {
     background: rgba(12, 12, 14, 0.98);
     border-color: var(--color-primary);
@@ -373,12 +464,56 @@
     border: 1px solid var(--bg-divider);
     border-radius: 16px;
     padding: 2.25rem;
-    margin-bottom: 3.5rem;
+    margin-bottom: 3rem;
     display: flex;
     align-items: center;
-    gap: 2rem;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
     backdrop-filter: blur(10px);
     animation: fadeInUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.collection-page-header-main {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-width: 0;
+}
+
+.collection-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.discover-sort-select {
+    background: rgba(16, 17, 22, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--color-text-main);
+    padding: 0.6rem 0.95rem;
+    border-radius: 999px;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    outline: none;
+}
+
+.discover-sort-select:focus {
+    border-color: var(--color-primary);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .collection-page-details {
@@ -432,26 +567,61 @@
     }
 
     .discover-header {
-        margin-bottom: 2.5rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .discover-header-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .discover-toolbar-actions {
+        width: 100%;
+        gap: 0.5rem;
+    }
+
+    .discover-action-btn {
+        font-size: 0.82rem;
+        padding: 0.5rem 0.85rem;
+    }
+
+    .discover-providers {
+        padding: 1rem 1.1rem;
+        margin-bottom: 1rem;
     }
 
     .discover-genres {
-        padding: 1.25rem;
-        margin-bottom: 3rem;
+        padding: 1rem 1.1rem;
+        margin-bottom: 2rem;
     }
 
+    .providers-list,
+    .genres-list {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 2px;
+        gap: 0.55rem;
+    }
+
+    .providers-list::-webkit-scrollbar,
+    .genres-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .provider-pill,
     .genre-pill {
-        padding: 0.45rem 1rem;
+        flex: 0 0 auto;
+        padding: 0.45rem 0.95rem;
         font-size: 0.8rem;
+        white-space: nowrap;
     }
 
     .discover-section {
-        padding: 1.5rem;
+        padding: 1.35rem;
         border-radius: 16px;
-    }
-
-    .discover-section:nth-child(even) {
-        margin: 0.5rem -0.5rem;
     }
 
     .collection-header {
@@ -476,11 +646,27 @@
     }
 
     .collection-page-header {
-        padding: 1.5rem;
+        padding: 1.35rem;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .collection-page-header-main {
         flex-direction: column;
         align-items: flex-start;
-        gap: 1.25rem;
-        margin-bottom: 2.5rem;
+        gap: 0.9rem;
+    }
+
+    .collection-controls {
+        width: 100%;
+    }
+
+    .discover-sort-select {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.82rem;
     }
 
     .collection-page-subtitle {

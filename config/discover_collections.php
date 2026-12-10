@@ -19,10 +19,52 @@ return [
     | - 'genre': Filmes filtrados por ID de gênero (params: 'genre_id').
     | - 'discover': Filmes descobertos com parâmetros flexíveis da API do TMDB.
     |
+    | Opção 'rotate_pages': [min, max] alterna automaticamente a página base
+    | buscada na TMDB por dia / renovação para evitar que os carrosséis
+    | mostrem sempre os mesmos filmes.
+    |
     */
 
+    'streaming_providers' => [
+        'netflix' => [
+            'id' => '8',
+            'name' => 'Netflix',
+            'slug' => 'streaming-netflix',
+        ],
+        'prime-video' => [
+            'id' => '119',
+            'name' => 'Prime Video',
+            'slug' => 'streaming-prime-video',
+        ],
+        'max' => [
+            'id' => '1899|384',
+            'name' => 'Max',
+            'slug' => 'streaming-max',
+        ],
+        'disney-plus' => [
+            'id' => '337',
+            'name' => 'Disney+',
+            'slug' => 'streaming-disney-plus',
+        ],
+        'apple-tv' => [
+            'id' => '350',
+            'name' => 'Apple TV+',
+            'slug' => 'streaming-apple-tv',
+        ],
+        'globoplay' => [
+            'id' => '307',
+            'name' => 'Globoplay',
+            'slug' => 'streaming-globoplay',
+        ],
+        'mubi' => [
+            'id' => '11',
+            'name' => 'MUBI',
+            'slug' => 'streaming-mubi',
+        ],
+    ],
+
     'collections' => [
-        // --- 1. Destaques Gerais ---
+        // --- 1. Destaques Gerais (sempre página 1) ---
         'em-alta' => [
             'slug' => 'em-alta',
             'title' => 'Em Alta',
@@ -31,27 +73,6 @@ return [
             'icon' => '🔥',
             'params' => [
                 'time_window' => 'week',
-            ],
-        ],
-
-        'populares' => [
-            'slug' => 'populares',
-            'title' => 'Populares',
-            'subtitle' => 'Os filmes mais assistidos pela comunidade',
-            'type' => 'popular',
-            'icon' => '⭐',
-            'params' => [],
-        ],
-
-        'os-melhores-filmes' => [
-            'slug' => 'os-melhores-filmes',
-            'title' => 'Os Melhores Filmes',
-            'subtitle' => 'As maiores obras do cinema, ordenadas pela avaliação da comunidade',
-            'type' => 'discover',
-            'icon' => '🥇',
-            'params' => [
-                'sort_by' => 'vote_average.desc',
-                'vote_count.gte' => 5000,
             ],
         ],
 
@@ -73,22 +94,44 @@ return [
             'params' => [],
         ],
 
+        'populares' => [
+            'slug' => 'populares',
+            'title' => 'Populares',
+            'subtitle' => 'Os filmes mais assistidos pela comunidade',
+            'type' => 'popular',
+            'icon' => '⭐',
+            'rotate_pages' => [1, 5],
+            'params' => [],
+        ],
+
+        'os-melhores-filmes' => [
+            'slug' => 'os-melhores-filmes',
+            'title' => 'Os Melhores Filmes',
+            'subtitle' => 'As maiores obras do cinema, ordenadas pela avaliação da comunidade',
+            'type' => 'discover',
+            'icon' => '🥇',
+            'rotate_pages' => [1, 6],
+            'params' => [
+                'sort_by' => 'vote_average.desc',
+                'vote_average.gte' => 7.8,
+                'vote_count.gte' => 2500,
+            ],
+        ],
+
         'adrenalina-maxima' => [
             'slug' => 'adrenalina-maxima',
             'title' => 'Adrenalina Máxima',
             'subtitle' => 'Explosões, perseguições e cenas de ação do começo ao fim',
             'type' => 'discover',
             'icon' => '💥',
+            'rotate_pages' => [1, 8],
             'params' => [
-                'with_genres' => '28,12',
+                'with_genres' => '28|12',
                 'sort_by' => 'popularity.desc',
+                'vote_average.gte' => 6.5,
                 'vote_count.gte' => 500,
-    ],
+            ],
         ],
-
-
-
-        
 
         'prepare-os-lencos' => [
             'slug' => 'prepare-os-lencos',
@@ -96,9 +139,11 @@ return [
             'subtitle' => 'Emoção, superação e histórias que tocam o coração',
             'type' => 'discover',
             'icon' => '😭',
+            'rotate_pages' => [1, 8],
             'params' => [
-                'with_genres' => '18,10749',
-                'vote_average.gte' => 7.0,
+                'with_genres' => '18|10749',
+                'sort_by' => 'popularity.desc',
+                'vote_average.gte' => 7.2,
                 'vote_count.gte' => 500,
             ],
         ],
@@ -109,9 +154,12 @@ return [
             'subtitle' => 'Suspense, mistério e terror para uma sessão inesquecível',
             'type' => 'discover',
             'icon' => '🌙',
+            'rotate_pages' => [1, 8],
             'params' => [
-                'with_genres' => '27,53,9648',
+                'with_genres' => '27|53|9648',
                 'sort_by' => 'popularity.desc',
+                'vote_average.gte' => 6.5,
+                'vote_count.gte' => 400,
             ],
         ],
 
@@ -121,9 +169,11 @@ return [
             'subtitle' => 'Comédias para relaxar e dar boas risadas',
             'type' => 'discover',
             'icon' => '😂',
+            'rotate_pages' => [1, 8],
             'params' => [
                 'with_genres' => '35',
                 'sort_by' => 'popularity.desc',
+                'vote_average.gte' => 6.6,
                 'vote_count.gte' => 500,
             ],
         ],
@@ -134,9 +184,12 @@ return [
             'subtitle' => 'Filmes para reunir todos no sofá',
             'type' => 'discover',
             'icon' => '👨‍👩‍👧',
+            'rotate_pages' => [1, 6],
             'params' => [
-                'with_genres' => '10751,16',
+                'with_genres' => '10751|16',
                 'sort_by' => 'popularity.desc',
+                'vote_average.gte' => 6.8,
+                'vote_count.gte' => 400,
             ],
         ],
 
@@ -146,10 +199,11 @@ return [
             'subtitle' => 'Filmes excelentes que merecem muito mais reconhecimento',
             'type' => 'discover',
             'icon' => '💎',
+            'rotate_pages' => [1, 8],
             'params' => [
-                'vote_average.gte' => 7.6,
+                'vote_average.gte' => 7.5,
                 'vote_count.gte' => 100,
-                'vote_count.lte' => 1200,
+                'vote_count.lte' => 1500,
                 'sort_by' => 'vote_average.desc',
             ],
         ],
@@ -160,9 +214,10 @@ return [
             'subtitle' => 'Produções aclamadas por críticos e pelo público',
             'type' => 'discover',
             'icon' => '🏆',
+            'rotate_pages' => [1, 6],
             'params' => [
-                'vote_average.gte' => 8,
-                'vote_count.gte' => 3000,
+                'vote_average.gte' => 7.8,
+                'vote_count.gte' => 1500,
                 'sort_by' => 'vote_average.desc',
             ],
         ],
@@ -173,10 +228,11 @@ return [
             'subtitle' => 'Obras que marcaram gerações e continuam inesquecíveis',
             'type' => 'discover',
             'icon' => '🎞️',
+            'rotate_pages' => [1, 6],
             'params' => [
-                'primary_release_date.lte' => '1985-12-31',
-                'vote_average.gte' => 7,
-                'vote_count.gte' => 1000,
+                'primary_release_date.lte' => '1989-12-31',
+                'vote_average.gte' => 7.2,
+                'vote_count.gte' => 600,
                 'sort_by' => 'vote_average.desc',
             ],
         ],
@@ -187,10 +243,12 @@ return [
             'subtitle' => 'Os sucessos que marcaram uma geração',
             'type' => 'discover',
             'icon' => '📼',
+            'rotate_pages' => [1, 6],
             'params' => [
                 'primary_release_date.gte' => '1990-01-01',
                 'primary_release_date.lte' => '1999-12-31',
-                'vote_count.gte' => 500,
+                'vote_average.gte' => 6.8,
+                'vote_count.gte' => 400,
                 'sort_by' => 'popularity.desc',
             ],
         ],
@@ -201,12 +259,13 @@ return [
             'subtitle' => 'Descubra grandes histórias produzidas fora de Hollywood',
             'type' => 'discover',
             'icon' => '🌍',
+            'rotate_pages' => [1, 8],
             'params' => [
                 'without_original_language' => 'en',
-                'vote_count.gte' => 300,
+                'vote_average.gte' => 7.0,
+                'vote_count.gte' => 250,
                 'sort_by' => 'popularity.desc',
             ],
         ],
-        
     ],
 ];
