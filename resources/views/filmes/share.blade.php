@@ -69,6 +69,16 @@
                     title="Trocar Pôster do Story (inclui opções sem título)">
                     <i class="fa-solid fa-file-image"></i>
                 </button>
+
+                @if(!empty($logoUrl))
+                <button type="button" class="theme-btn theme-btn-edit-logo"
+                    data-action="open-share-logo-selector"
+                    data-filme-id="{{ $filme->id }}"
+                    data-tmdb-id="{{ $filme->tmdb_id }}"
+                    title="Trocar Logo do Filme no Story">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </button>
+                @endif
                 @endif
 
                 <button class="theme-btn"
@@ -146,8 +156,11 @@
 
                 {{-- Informações do Filme (Draggable) --}}
                 <div id="drag-title-card" class="preview-info canvas-draggable" data-drag-type="title">
-                    <div class="preview-inline-meta">
-                        <h2 class="preview-title">{{ $filme->nome }}</h2>
+                    <div class="preview-inline-meta {{ $defaultTitleStyle === 'logo' ? 'is-logo-mode' : '' }}">
+                        <div class="preview-logo-wrapper {{ $defaultTitleStyle === 'logo' ? '' : 'hidden' }}">
+                            <img src="{{ $logoUrl ?? '' }}" class="preview-logo-img" alt="{{ $filme->nome }}" draggable="false">
+                        </div>
+                        <h2 class="preview-title {{ $defaultTitleStyle === 'logo' ? 'hidden' : '' }}">{{ $filme->nome }}</h2>
                         @if($filme->nota)
                         <span class="meta-separator">•</span>
                         <div class="preview-rating-badge">
@@ -189,11 +202,29 @@
             </div>
         </div>
 
-        @if(!empty($colorThemeData['swatches']))
-        <div class="share-palette-toggle-row">
+        @if(!empty($colorThemeData['swatches']) || !empty($logoUrl))
+        <div class="share-palette-toggle-row share-quick-toggles">
+            @if(!empty($logoUrl))
+            <div class="canvas-toggle-group" role="group" aria-label="Estilo do título no Story">
+                <button type="button" id="btn-title-style-logo" class="canvas-toggle-btn {{ $defaultTitleStyle === 'logo' ? 'active' : '' }}" data-title-style="logo">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Logo
+                </button>
+                <button type="button" id="btn-title-style-text" class="canvas-toggle-btn {{ $defaultTitleStyle === 'text' ? 'active' : '' }}" data-title-style="text">
+                    <i class="fa-solid fa-font"></i> Texto
+                </button>
+            </div>
+            @if(($logosCount ?? 0) > 1)
+            <button type="button" id="btn-change-share-logo" class="canvas-toggle-btn" data-action="open-share-logo-selector" data-tmdb-id="{{ $filme->tmdb_id }}">
+                <i class="fa-solid fa-images"></i> Trocar logo ({{ $logosCount }})
+            </button>
+            @endif
+            @endif
+
+            @if(!empty($colorThemeData['swatches']))
             <button type="button" id="btn-toggle-palette" class="canvas-toggle-btn active" data-target="palette">
                 <i class="fa-solid fa-palette"></i> Exibir paleta no Story
             </button>
+            @endif
         </div>
         @endif
 
@@ -267,7 +298,7 @@
             <div class="canvas-control-item">
                 <div class="canvas-control-label-row">
                     <label for="share-title-scale-slider" class="canvas-control-label">
-                        <i class="fa-solid fa-font"></i> Tamanho do Título
+                        <i class="fa-solid fa-font"></i> <span id="title-scale-label">{{ $defaultTitleStyle === 'logo' ? 'Tamanho da Logo' : 'Tamanho do Título' }}</span>
                     </label>
                     <span id="title-scale-value" class="canvas-control-val">100%</span>
                 </div>
@@ -320,6 +351,8 @@
             <input type="hidden" name="title_scale" id="share-title-scale-input" value="1.0">
             <input type="hidden" name="rating_scale" id="share-rating-scale-input" value="1.0">
             <input type="hidden" name="bg_type" id="share-bg-type-input" value="backdrop">
+            <input type="hidden" name="title_style" id="share-title-style-input" value="{{ $defaultTitleStyle }}">
+            <input type="hidden" name="custom_logo_url" id="share-custom-logo-input" value="{{ $logoUrl ?? '' }}">
             <input type="hidden" name="show_title" id="share-show-title-input" value="1">
             <input type="hidden" name="show_rating" id="share-show-rating-input" value="1">
             <input type="hidden" name="show_palette" id="share-show-palette-input" value="1">

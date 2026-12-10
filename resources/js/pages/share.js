@@ -79,7 +79,7 @@ export default function initShare() {
 
     document.querySelectorAll(".theme-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-            if (btn.classList.contains('theme-btn-edit-backdrop') || btn.classList.contains('theme-btn-edit-poster')) return;
+            if (btn.classList.contains('theme-btn-edit-backdrop') || btn.classList.contains('theme-btn-edit-poster') || btn.classList.contains('theme-btn-edit-logo')) return;
 
             document.querySelectorAll(".theme-btn")
                 .forEach(b => b.classList.remove("selected"));
@@ -204,6 +204,8 @@ export default function initShare() {
 
     const btnBgTypeBackdrop = document.getElementById('btn-bg-type-backdrop');
     const btnBgTypePoster   = document.getElementById('btn-bg-type-poster');
+    const btnTitleStyleLogo = document.getElementById('btn-title-style-logo');
+    const btnTitleStyleText = document.getElementById('btn-title-style-text');
     const btnToggleTitle    = document.getElementById('btn-toggle-title');
     const btnToggleRating   = document.getElementById('btn-toggle-rating');
     const btnTogglePalette  = document.getElementById('btn-toggle-palette');
@@ -218,6 +220,8 @@ export default function initShare() {
     const titleScaleInput = document.getElementById('share-title-scale-input');
     const ratingScaleInput = document.getElementById('share-rating-scale-input');
     const bgTypeInput     = document.getElementById('share-bg-type-input');
+    const titleStyleInput = document.getElementById('share-title-style-input');
+    const customLogoInput = document.getElementById('share-custom-logo-input');
     const showTitleInput  = document.getElementById('share-show-title-input');
     const showRatingInput = document.getElementById('share-show-rating-input');
     const showPaletteInput = document.getElementById('share-show-palette-input');
@@ -225,12 +229,15 @@ export default function initShare() {
     const bgBlurInput     = document.getElementById('share-bg-blur-input');
     const bgBrightnessInput = document.getElementById('share-bg-brightness-input');
 
+    const defaultTitleStyle = (titleStyleInput?.value === 'logo' && customLogoInput?.value) ? 'logo' : 'text';
     let currentScale = 1.0;
     let currentTitleScale = 1.0;
     let currentRatingScale = 1.0;
     let currentBlur = 6;
     let currentBrightness = 0.68;
     let currentBgType = 'backdrop';
+    let currentTitleStyle = defaultTitleStyle;
+    let currentLogoUrl = customLogoInput?.value || '';
     let isTitleVisible = true;
     let isRatingVisible = true;
     let isPaletteVisible = true;
@@ -238,6 +245,7 @@ export default function initShare() {
 
     const scaleValueSpan = document.getElementById('poster-scale-value');
     const titleScaleValueSpan = document.getElementById('title-scale-value');
+    const titleScaleLabel = document.getElementById('title-scale-label');
     const ratingScaleValueSpan = document.getElementById('rating-scale-value');
     const blurValueSpan  = document.getElementById('bg-blur-value');
     const brightnessValueSpan = document.getElementById('bg-brightness-value');
@@ -290,20 +298,57 @@ export default function initShare() {
         }
     }
 
+    function setTitleStyle(style) {
+        const effectiveStyle = (style === 'logo' && currentLogoUrl) ? 'logo' : 'text';
+        currentTitleStyle = effectiveStyle;
+        if (titleStyleInput) titleStyleInput.value = effectiveStyle;
+
+        const inlineMeta = preview.querySelector('.preview-inline-meta');
+        const previewLogoWrapper = preview.querySelector('.preview-logo-wrapper');
+        const previewTitle = preview.querySelector('.preview-title');
+
+        if (inlineMeta) {
+            inlineMeta.classList.toggle('is-logo-mode', effectiveStyle === 'logo');
+        }
+        if (previewLogoWrapper) {
+            previewLogoWrapper.classList.toggle('hidden', effectiveStyle !== 'logo');
+        }
+        if (previewTitle) {
+            previewTitle.classList.toggle('hidden', effectiveStyle === 'logo');
+        }
+
+        btnTitleStyleLogo?.classList.toggle('active', effectiveStyle === 'logo');
+        btnTitleStyleText?.classList.toggle('active', effectiveStyle === 'text');
+
+        if (titleScaleLabel) {
+            titleScaleLabel.textContent = effectiveStyle === 'logo' ? 'Tamanho da Logo' : 'Tamanho do Título';
+        }
+
+        updateElementVisibility();
+        updateTitleRatingStyles();
+    }
+
     function updateElementVisibility() {
         const previewTitle = preview.querySelector('.preview-title');
+        const previewLogoWrapper = preview.querySelector('.preview-logo-wrapper');
         const previewRatingBadge = preview.querySelector('.preview-rating-badge');
         const metaSeparator = preview.querySelector('.meta-separator');
         const paletteStrip = preview.querySelector('#preview-palette-strip');
 
+        const showLogoEl = isTitleVisible && currentTitleStyle === 'logo';
+        const showTextEl = isTitleVisible && currentTitleStyle === 'text';
+
+        if (previewLogoWrapper) {
+            previewLogoWrapper.style.setProperty('display', showLogoEl ? '' : 'none', 'important');
+        }
         if (previewTitle) {
-            previewTitle.style.setProperty('display', isTitleVisible ? '' : 'none', 'important');
+            previewTitle.style.setProperty('display', showTextEl ? '' : 'none', 'important');
         }
         if (previewRatingBadge) {
             previewRatingBadge.style.setProperty('display', isRatingVisible ? '' : 'none', 'important');
         }
         if (metaSeparator) {
-            const showSep = isTitleVisible && isRatingVisible;
+            const showSep = isTitleVisible && isRatingVisible && currentTitleStyle === 'text';
             metaSeparator.style.setProperty('display', showSep ? '' : 'none', 'important');
         }
         if (paletteStrip) {
@@ -336,8 +381,69 @@ export default function initShare() {
     btnBgTypeBackdrop?.addEventListener('click', () => setBgType('backdrop'));
     btnBgTypePoster?.addEventListener('click', () => setBgType('poster'));
 
+    btnTitleStyleLogo?.addEventListener('click', () => setTitleStyle('logo'));
+    btnTitleStyleText?.addEventListener('click', () => setTitleStyle('text'));
+
     btnRatingStyleNumber?.addEventListener('click', () => setRatingStyle('number'));
     btnRatingStyleStars?.addEventListener('click', () => setRatingStyle('stars'));
+
+    document.querySelectorAll('[data-action="open-share-logo-selector"]').forEach(logoBtn => {
+        logoBtn.addEventListener('click', () => {
+            const tmdbId = logoBtn.dataset.tmdbId;
+            if (!tmdbId) return;
+
+            if (typeof window.ArtworkSelector === 'function') {
+                const selector = new window.ArtworkSelector();
+                selector.open({
+                    tmdbId: tmdbId,
+                    type: 'logo',
+                    current: currentLogoUrl,
+                    onConfirm: (selectedPath, selectedArtwork) => {
+                        if (!selectedPath && !selectedArtwork?.preview_url) return;
+
+                        let fullUrl = selectedArtwork?.preview_url || '';
+                        if (!fullUrl) {
+                            const cleanPath = selectedPath.startsWith('/') ? selectedPath : `/${selectedPath}`;
+                            const isSvg = cleanPath.toLowerCase().endsWith('.svg');
+                            fullUrl = selectedPath.startsWith('http')
+                                ? selectedPath
+                                : `https://image.tmdb.org/t/p/${isSvg ? 'original' : 'w500'}${cleanPath}`;
+                        }
+
+                        const logoImg = preview.querySelector('.preview-logo-img');
+                        if (logoImg) {
+                            logoImg.src = fullUrl;
+                        }
+
+                        currentLogoUrl = fullUrl;
+                        if (customLogoInput) {
+                            customLogoInput.value = fullUrl;
+                        }
+
+                        isTitleVisible = true;
+                        setTitleStyle('logo');
+
+                        showToast({
+                            type: 'success',
+                            message: 'Logo do story alterada com sucesso!',
+                            timeout: 3000
+                        });
+                    }
+                });
+            }
+        });
+    });
+
+    const previewLogoImg = preview.querySelector('.preview-logo-img');
+    if (previewLogoImg) {
+        previewLogoImg.addEventListener('error', () => {
+            if (currentTitleStyle === 'logo') {
+                setTitleStyle('text');
+            }
+        });
+    }
+
+    updateElementVisibility();
 
     btnToggleTitle?.addEventListener('click', () => {
         isTitleVisible = !isTitleVisible;
@@ -356,11 +462,16 @@ export default function initShare() {
 
     function updateTitleRatingStyles() {
         const previewTitle = preview.querySelector('.preview-title');
+        const previewLogoWrapper = preview.querySelector('.preview-logo-wrapper');
         const previewRatingBadge = preview.querySelector('.preview-rating-badge');
 
         if (previewTitle) {
             previewTitle.style.transform = `scale(${currentTitleScale})`;
             previewTitle.style.transformOrigin = 'center';
+        }
+        if (previewLogoWrapper) {
+            previewLogoWrapper.style.transform = `scale(${currentTitleScale})`;
+            previewLogoWrapper.style.transformOrigin = 'center';
         }
         if (previewRatingBadge) {
             previewRatingBadge.style.transform = `scale(${currentRatingScale})`;
@@ -517,7 +628,7 @@ export default function initShare() {
             setRatingStyle('number');
             isTitleVisible = true;
             isRatingVisible = true;
-            updateElementVisibility();
+            setTitleStyle(defaultTitleStyle);
 
             if (scaleSlider) scaleSlider.value = 1.0;
             if (titleScaleSlider) titleScaleSlider.value = 1.0;

@@ -57,3 +57,8 @@
 .theme-full-poster .preview-rating-badge .star-icon {
     opacity: 0.72 !important;
 }
+
+.theme-full-poster .preview-logo-img {
+    max-width: 250px;
+    max-height: 86px;
+}

@@ -92,6 +92,7 @@ class ShareController extends Controller
 
         $bgType = $request->input('bg_type', 'backdrop');
         $ratingStyle = $request->input('rating_style', 'number');
+        $titleStyle = $request->input('title_style', 'text');
 
         return [
             'theme' => $this->resolveTheme($request->input('theme')),
@@ -105,6 +106,7 @@ class ShareController extends Controller
             'titleScale' => $clamp((float) $request->input('title_scale', 1.0), 0.3, 3.0),
             'ratingScale' => $clamp((float) $request->input('rating_scale', 1.0), 0.3, 3.0),
             'bgType' => in_array($bgType, ['backdrop', 'poster'], true) ? $bgType : 'backdrop',
+            'titleStyle' => in_array($titleStyle, ['text', 'logo'], true) ? $titleStyle : 'text',
             'showTitle' => filter_var($request->input('show_title', true), FILTER_VALIDATE_BOOLEAN),
             'showRating' => filter_var($request->input('show_rating', true), FILTER_VALIDATE_BOOLEAN),
             'showPalette' => filter_var($request->input('show_palette', true), FILTER_VALIDATE_BOOLEAN),
@@ -166,6 +168,31 @@ class ShareController extends Controller
         return $filme->poster_url ?? asset('imgs/poster-placeholder.svg');
     }
 
+    private function getMovieLogosSafe(Filme $filme): array
+    {
+        if (! $filme->tmdb_id) {
+            return [];
+        }
+
+        try {
+            return $this->tmdb->getMovieLogos((int) $filme->tmdb_id);
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    private function resolveLogoUrl(Filme $filme, ?string $customUrl = null): ?string
+    {
+        $sanitizedCustom = $this->sanitizeImageUrl($customUrl);
+        if ($sanitizedCustom !== null) {
+            return $sanitizedCustom;
+        }
+
+        $logos = $this->getMovieLogosSafe($filme);
+
+        return $logos[0]['preview_url'] ?? null;
+    }
+
     public function preview($id)
     {
         $filme = Filme::doUsuario()->with('user')->findOrFail($id);
@@ -174,8 +201,20 @@ class ShareController extends Controller
         $backdropUrl = $this->resolveBackdropUrl($filme);
         $posterUrl = $this->resolvePosterUrl($filme);
         $colorThemeData = $this->paletteService->ensureSynced($filme);
+        $logos = $this->getMovieLogosSafe($filme);
+        $logoUrl = $logos[0]['preview_url'] ?? null;
+        $logosCount = count($logos);
+        $defaultTitleStyle = $logoUrl !== null ? 'logo' : 'text';
 
-        return view('filmes.share', compact('filme', 'backdropUrl', 'posterUrl', 'colorThemeData'));
+        return view('filmes.share', compact(
+            'filme',
+            'backdropUrl',
+            'posterUrl',
+            'colorThemeData',
+            'logoUrl',
+            'logosCount',
+            'defaultTitleStyle'
+        ));
     }
 
     public function generate(Request $request, $id)
@@ -187,6 +226,12 @@ class ShareController extends Controller
         $theme = $params['theme'];
         $backdropUrl = $this->resolveBackdropUrl($filme, $request->input('custom_backdrop_url'));
         $posterUrl = $this->resolvePosterUrl($filme, $request->input('custom_poster_url'));
+        $logoUrl = $params['titleStyle'] === 'logo'
+            ? $this->resolveLogoUrl($filme, $request->input('custom_logo_url'))
+            : null;
+        if ($params['titleStyle'] === 'logo' && $logoUrl === null) {
+            $params['titleStyle'] = 'text';
+        }
         $colorThemeData = $this->paletteService->ensureSynced($filme);
 
         // LISTA DE CSS FIXOS + TEMA DINAMICO
@@ -211,6 +256,7 @@ class ShareController extends Controller
             'filme' => $filme,
             'backdropUrl' => $backdropUrl,
             'posterUrl' => $posterUrl,
+            'logoUrl' => $logoUrl,
             'colorThemeData' => $colorThemeData,
             ...$params,
         ])->render();
@@ -264,12 +310,19 @@ class ShareController extends Controller
         $params = $this->extractShareParams($request);
         $backdropUrl = $this->resolveBackdropUrl($filme, $request->input('custom_backdrop_url'));
         $posterUrl = $this->resolvePosterUrl($filme, $request->input('custom_poster_url'));
+        $logoUrl = $params['titleStyle'] === 'logo'
+            ? $this->resolveLogoUrl($filme, $request->input('custom_logo_url'))
+            : null;
+        if ($params['titleStyle'] === 'logo' && $logoUrl === null) {
+            $params['titleStyle'] = 'text';
+        }
         $colorThemeData = $this->paletteService->ensureSynced($filme);
 
         return view('filmes.share-render', [
             'filme' => $filme,
             'backdropUrl' => $backdropUrl,
             'posterUrl' => $posterUrl,
+            'logoUrl' => $logoUrl,
             'colorThemeData' => $colorThemeData,
             ...$params,
         ]);

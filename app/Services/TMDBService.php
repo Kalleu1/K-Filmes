@@ -65,7 +65,8 @@ class TMDBService
             $backdrops = $config['images']['backdrop_sizes'] ?? [];
             
             // array_merge junta as duas listas e array_unique remove duplicados (como w780 que tem nos dois)
-            $this->imageSizes = array_unique(array_merge($posters, $backdrops));
+            $logos = $config['images']['logo_sizes'] ?? [];
+            $this->imageSizes = array_unique(array_merge($posters, $backdrops, $logos));
         } else {
             $this->imageBase  = config('services.tmdb.image_url', 'https://image.tmdb.org/t/p/');
             $this->imageSizes = ['w1280'];
@@ -275,6 +276,61 @@ public function getMovieBackdrops(int $tmdbId)
             return $b['vote_count'] <=> $a['vote_count'];
         })
         ->slice(0, 45)
+        ->values()
+        ->toArray();
+    });
+}
+
+public function getMovieLogos(int $tmdbId): array
+{
+    $key = "tmdb:v1:movie:{$tmdbId}:logos";
+
+    return $this->remember($key, 10080, function () use ($tmdbId) {
+        $response = $this->get("movie/{$tmdbId}/images");
+        if (!$response || empty($response['logos'])) {
+            return [];
+        }
+
+        $logos = collect($response['logos'])
+            ->filter(fn ($item) => !empty($item['file_path']) && is_string($item['file_path']))
+            ->map(function ($item) {
+                $filePath = $item['file_path'];
+                $size = str_ends_with(strtolower($filePath), '.svg') ? 'original' : 'w500';
+
+                return [
+                    'file_path'    => $filePath,
+                    'preview_url'  => $this->getImageUrl($filePath, $size),
+                    'language'     => isset($item['iso_639_1']) ? strtolower((string) $item['iso_639_1']) : null,
+                    'width'        => $item['width'] ?? null,
+                    'height'       => $item['height'] ?? null,
+                    'aspect_ratio' => $item['aspect_ratio'] ?? null,
+                    'vote_average' => $item['vote_average'] ?? 0,
+                    'vote_count'   => $item['vote_count'] ?? 0,
+                ];
+            });
+
+        return $logos->sort(function ($a, $b) {
+            $langPriority = function ($lang) {
+                if ($lang === 'pt' || $lang === 'br') return 1;
+                if ($lang === 'en') return 2;
+                if ($lang === null) return 3;
+                return 4;
+            };
+
+            $pA = $langPriority($a['language']);
+            $pB = $langPriority($b['language']);
+
+            if ($pA !== $pB) {
+                return $pA <=> $pB;
+            }
+
+            if ($b['vote_average'] != $a['vote_average']) {
+                return $b['vote_average'] <=> $a['vote_average'];
+            }
+
+            return $b['vote_count'] <=> $a['vote_count'];
+        })
+        ->slice(0, 30)
         ->values()
         ->toArray();
     });

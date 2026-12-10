@@ -12,7 +12,8 @@
 ## Como funciona a geração (diferente do resto do app)
 1. O preview (`GET /filmes/{id}/share`) usa o mesmo markup interno do `#share-preview` e alterna classes `theme-{slug}` via `share.js`.
 2. Ao gerar (`POST /filmes/{id}/share-image`), `ShareController::generate()`:
-   - Renderiza `filmes.share-render` com todos os parâmetros do editor (`theme`, `custom_backdrop_url`, `custom_poster_url`, `poster_x/y/scale`, `title_x/y/scale`, `rating_scale`, `bg_blur`, `bg_brightness`, `bg_type`, `show_title`, `show_rating`, `rating_style`).
+   - Renderiza `filmes.share-render` com todos os parâmetros do editor (`theme`, `custom_backdrop_url`, `custom_poster_url`, `custom_logo_url`, `title_style` (`logo`/`text`), `poster_x/y/scale`, `title_x/y/scale`, `rating_scale`, `bg_blur`, `bg_brightness`, `bg_type`, `show_title`, `show_rating`, `show_palette`, `rating_style`).
+   - Busca logos oficiais via `TMDBService::getMovieLogos()` e endpoint autenticado `GET /tmdb/movie/{tmdb_id}/logos` (usado no seletor modal `ArtworkSelector` com `type: 'logo'`).
    - **Concatena os arquivos CSS brutos do disco** (`share.css`, `share-base.css`, `share-layout.css`, `share-variables.css`, `themes/{$theme}.css`) e injeta inline antes de `</head>` — **NÃO passa pelo Vite**.
    - Captura via `Spatie\Browsershot\Browsershot::html($htmlWithCss)` em `windowSize(540, 960)->deviceScaleFactor(2)` (= `1080x1920`) e salva em `storage/app/public/shares/share_{id}_{timestamp}.png`.
    - Retorna JSON `{ success, url, toast }` (`ToastMessages::shareImageGeneratedPayload()`).

@@ -89,6 +89,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/tmdb/movie/{tmdb_id}/backdrops', [FilmeController::class, 'getBackdrops'])
         ->name('filmes.tmdb.backdrops');
 
+    Route::get('/tmdb/movie/{tmdb_id}/logos', [FilmeController::class, 'getLogos'])
+        ->name('filmes.tmdb.logos');
+
     if (app()->environment('local')) {
         Route::get('/dev/palette-lab', [PaletteLabController::class, 'index'])
             ->name('dev.palette-lab');

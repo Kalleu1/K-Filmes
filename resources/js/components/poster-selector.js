@@ -159,8 +159,12 @@ export default class ArtworkSelector {
 
             if (this.artworks.length === 0) {
                 this.hideGlobalLoader();
-                const artName = this.type === 'backdrop' ? 'backdrop' : 'pôster';
-                alert(`Nenhum ${artName} alternativo disponível para este filme.`);
+                if (this.type === 'logo') {
+                    alert('Nenhuma logo disponível para este filme.');
+                } else {
+                    const artName = this.type === 'backdrop' ? 'backdrop' : 'pôster';
+                    alert(`Nenhum ${artName} alternativo disponível para este filme.`);
+                }
                 return;
             }
 
@@ -168,7 +172,7 @@ export default class ArtworkSelector {
             if (this.currentArtwork) {
                 const idx = this.artworks.findIndex(item => {
                     const path = item.file_path || item.poster_path;
-                    return path === this.currentArtwork;
+                    return path === this.currentArtwork || item.preview_url === this.currentArtwork;
                 });
                 if (idx !== -1) {
                     this.currentIndex = idx;
@@ -192,7 +196,7 @@ export default class ArtworkSelector {
             }
 
             // Configurar modal conforme o tipo
-            this.modal.classList.remove('artwork-type-poster', 'artwork-type-backdrop');
+            this.modal.classList.remove('artwork-type-poster', 'artwork-type-backdrop', 'artwork-type-logo');
             if (this.type !== 'all') {
                 this.modal.classList.add(`artwork-type-${this.type}`);
             }
@@ -202,6 +206,8 @@ export default class ArtworkSelector {
             if (titleEl) {
                 if (this.type === 'all') {
                     titleEl.textContent = 'Escolha uma imagem de fundo (Backdrops ou Pôsteres)';
+                } else if (this.type === 'logo') {
+                    titleEl.textContent = 'Escolha uma logo do filme';
                 } else {
                     titleEl.textContent = this.type === 'backdrop' ? 'Escolha um backdrop' : 'Escolha um pôster';
                 }
@@ -248,7 +254,9 @@ export default class ArtworkSelector {
             return;
         }
 
-        const endpoint = this.type === 'backdrop' ? 'backdrops' : 'posters';
+        const endpoint = this.type === 'backdrop'
+            ? 'backdrops'
+            : (this.type === 'logo' ? 'logos' : 'posters');
         const response = await fetch(`/tmdb/movie/${this.tmdbId}/${endpoint}`, {
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
@@ -286,8 +294,12 @@ export default class ArtworkSelector {
             carouselEl.classList.add('hidden');
             emptyEl.classList.remove('hidden');
             if (emptyEl) {
-                const artName = this.type === 'backdrop' ? 'backdrop' : 'pôster';
-                emptyEl.textContent = `Nenhum ${artName} alternativo disponível para este filme.`;
+                if (this.type === 'logo') {
+                    emptyEl.textContent = 'Nenhuma logo disponível para este filme.';
+                } else {
+                    const artName = this.type === 'backdrop' ? 'backdrop' : 'pôster';
+                    emptyEl.textContent = `Nenhum ${artName} alternativo disponível para este filme.`;
+                }
             }
             this.counter.classList.add('hidden');
             return;
@@ -417,7 +429,7 @@ export default class ArtworkSelector {
             const path = selected.file_path || selected.poster_path;
             const callback = this.onConfirm;
             this.onConfirm = null;
-            callback(path);
+            callback(path, selected);
         }
         this.close();
     }

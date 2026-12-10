@@ -434,6 +434,16 @@ class FilmeController extends Controller
         ]);
     }
 
+    public function getLogos($tmdb_id)
+    {
+        $logos = $this->tmdb->getMovieLogos((int) $tmdb_id);
+
+        return response()->json([
+            'success' => true,
+            'logos' => $logos,
+        ]);
+    }
+
 
     public function updatePoster(Request $request, $id, FilmeColorPaletteService $paletteService)
     {

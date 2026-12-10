@@ -37,11 +37,20 @@
             </div>
 
             {{-- Informações do Filme --}}
+            @php
+                $useLogo = ($titleStyle ?? 'text') === 'logo' && !empty($logoUrl);
+            @endphp
             <div class="preview-info" style="left: {{ $titleX }}%; top: {{ $titleY }}%; transform: translate(-50%, -50%); position: absolute;">
-                <div class="preview-inline-meta">
+                <div class="preview-inline-meta {{ $useLogo ? 'is-logo-mode' : '' }}">
+                    @if($useLogo)
+                    <div class="preview-logo-wrapper" style="transform: scale({{ $titleScale ?? 1.0 }}); transform-origin: center; {{ !($showTitle ?? true) ? 'display: none !important;' : '' }}">
+                        <img src="{{ $logoUrl }}" class="preview-logo-img" alt="{{ $filme->nome }}">
+                    </div>
+                    @else
                     <h2 class="preview-title" style="transform: scale({{ $titleScale ?? 1.0 }}); transform-origin: center; {{ !($showTitle ?? true) ? 'display: none !important;' : '' }}">{{ $filme->nome }}</h2>
+                    @endif
                     @if($filme->nota)
-                    <span class="meta-separator" style="{{ !($showTitle ?? true) || !($showRating ?? true) ? 'display: none !important;' : '' }}">•</span>
+                    <span class="meta-separator" style="{{ $useLogo || !($showTitle ?? true) || !($showRating ?? true) ? 'display: none !important;' : '' }}">•</span>
                     <div class="preview-rating-badge" style="transform: scale({{ $ratingScale ?? 1.0 }}); transform-origin: center; {{ !($showRating ?? true) ? 'display: none !important;' : '' }}">
                         <div class="rating-display-number {{ ($ratingStyle ?? 'number') === 'stars' ? 'hidden' : '' }}">
                             <span class="star-icon">★</span>

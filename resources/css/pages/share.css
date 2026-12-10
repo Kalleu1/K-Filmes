@@ -564,6 +564,11 @@
         margin: -2px 0 10px;
         font-size: 0.78rem;
     }
+
+    .preview-logo-img {
+        max-width: 185px;
+        max-height: 60px;
+    }
 }
 
 @media (max-width: 360px) {
@@ -591,6 +596,18 @@
     display: flex;
     justify-content: center;
     margin: -10px auto 22px;
+}
+
+.share-quick-toggles {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 8px;
+}
+
+.theme-btn-edit-logo {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(var(--color-primary-rgb), 0.28));
+    border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .theme-btn-palette {
