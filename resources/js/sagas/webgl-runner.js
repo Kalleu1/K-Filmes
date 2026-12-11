@@ -19,11 +19,14 @@ export default class SagaWebGLRunner {
         this.secondaryColor = parseRgbUniform(options.secondaryRgb, [124, 168, 224]);
         this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         this.isMobile = window.matchMedia('(max-width: 767px)').matches;
+        this.frameIntervalMs = this.isMobile ? 33 : 22;
 
         this.gl = null;
         this.program = null;
         this.uniforms = {};
         this.rafId = null;
+        this.lastFrameTime = 0;
+        this.pointerHost = null;
         this.isVisible = true;
         this.isEnabled = options.initialEnabled !== false;
         this.startTime = performance.now();
@@ -115,6 +118,7 @@ export default class SagaWebGLRunner {
     resize() {
         if (!this.gl || !this.canvas) return;
         this.isMobile = window.matchMedia('(max-width: 767px)').matches;
+        this.frameIntervalMs = this.isMobile ? 33 : 22;
         const dpr = Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.15 : 1.5);
         const rect = this.canvas.getBoundingClientRect();
         const width = Math.max(1, Math.floor(rect.width * dpr));
@@ -142,6 +146,7 @@ export default class SagaWebGLRunner {
         };
 
         const host = this.canvas.parentElement || this.canvas;
+        this.pointerHost = host;
         this._onPointerMove = (e) => {
             const rect = host.getBoundingClientRect();
             if (rect.width <= 0 || rect.height <= 0) return;
@@ -188,10 +193,15 @@ export default class SagaWebGLRunner {
     start() {
         if (!this.gl || !this.program || this.rafId !== null || this.reducedMotion || !this.isEnabled) return;
         this.startTime = performance.now() - this.elapsed * 1000;
+        this.lastFrameTime = 0;
         const loop = (now) => {
+            this.rafId = requestAnimationFrame(loop);
+            if (this.lastFrameTime !== 0 && (now - this.lastFrameTime) < this.frameIntervalMs) {
+                return;
+            }
+            this.lastFrameTime = now;
             this.elapsed = (now - this.startTime) / 1000;
             this.renderFrame(this.elapsed);
-            this.rafId = requestAnimationFrame(loop);
         };
         this.rafId = requestAnimationFrame(loop);
     }
@@ -234,6 +244,11 @@ export default class SagaWebGLRunner {
         this.pause();
         window.removeEventListener('resize', this._onResize);
         document.removeEventListener('visibilitychange', this._onVisibility);
+        if (this.pointerHost) {
+            this.pointerHost.removeEventListener('pointermove', this._onPointerMove);
+            this.pointerHost.removeEventListener('pointerdown', this._onPointerMove);
+            this.pointerHost.removeEventListener('pointerleave', this._onPointerLeave);
+        }
         this._observer?.disconnect();
     }
 }

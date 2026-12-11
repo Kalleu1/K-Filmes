@@ -322,6 +322,16 @@
     pointer-events: none;
 }
 
+.saga-page .saga-intro-overlay {
+    will-change: transform, opacity;
+}
+
+@media (min-width: 768px) {
+    .saga-page .saga-hero-backdrop {
+        will-change: transform;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .saga-page .saga-hero.is-intro-active .saga-hero-top-bar,
     .saga-page .saga-hero.is-intro-active .saga-hero-content {

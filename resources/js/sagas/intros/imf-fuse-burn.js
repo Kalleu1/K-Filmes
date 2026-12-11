@@ -34,14 +34,17 @@ export default function playImfFuseBurn(overlay, onComplete) {
         duration: 1.95,
         ease: 'power1.inOut',
         onUpdate: () => {
+            const point = typeof burnPath.getPointAtLength === 'function'
+                ? burnPath.getPointAtLength(totalLen * state.progress)
+                : null;
             const dash = totalLen * (1 - state.progress);
+
             burnPath.style.strokeDashoffset = String(dash);
             if (trackPath) {
                 trackPath.style.strokeDashoffset = String(-totalLen * state.progress);
             }
-            if (typeof burnPath.getPointAtLength === 'function') {
-                const pt = burnPath.getPointAtLength(totalLen * state.progress);
-                spark.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+            if (point) {
+                spark.setAttribute('transform', `translate(${point.x.toFixed(1)}, ${point.y.toFixed(1)})`);
             }
         },
     })

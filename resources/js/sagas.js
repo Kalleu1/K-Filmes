@@ -42,8 +42,22 @@ function initSagasPage() {
     const hasActiveIntro = initSagaIntro(page, initialEnabled, () => {
         revealSagaHero(page);
     });
-    initSagaScrollChoreography(page, runner, { deferHeroReveal: hasActiveIntro });
+    const mm = initSagaScrollChoreography(page, runner, { deferHeroReveal: hasActiveIntro });
     initSagaOstPlayer(page, runner);
+
+    window.addEventListener('pagehide', (event) => {
+        runner?.pause();
+        if (!event.persisted) {
+            mm?.revert();
+            runner?.destroy();
+        }
+    });
+
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted && runner?.isEnabled) {
+            runner.start();
+        }
+    });
 }
 
 if (document.readyState === 'loading') {
