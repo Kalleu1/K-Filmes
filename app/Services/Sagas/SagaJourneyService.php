@@ -1,0 +1,246 @@
+<?php
+
+namespace App\Services\Sagas;
+
+use App\Models\Filme;
+use App\Services\TMDBService;
+use Carbon\Carbon;
+
+class SagaJourneyService
+{
+    private const ROMAN_NUMERALS = [
+        1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV',
+        5 => 'V', 6 => 'VI', 7 => 'VII', 8 => 'VIII',
+        9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII',
+    ];
+
+    public function __construct(protected TMDBService $tmdb)
+    {
+    }
+
+    public function buildJourneyForUser(int $userId, array $collection, array $ranks): array
+    {
+        $partIds = array_values(array_filter(array_map(
+            static fn (array $part): int => (int) ($part['id'] ?? 0),
+            $collection['parts'] ?? []
+        )));
+
+        $userFilmes = $partIds !== []
+            ? Filme::where('user_id', $userId)
+                ->whereIn('tmdb_id', $partIds)
+                ->get(['id', 'tmdb_id', 'assistido', 'nota', 'data_assistida', 'comentarios', 'favorito'])
+            : [];
+
+        return $this->buildJourneyFromData($collection, $userFilmes, $ranks);
+    }
+
+    public function buildJourneyFromData(array $collection, iterable $userFilmes, array $ranks): array
+    {
+        $byTmdbId = [];
+        foreach ($userFilmes as $item) {
+            $tid = (int) ($item->tmdb_id ?? 0);
+            if ($tid > 0) {
+                $byTmdbId[$tid] = $item;
+            }
+        }
+
+        $parts = $collection['parts'] ?? [];
+        $chapters = [];
+        $nextFound = false;
+        $watchedCount = 0;
+        $ratingSum = 0.0;
+        $ratedCount = 0;
+        $bestChapter = null;
+
+        foreach (array_values($parts) as $idx => $part) {
+            $num = $idx + 1;
+            $tmdbId = (int) ($part['id'] ?? 0);
+            $local = $byTmdbId[$tmdbId] ?? null;
+
+            $watched = $local ? (bool) $local->assistido : false;
+            $rating = ($local && $local->nota !== null && $local->nota !== '') ? (float) $local->nota : null;
+            $watchedDate = ($local && ! empty($local->data_assistida))
+                ? Carbon::parse($local->data_assistida)->format('d/m/Y')
+                : null;
+            $comment = $local ? ($local->comentarios ?? null) : null;
+
+            $isNext = false;
+            $state = 'locked';
+            if ($watched) {
+                $state = 'watched';
+                $watchedCount++;
+                if ($rating !== null) {
+                    $ratingSum += $rating;
+                    $ratedCount++;
+                }
+            } elseif (! $nextFound) {
+                $isNext = true;
+                $nextFound = true;
+                $state = 'next';
+            }
+
+            $releaseDate = (string) ($part['release_date'] ?? '');
+            $year = strlen($releaseDate) >= 4 ? substr($releaseDate, 0, 4) : null;
+
+            $chapter = [
+                'index' => $num,
+                'roman' => self::ROMAN_NUMERALS[$num] ?? (string) $num,
+                'tmdb_id' => $tmdbId,
+                'local_id' => ($local && ! empty($local->id)) ? (int) $local->id : null,
+                'url' => ($local && ! empty($local->id) && $watched)
+                    ? route('filmes.show', $local->id)
+                    : route('filmes.showTmdb', $tmdbId),
+                'title' => $part['title'] ?? 'Capítulo',
+                'year' => $year,
+                'overview' => $part['overview'] ?? '',
+                'poster_url' => ! empty($part['poster_path'])
+                    ? $this->tmdb->getImageUrl($part['poster_path'], 'w500')
+                    : asset('imgs/poster-placeholder.svg'),
+                'backdrop_url' => ! empty($part['backdrop_path'])
+                    ? $this->tmdb->getImageUrl($part['backdrop_path'], 'w1280')
+                    : null,
+                'watched' => $watched,
+                'rating' => $rating,
+                'watched_date' => $watchedDate,
+                'comment' => $comment,
+                'is_next' => $isNext,
+                'state' => $state,
+            ];
+
+            if ($rating !== null && ($bestChapter === null || $rating > $bestChapter['rating'])) {
+                $bestChapter = $chapter;
+            }
+
+            $chapters[] = $chapter;
+        }
+
+        $totalCount = count($chapters);
+        $progressPercent = $totalCount > 0 ? (int) round(($watchedCount / $totalCount) * 100) : 0;
+        $nextChapter = null;
+        foreach ($chapters as $ch) {
+            if ($ch['is_next']) {
+                $nextChapter = $ch;
+                break;
+            }
+        }
+
+        return [
+            'chapters' => $chapters,
+            'watched_count' => $watchedCount,
+            'total_count' => $totalCount,
+            'progress_percent' => $progressPercent,
+            'current_rank' => $this->resolveRank($ranks, $progressPercent),
+            'avg_rating' => $ratedCount > 0 ? round($ratingSum / $ratedCount, 1) : null,
+            'best_chapter' => $bestChapter,
+            'next_chapter' => $nextChapter,
+            'rating_curve' => $this->buildRatingCurve($chapters),
+        ];
+    }
+
+    public function summarizeProgressForUser(int $userId, array $collectionsById): array
+    {
+        $allPartIds = [];
+        foreach ($collectionsById as $collection) {
+            foreach ($collection['parts'] ?? [] as $part) {
+                $tid = (int) ($part['id'] ?? 0);
+                if ($tid > 0) {
+                    $allPartIds[$tid] = true;
+                }
+            }
+        }
+
+        $watchedIds = $allPartIds !== []
+            ? Filme::where('user_id', $userId)
+                ->whereIn('tmdb_id', array_keys($allPartIds))
+                ->where('assistido', true)
+                ->pluck('tmdb_id')
+                ->map(static fn ($id): int => (int) $id)
+                ->flip()
+                ->all()
+            : [];
+
+        $summaries = [];
+        foreach ($collectionsById as $collectionId => $collection) {
+            $parts = $collection['parts'] ?? [];
+            $total = count($parts);
+            $watched = 0;
+
+            foreach ($parts as $part) {
+                if (isset($watchedIds[(int) ($part['id'] ?? 0)])) {
+                    $watched++;
+                }
+            }
+
+            $summaries[$collectionId] = [
+                'watched_count' => $watched,
+                'total_count' => $total,
+                'progress_percent' => $total > 0 ? (int) round(($watched / $total) * 100) : 0,
+            ];
+        }
+
+        return $summaries;
+    }
+
+    public function resolveRank(array $ranks, int $percent): string
+    {
+        if ($ranks === []) {
+            return 'Jornada';
+        }
+        if ($percent >= 100) {
+            return $ranks[4] ?? end($ranks);
+        }
+        if ($percent >= 75) {
+            return $ranks[3] ?? $ranks[0];
+        }
+        if ($percent >= 45) {
+            return $ranks[2] ?? $ranks[0];
+        }
+        if ($percent > 0) {
+            return $ranks[1] ?? $ranks[0];
+        }
+
+        return $ranks[0];
+    }
+
+    public function buildRatingCurve(array $chapters): ?array
+    {
+        $rated = array_values(array_filter($chapters, static fn (array $ch): bool => $ch['rating'] !== null));
+        if (count($rated) < 2) {
+            return null;
+        }
+
+        $width = 520;
+        $height = 130;
+        $padX = 28;
+        $padY = 20;
+        $usableW = $width - ($padX * 2);
+        $usableH = $height - ($padY * 2);
+        $count = count($rated);
+
+        $points = [];
+        $polyline = [];
+
+        foreach ($rated as $i => $ch) {
+            $x = round($padX + (($i / ($count - 1)) * $usableW), 1);
+            $y = round($padY + ((1.0 - max(0.0, min(10.0, (float) $ch['rating'])) / 10.0) * $usableH), 1);
+            $polyline[] = "{$x},{$y}";
+            $points[] = [
+                'x' => $x,
+                'y' => $y,
+                'roman' => $ch['roman'],
+                'title' => $ch['title'],
+                'rating' => number_format((float) $ch['rating'], 1, ',', '.'),
+            ];
+        }
+
+        $baseY = $height - $padY + 8;
+
+        return [
+            'width' => $width,
+            'height' => $height,
+            'polyline' => implode(' ', $polyline),
+            'area' => "{$points[0]['x']},{$baseY} " . implode(' ', $polyline) . " {$points[$count - 1]['x']},{$baseY}",
+            'points' => $points,
+        ];
+    }
+}

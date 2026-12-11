@@ -1,0 +1,49 @@
+import SagaWebGLRunner from './sagas/webgl-runner';
+import { initSagaScrollChoreography } from './sagas/scroll-choreography';
+import { initSagaOstPlayer } from './sagas/ost-player';
+
+function initSagasPage() {
+    const page = document.querySelector('.saga-page');
+    if (!page) return;
+
+    const storageKey = 'sagas:glslDisabled';
+    const glslToggleBtn = document.getElementById('btn-toggle-saga-glsl');
+    const canvas = document.getElementById('saga-hero-canvas');
+    const initialEnabled = localStorage.getItem(storageKey) !== '1';
+
+    let runner = null;
+    if (canvas) {
+        runner = new SagaWebGLRunner(canvas, {
+            shader: canvas.dataset.shader || 'cinema-grain',
+            primaryRgb: canvas.dataset.primaryRgb || '234, 184, 72',
+            secondaryRgb: canvas.dataset.secondaryRgb || '124, 168, 224',
+            initialEnabled,
+        });
+    }
+
+    if (glslToggleBtn && runner) {
+        const syncToggleUi = (enabled) => {
+            glslToggleBtn.classList.toggle('is-active', enabled);
+            glslToggleBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+            glslToggleBtn.setAttribute('title', enabled ? 'Pausar atmosfera visual' : 'Ativar atmosfera visual');
+        };
+
+        syncToggleUi(initialEnabled);
+
+        glslToggleBtn.addEventListener('click', () => {
+            const nextState = !runner.isEnabled;
+            runner.setEnabled(nextState);
+            localStorage.setItem(storageKey, nextState ? '0' : '1');
+            syncToggleUi(nextState);
+        });
+    }
+
+    initSagaScrollChoreography(page, runner);
+    initSagaOstPlayer(page, runner);
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSagasPage);
+} else {
+    initSagasPage();
+}

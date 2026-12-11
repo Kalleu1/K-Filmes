@@ -141,7 +141,7 @@ class TMDBService
 
 public function getMovie(int $id, string $language = 'pt-BR')
 {
-    $cacheKey = "tmdb:movie:v3:{$id}:{$language}";
+    $cacheKey = "tmdb:movie:v4:{$id}:{$language}";
 
     return $this->remember($cacheKey, 720, function () use ($id, $language) {
 
@@ -170,9 +170,10 @@ public function getMovie(int $id, string $language = 'pt-BR')
         }
 
         return [
-            'id'              => $movie['id'],
-            'imdb_id'         => $movie['imdb_id'] ?? null,
-            'title'           => $movie['title'] ?? null,
+            'id'                    => $movie['id'],
+            'imdb_id'               => $movie['imdb_id'] ?? null,
+            'belongs_to_collection' => $movie['belongs_to_collection'] ?? null,
+            'title'                 => $movie['title'] ?? null,
             'tagline'         => $movie['tagline'] ?? null,
             'overview'        => $movie['overview'] ?? null,
             'genres'          => $movie['genres'] ?? [],
@@ -845,5 +846,45 @@ public function getPaginatedCollectionsBatch(array $configs, int $page = 1, stri
     }
 
     return $ordered;
+}
+
+public function getCollection(int $collectionId, string $language = 'pt-BR'): ?array
+{
+    $cacheKey = "tmdb:collection_details:v1:{$collectionId}:{$language}";
+
+    return $this->remember($cacheKey, 1440, function () use ($collectionId, $language) {
+        $collection = $this->get("collection/{$collectionId}", [
+            'language' => $language,
+        ]);
+
+        if (! $collection || empty($collection['id'])) {
+            $collection = $this->get("collection/{$collectionId}", [
+                'language' => 'en-US',
+            ]);
+        }
+
+        if (! $collection || empty($collection['id'])) {
+            return null;
+        }
+
+        $parts = collect($collection['parts'] ?? [])
+            ->filter(fn ($part) => is_array($part) && ! empty($part['id']))
+            ->sortBy(function (array $part): string {
+                $date = trim((string) ($part['release_date'] ?? ''));
+
+                return $date !== '' ? $date : '9999-99-99';
+            })
+            ->values()
+            ->all();
+
+        return [
+            'id' => (int) $collection['id'],
+            'name' => $collection['name'] ?? 'Coleção',
+            'overview' => $collection['overview'] ?? '',
+            'poster_path' => $collection['poster_path'] ?? null,
+            'backdrop_path' => $collection['backdrop_path'] ?? null,
+            'parts' => $parts,
+        ];
+    });
 }
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Dev\PaletteLabController;
+use App\Http\Controllers\Dev\SagaLabController;
 use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\EstatisticasController;
 use App\Http\Controllers\FilmeController;
@@ -95,6 +96,9 @@ Route::middleware(['auth'])->group(function () {
     if (app()->environment('local')) {
         Route::get('/dev/palette-lab', [PaletteLabController::class, 'index'])
             ->name('dev.palette-lab');
+
+        Route::get('/dev/saga-lab', [SagaLabController::class, 'index'])
+            ->name('dev.saga-lab');
 
         Route::get('/test-backdrop-selector', function () {
             return view('test-backdrop-selector');
