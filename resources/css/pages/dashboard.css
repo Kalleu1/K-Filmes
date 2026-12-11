@@ -783,3 +783,94 @@
     margin: 0;
     line-height: 1.4;
 }
+
+/* ===== MUNDOS & SAGAS NA DASHBOARD ===== */
+.dashboard .dashboard-sagas-section {
+    margin-bottom: 1.75rem;
+}
+
+.dashboard .dashboard-sagas-track {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.75rem;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.dashboard .dashboard-sagas-track::-webkit-scrollbar {
+    display: none;
+}
+
+.dashboard .dashboard-saga-card {
+    flex: 0 0 220px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    padding: 0.95rem 1.05rem;
+    border-radius: 14px;
+    text-decoration: none;
+    color: #f8fafc;
+    background: linear-gradient(135deg, rgba(var(--saga-card-accent, 250, 204, 21), 0.16), rgba(16, 18, 26, 0.92));
+    border: 1px solid rgba(var(--saga-card-accent, 250, 204, 21), 0.36);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.dashboard .dashboard-saga-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(var(--saga-card-accent, 250, 204, 21), 0.72);
+}
+
+.dashboard .dashboard-saga-card--all {
+    background: rgba(255, 255, 255, 0.045);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.dashboard .dashboard-saga-card--all:hover {
+    border-color: var(--color-primary);
+}
+
+.dashboard .dashboard-saga-eyebrow {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--saga-card-accent, 250, 204, 21));
+}
+
+.dashboard .dashboard-saga-card--all .dashboard-saga-eyebrow {
+    color: var(--color-primary);
+}
+
+.dashboard .dashboard-saga-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.25;
+}
+
+.dashboard .dashboard-saga-tagline {
+    font-size: 0.79rem;
+    color: rgba(255, 255, 255, 0.68);
+    line-height: 1.4;
+}
+
+@media (min-width: 768px) {
+    .dashboard .dashboard-sagas-track {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+        padding-bottom: 0;
+    }
+
+    .dashboard .dashboard-saga-card {
+        flex: initial;
+    }
+}
+
+@media (min-width: 1024px) {
+    .dashboard .dashboard-sagas-track {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

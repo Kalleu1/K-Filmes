@@ -6,6 +6,7 @@ use App\Models\Filme;
 use App\Services\FilmeBibliotecaService;
 use App\Services\FilmeColorPaletteService;
 use App\Services\RecomendacaoPessoalService;
+use App\Services\Sagas\SagaCatalogService;
 use App\Services\TMDBService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +17,8 @@ class DashboardController extends Controller
         TMDBService $tmdb,
         FilmeBibliotecaService $bibliotecaService,
         FilmeColorPaletteService $paletteService,
-        RecomendacaoPessoalService $recomendacaoService
+        RecomendacaoPessoalService $recomendacaoService,
+        SagaCatalogService $sagaCatalog
     ) {
         $userId = Auth::id();
         $stats = $bibliotecaService->getDashboardStats($userId);
@@ -90,10 +92,26 @@ class DashboardController extends Controller
             $dailyPicks = null;
         }
 
+        $allFeaturedSagas = $sagaCatalog->featured();
+        $totalFeaturedSagas = count($allFeaturedSagas);
+        $featuredSlugs = array_keys($allFeaturedSagas);
+        $dayKey = date('Y-m-d');
+
+        usort($featuredSlugs, static function (string $a, string $b) use ($dayKey): int {
+            return sprintf('%u', crc32("{$dayKey}:dashboard:{$a}")) <=> sprintf('%u', crc32("{$dayKey}:dashboard:{$b}"));
+        });
+
+        $featuredSagasHighlight = [];
+        foreach (array_slice($featuredSlugs, 0, 3) as $slug) {
+            $featuredSagasHighlight[$slug] = $allFeaturedSagas[$slug];
+        }
+
         return view('pages.dashboard', compact(
             'melhoresAno',
             'assistidosRecentemente',
             'dailyPicks',
+            'featuredSagasHighlight',
+            'totalFeaturedSagas',
             'heroFilme',
             'heroBackdrop',
             'dashboardTheme',

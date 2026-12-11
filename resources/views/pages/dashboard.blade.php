@@ -84,6 +84,40 @@
                 </section>
             @endif
 
+            {{-- Mundos & Sagas (acesso rápido mobile + desktop) --}}
+            @if(!empty($featuredSagasHighlight))
+                <section class="dashboard_section dashboard-sagas-section" aria-label="Mundos e Sagas">
+                    <div class="dashboard-section-header">
+                        <h3 class="dashboard_section_title">✨ Mundos &amp; Sagas</h3>
+                        <a href="{{ route('sagas.index') }}" class="dashboard-section-link">
+                            Ver todos ({{ $totalFeaturedSagas ?? 14 }}) &rarr;
+                        </a>
+                    </div>
+
+                    <div class="dashboard-sagas-track">
+                        @foreach($featuredSagasHighlight as $slug => $sagaItem)
+                            <a
+                                href="{{ route('sagas.show', ['slug' => $sagaItem['slug'] ?? $slug]) }}"
+                                class="dashboard-saga-card"
+                                style="--saga-card-accent: {{ $sagaItem['theme_accent_rgb'] ?? '250, 204, 21' }};"
+                            >
+                                <span class="dashboard-saga-eyebrow">Universo Autoral</span>
+                                <strong class="dashboard-saga-title">{{ $sagaItem['label'] ?? ucfirst($slug) }}</strong>
+                                @if(!empty($sagaItem['portal_tagline']))
+                                    <span class="dashboard-saga-tagline">{{ $sagaItem['portal_tagline'] }}</span>
+                                @endif
+                            </a>
+                        @endforeach
+
+                        <a href="{{ route('sagas.index') }}" class="dashboard-saga-card dashboard-saga-card--all">
+                            <span class="dashboard-saga-eyebrow">Galeria Completa</span>
+                            <strong class="dashboard-saga-title">Explorar todos os mundos</strong>
+                            <span class="dashboard-saga-tagline">{{ $totalFeaturedSagas ?? 14 }} universos autorais e coleções icônicas</span>
+                        </a>
+                    </div>
+                </section>
+            @endif
+
             {{-- Filmes Adicionado Recentemente --}}
 
             {{-- Filmes Recentes --}}

@@ -113,6 +113,16 @@
         width: auto;
         height: 36px;
     }
+
+    .header-actions {
+        gap: 0.12rem;
+    }
+
+    .header-action-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 0.84rem;
+    }
 }
 
 @media (min-width: 1024px) {

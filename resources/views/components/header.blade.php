@@ -9,11 +9,19 @@
                 <a href="{{ route('dashboard') }}" class="header-nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">Início</a>
                 <a href="{{ route('filmes.biblioteca') }}" class="header-nav-link {{ request()->routeIs('filmes.biblioteca') || request()->routeIs('filmes.buscarBiblioteca') ? 'is-active' : '' }}">Biblioteca</a>
                 <a href="{{ route('discover.index') }}" class="header-nav-link {{ request()->routeIs('discover.*') ? 'is-active' : '' }}">Descobrir</a>
+                <a href="{{ route('sagas.index') }}" class="header-nav-link {{ request()->routeIs('sagas.*') ? 'is-active' : '' }}">Sagas</a>
                 <a href="{{ route('colecoes.index') }}" class="header-nav-link {{ request()->routeIs('colecoes.*') ? 'is-active' : '' }}">Coleções</a>
                 <a href="{{ route('estatisticas.index') }}" class="header-nav-link {{ request()->routeIs('estatisticas.*') ? 'is-active' : '' }}">Estatísticas</a>
             </nav>
 
             <div class="header-actions">
+                <a href="{{ route('sagas.index') }}"
+                   class="header-action-btn header-action-btn--mobile-only {{ request()->routeIs('sagas.*') ? 'is-active' : '' }}"
+                   aria-label="Mundos e Sagas"
+                   title="Mundos & Sagas">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                </a>
+
                 <a href="{{ route('colecoes.index') }}"
                    class="header-action-btn header-action-btn--mobile-only {{ request()->routeIs('colecoes.*') ? 'is-active' : '' }}"
                    aria-label="Minhas Coleções"
