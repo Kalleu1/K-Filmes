@@ -20,3 +20,20 @@
     background: linear-gradient(90deg, rgb(var(--saga-accent)), rgb(var(--saga-secondary)), #d6ecff);
     box-shadow: 0 0 16px rgba(var(--saga-secondary), 0.56);
 }
+
+.saga-page .saga-intro-dragon {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-dragon .nf-svg {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 0 24px rgba(var(--saga-secondary), 0.45))
+        drop-shadow(0 0 14px rgba(var(--saga-accent), 0.4));
+}

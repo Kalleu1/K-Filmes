@@ -25,3 +25,19 @@
     background: linear-gradient(90deg, rgba(var(--saga-accent), 0.72), rgb(var(--saga-accent)), rgba(var(--saga-secondary), 0.85));
     box-shadow: 0 0 14px rgba(var(--saga-accent), 0.45);
 }
+
+.saga-page .saga-intro-batsignal {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-batsignal .batsignal-svg {
+    width: min(86vw, 410px);
+    height: auto;
+    filter: drop-shadow(0 0 28px rgba(var(--saga-accent), 0.48));
+}

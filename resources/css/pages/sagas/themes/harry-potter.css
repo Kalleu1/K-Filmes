@@ -22,3 +22,19 @@
 .saga-page[data-saga-theme="harry-potter"] .saga-progress-fill {
     background: linear-gradient(90deg, rgba(var(--saga-secondary), 0.95), rgb(var(--saga-accent)), #fff1c2);
 }
+
+.saga-page .saga-intro-lumos {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-lumos .lumos-svg {
+    width: min(84vw, 400px);
+    height: auto;
+    filter: drop-shadow(0 0 28px rgba(var(--saga-accent), 0.65));
+}
