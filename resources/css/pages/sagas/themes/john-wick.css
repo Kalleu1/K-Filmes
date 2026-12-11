@@ -26,3 +26,20 @@
     background: linear-gradient(90deg, rgb(var(--saga-secondary)), rgb(var(--saga-accent)), #ffc4e4);
     box-shadow: 0 0 16px rgba(var(--saga-accent), 0.6);
 }
+
+.saga-page .saga-intro-coin {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-coin .coin-svg {
+    width: min(72vw, 300px);
+    height: auto;
+    filter: drop-shadow(0 0 26px rgba(var(--saga-accent), 0.5))
+        drop-shadow(0 0 16px rgba(var(--saga-secondary), 0.45));
+}

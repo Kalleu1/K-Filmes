@@ -25,3 +25,19 @@
     background: linear-gradient(90deg, rgb(var(--saga-secondary)), rgb(var(--saga-accent)), #ffe0c4);
     box-shadow: 0 0 15px rgba(var(--saga-accent), 0.52);
 }
+
+.saga-page .saga-intro-divergent {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-divergent .divergent-svg {
+    width: min(86vw, 410px);
+    height: auto;
+    filter: drop-shadow(0 0 24px rgba(var(--saga-secondary), 0.45));
+}

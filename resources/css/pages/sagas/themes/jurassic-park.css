@@ -19,3 +19,19 @@
     background: linear-gradient(90deg, rgb(var(--saga-secondary)), rgb(var(--saga-accent)), #ffe99e);
     box-shadow: 0 0 15px rgba(var(--saga-accent), 0.5);
 }
+
+.saga-page .saga-intro-nublar {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-nublar .gate-svg {
+    width: min(90vw, 460px);
+    height: auto;
+    filter: drop-shadow(0 0 26px rgba(var(--saga-accent), 0.42));
+}

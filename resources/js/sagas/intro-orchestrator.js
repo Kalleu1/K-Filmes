@@ -9,6 +9,10 @@ const INTRO_LOADERS = {
     'arrakis-eclipse': () => import('./intros/arrakis-eclipse'),
     'one-ring-fire': () => import('./intros/one-ring-fire'),
     'matrix-pills': () => import('./intros/matrix-pills'),
+    'sparrow-compass': () => import('./intros/sparrow-compass'),
+    'nublar-amber': () => import('./intros/nublar-amber'),
+    'continental-coin': () => import('./intros/continental-coin'),
+    'faction-glass-break': () => import('./intros/faction-glass-break'),
 };
 
 export function initSagaIntro(page, initialEnabled = true, onComplete = null) {
