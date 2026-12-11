@@ -1,4 +1,4 @@
-import { VERTEX_SHADER, getFragmentShader } from './shaders';
+import { VERTEX_SHADER, loadFragmentShader } from './shaders';
 
 function parseRgbUniform(rgbString, fallback = [234, 184, 72]) {
     const parts = String(rgbString || '')
@@ -35,12 +35,16 @@ export default class SagaWebGLRunner {
         this.targetPointerActive = 0;
         this.scrollProgress = 0;
         this.audioEnergy = 0;
+        this.isDestroyed = false;
 
         this.init();
     }
 
-    init() {
-        if (!this.canvas) return;
+    async init() {
+        if (!this.canvas || this.isDestroyed) return;
+
+        const fragmentSource = await loadFragmentShader(this.shaderName);
+        if (this.isDestroyed || !this.canvas) return;
 
         const gl = this.canvas.getContext('webgl', {
             alpha: true,
@@ -54,7 +58,7 @@ export default class SagaWebGLRunner {
         this.gl = gl;
 
         const vs = this.compileShader(gl.VERTEX_SHADER, VERTEX_SHADER);
-        const fs = this.compileShader(gl.FRAGMENT_SHADER, getFragmentShader(this.shaderName));
+        const fs = this.compileShader(gl.FRAGMENT_SHADER, fragmentSource);
         if (!vs || !fs) return;
 
         const program = gl.createProgram();
@@ -226,6 +230,7 @@ export default class SagaWebGLRunner {
     }
 
     destroy() {
+        this.isDestroyed = true;
         this.pause();
         window.removeEventListener('resize', this._onResize);
         document.removeEventListener('visibilitychange', this._onVisibility);

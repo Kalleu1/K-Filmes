@@ -4,7 +4,7 @@ O módulo **Mundos & Sagas** transforma franquias e coleções da TMDB em págin
 
 ## 1. Rotas e Navegação
 
-- `GET /sagas` (`sagas.index` — `SagaController@index`): galeria principal com os 6 **Universos Autorais** (`harry-potter`, `duna`, `senhor-dos-aneis`, `cavaleiro-das-trevas`, `matrix`, `star-wars`) e a curadoria de **Coleções Icônicas** da TMDB.
+- `GET /sagas` (`sagas.index` — `SagaController@index`): galeria principal com os 6 **Universos Autorais** (`harry-potter`, `duna`, `senhor-dos-aneis`, `cavaleiro-das-trevas`, `matrix`, `star-wars`) e a curadoria de **Coleções Icônicas** da TMDB, com busca (`q`), filtros por categoria (`categoria`) e tipo (`tipo`), carregamento progressivo (`limite_autorais` / `limite_colecoes`) e imagens responsivas (`srcset` `w780`/`w1280`).
 - `GET /sagas/{slug}` (`sagas.show` — `SagaController@show`): jornada autoral configurada em `config/sagas.php`.
 - `GET /sagas/tmdb/{collection_id}` (`sagas.showTmdb` — `SagaController@showTmdb`): jornada automática para qualquer coleção TMDB com 2+ filmes (com redirecionamento transparente caso o `collection_id` pertença a uma saga autoral).
 - **Entradas na UI**:
@@ -14,12 +14,12 @@ O módulo **Mundos & Sagas** transforma franquias e coleções da TMDB em págin
 
 ## 2. Backend e Isolamento Multiusuário
 
-- `config/sagas.php`: catálogo das 6 sagas autorais (`featured`), das 6 coleções em destaque (`curated`) e `default_ranks`.
+- `config/sagas.php`: catálogo de `categories`, das 6 sagas autorais (`featured`), das 6 coleções em destaque (`curated`) e `default_ranks`. Cada item já traz metadados `kind` (atualmente `'saga'`, preparado para futuros mundos por diretor ou movimento) e `category`.
 - `App\Services\TMDBService`:
   - `getMovie()` (`tmdb:movie:v4:{id}:{language}`) expõe `belongs_to_collection`.
-  - `getCollection(int $collectionId)` (`tmdb:collection_details:v1:{id}:{language}`) ordena os capítulos cronologicamente por `release_date`.
-  - `getCollectionsBatch(array $collectionIds)` usa `Http::pool()` reaproveitando o cache individual de cada coleção.
-- `App\Services\Sagas\SagaCatalogService`: resolve configurações autorais, curadoria e rotas alvo (`sagas.show` vs `sagas.showTmdb`).
+  - `getCollection(int $collectionId)` (`tmdb:collection_details:v1:{id}:{language}`) ordena os capítulos cronologicamente por `release_date` com TTL escalonado por jitter (`1440 + ($id % 360)` min).
+  - `getCollectionsBatch(array $collectionIds)` divide cache misses em chunks de 8 requisições paralelas (`Http::pool()`) reaproveitando o cache individual com o mesmo jitter.
+- `App\Services\Sagas\SagaCatalogService`: resolve configurações autorais, categorias, curadoria, filtragem (`filterItems()`) e rotas alvo (`sagas.show` vs `sagas.showTmdb`).
 - `App\Services\Sagas\SagaJourneyService`:
   - Todas as consultas filtram estritamente por `user_id = Auth::id()`.
   - `buildJourneyForUser()` calcula progresso, estados dos capítulos (`watched`, `next`, `locked`), patente atual, estatísticas de nota e dados da curva SVG (`buildRatingCurve()`, exibida com >= 2 capítulos avaliados).
@@ -37,6 +37,7 @@ O módulo **Mundos & Sagas** transforma franquias e coleções da TMDB em págin
   - `sagas/scroll-choreography.js`: alterna a intensidade/velocidade de scroll via `--saga-scroll` e revela nós da linha do tempo.
   - `sagas/ost-player.js`: player sob demanda exclusivo de sagas autorais (`is_featured`), nunca iniciando áudio automaticamente.
 - **Shaders GLSL** (`resources/js/sagas/shaders/`):
+  - `index.js`: carrega cada fragment shader sob demanda via dynamic `import()` (code splitting no Vite em chunks separados).
   - `common.glsl.js`: vértice fullscreen e utilitários simplex/FBM.
   - `lumos-mist.glsl.js` (Harry Potter), `spice-wind.glsl.js` (Duna), `ember-ring.glsl.js` (O Senhor dos Anéis), `gotham-rain.glsl.js` (O Cavaleiro das Trevas), `matrix-rain.glsl.js` (Matrix), `hyperspace-stars.glsl.js` (Star Wars) e `cinema-grain.glsl.js` (fallback automático).
 
@@ -44,7 +45,7 @@ O módulo **Mundos & Sagas** transforma franquias e coleções da TMDB em págin
 
 - **Coleção Curada na Galeria `/sagas`**: adicionar um novo item em `curated` dentro de `config/sagas.php` com `tmdb_collection_id`, `title`, `tagline` e `unit_label`.
 - **Novo Universo Autoral (com shader + trilha + tema próprio)**:
-  1. Cadastrar a entrada em `featured` no `config/sagas.php` (slug, `tmdb_collection_id`, cores RGB, `ost_query`, `ranks`).
-  2. Criar o shader correspondente em `resources/js/sagas/shaders/<slug>.glsl.js` e registrá-lo em `resources/js/sagas/shaders/index.js`.
+  1. Cadastrar a entrada em `featured` no `config/sagas.php` (slug, `kind`, `category`, `tmdb_collection_id`, cores RGB, `ost_query`, `ranks`).
+  2. Criar o shader correspondente em `resources/js/sagas/shaders/<slug>.glsl.js` e registrá-lo em `SHADER_LOADERS` dentro de `resources/js/sagas/shaders/index.js`.
   3. Criar `resources/css/pages/sagas/themes/<slug>.css` e importar em `resources/css/pages/sagas.css`.
   4. Rodar `npm.cmd run build` e `php artisan test --filter=SagasServicesTest`.

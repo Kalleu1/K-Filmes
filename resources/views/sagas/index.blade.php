@@ -29,10 +29,84 @@
     </header>
 
     <main class="sagas-hub-body">
+        @php
+            $hasActiveFilter = $searchQuery !== '' || $activeCategory !== '' || $activeScope !== 'todos';
+            $buildHubUrl = static function (array $overrides = []) {
+                $base = array_merge(
+                    request()->only(['q', 'categoria', 'tipo', 'limite_autorais', 'limite_colecoes']),
+                    $overrides
+                );
+                $clean = array_filter($base, static fn ($val) => $val !== null && $val !== '' && $val !== 'todos');
+
+                return route('sagas.index', $clean);
+            };
+        @endphp
+
+        <section class="sagas-hub-toolbar" aria-label="Filtrar e buscar mundos e sagas">
+            <form action="{{ route('sagas.index') }}" method="GET" class="sagas-hub-search">
+                @if($activeCategory !== '')
+                    <input type="hidden" name="categoria" value="{{ $activeCategory }}">
+                @endif
+                @if($activeScope !== 'todos')
+                    <input type="hidden" name="tipo" value="{{ $activeScope }}">
+                @endif
+
+                <div class="sagas-hub-search-field">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ $searchQuery }}"
+                        placeholder="Buscar universo ou saga..."
+                        aria-label="Buscar universo ou saga"
+                    >
+                </div>
+
+                <div class="sagas-hub-search-actions">
+                    <button type="submit" class="sagas-hub-search-btn">Buscar</button>
+                    @if($hasActiveFilter)
+                        <a href="{{ route('sagas.index') }}" class="sagas-hub-clear-btn">Limpar</a>
+                    @endif
+                </div>
+            </form>
+
+            <div class="sagas-hub-filters-row">
+                <div class="sagas-hub-pills" role="group" aria-label="Filtrar por tipo">
+                    @foreach(['todos' => 'Todos', 'autorais' => 'Autorais', 'colecoes' => 'Coleções'] as $scopeKey => $scopeLabel)
+                        <a
+                            href="{{ $buildHubUrl(['tipo' => $scopeKey === 'todos' ? null : $scopeKey]) }}"
+                            class="sagas-hub-pill {{ $activeScope === $scopeKey ? 'sagas-hub-pill--active' : '' }}"
+                        >
+                            {{ $scopeLabel }}
+                        </a>
+                    @endforeach
+                </div>
+
+                @if(!empty($categories))
+                    <div class="sagas-hub-pills" role="group" aria-label="Filtrar por categoria">
+                        <a
+                            href="{{ $buildHubUrl(['categoria' => null]) }}"
+                            class="sagas-hub-pill {{ $activeCategory === '' ? 'sagas-hub-pill--active' : '' }}"
+                        >
+                            Todas categorias
+                        </a>
+                        @foreach($categories as $catSlug => $catLabel)
+                            <a
+                                href="{{ $buildHubUrl(['categoria' => $catSlug]) }}"
+                                class="sagas-hub-pill {{ $activeCategory === $catSlug ? 'sagas-hub-pill--active' : '' }}"
+                            >
+                                {{ $catLabel }}
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
+
         @if(!empty($featuredPortals))
             <section class="sagas-hub-section" aria-labelledby="sagas-featured-heading">
                 <div class="sagas-hub-section-header">
-                    <h2 id="sagas-featured-heading">Universos Autorais</h2>
+                    <h2 id="sagas-featured-heading">Universos Autorais ({{ $featuredTotal }})</h2>
                     <p>Experiências imersivas com atmosfera GLSL interativa e trilha sonora sob demanda.</p>
                 </div>
 
@@ -51,6 +125,10 @@
                             @if(!empty($portal['backdrop_url']))
                                 <img
                                     src="{{ $portal['backdrop_url'] }}"
+                                    @if(!empty($portal['backdrop_url_hd']))
+                                        srcset="{{ $portal['backdrop_url'] }} 780w, {{ $portal['backdrop_url_hd'] }} 1280w"
+                                        sizes="(max-width: 767px) 100vw, 50vw"
+                                    @endif
                                     alt="{{ $portal['title'] }}"
                                     class="saga-portal-backdrop"
                                     loading="lazy"
@@ -99,13 +177,22 @@
                         </a>
                     @endforeach
                 </div>
+
+                @if(!empty($hasMoreFeatured))
+                    <div class="sagas-hub-more-wrap">
+                        <a href="{{ $buildHubUrl(['limite_autorais' => $featuredLimit + $pageSize]) }}" class="sagas-hub-more-btn">
+                            Carregar mais universos
+                            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                @endif
             </section>
         @endif
 
         @if(!empty($curatedSagas))
             <section class="sagas-hub-section" aria-labelledby="sagas-curated-heading">
                 <div class="sagas-hub-section-header">
-                    <h2 id="sagas-curated-heading">Coleções Icônicas</h2>
+                    <h2 id="sagas-curated-heading">Coleções Icônicas ({{ $curatedTotal }})</h2>
                     <p>Trilogias e franquias clássicas prontas para maratonar com seu progresso real.</p>
                 </div>
 
@@ -153,7 +240,25 @@
                         </a>
                     @endforeach
                 </div>
+
+                @if(!empty($hasMoreCurated))
+                    <div class="sagas-hub-more-wrap">
+                        <a href="{{ $buildHubUrl(['limite_colecoes' => $curatedLimit + $pageSize]) }}" class="sagas-hub-more-btn">
+                            Carregar mais coleções
+                            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                @endif
             </section>
+        @endif
+
+        @if(empty($featuredPortals) && empty($curatedSagas))
+            <div class="sagas-hub-empty">
+                <i class="fa-solid fa-film" aria-hidden="true"></i>
+                <h3>Nenhum universo ou coleção encontrado</h3>
+                <p>Tente outro termo de busca ou remova os filtros ativos para explorar todo o catálogo.</p>
+                <a href="{{ route('sagas.index') }}" class="sagas-hub-more-btn">Mostrar tudo</a>
+            </div>
         @endif
 
         <aside class="sagas-hub-hint">

@@ -852,7 +852,7 @@ public function getPaginatedCollectionsBatch(array $configs, int $page = 1, stri
     {
         $cacheKey = "tmdb:collection_details:v1:{$collectionId}:{$language}";
 
-        return $this->remember($cacheKey, 1440, function () use ($collectionId, $language) {
+        return $this->remember($cacheKey, $this->collectionCacheTtlMinutes($collectionId), function () use ($collectionId, $language) {
             $collection = $this->get("collection/{$collectionId}", [
                 'language' => $language,
             ]);
@@ -903,32 +903,38 @@ public function getPaginatedCollectionsBatch(array $configs, int $page = 1, stri
         }
 
         if ($misses !== []) {
-            $responses = Http::pool(function (Pool $pool) use ($misses, $language) {
-                foreach ($misses as $id => $item) {
-                    $pool->as((string) $id)->timeout(8)->get($item['url'], [
-                        'api_key' => $this->key,
-                        'language' => $language,
-                    ]);
+            foreach (array_chunk($misses, 8, true) as $chunk) {
+                $responses = Http::pool(function (Pool $pool) use ($chunk, $language) {
+                    foreach ($chunk as $id => $item) {
+                        $pool->as((string) $id)->timeout(8)->get($item['url'], [
+                            'api_key' => $this->key,
+                            'language' => $language,
+                        ]);
+                    }
+                });
+
+                foreach ($chunk as $id => $item) {
+                    $response = $responses[(string) $id] ?? null;
+                    $raw = ($response instanceof Response && $response->successful())
+                        ? $response->json()
+                        : null;
+
+                    if ((! is_array($raw) || empty($raw['id'])) && $language !== 'en-US') {
+                        $raw = $this->get("collection/{$id}", ['language' => 'en-US']);
+                    }
+
+                    $normalized = is_array($raw) ? $this->normalizeCollectionPayload($raw) : null;
+
+                    if ($normalized !== null) {
+                        Cache::put(
+                            $item['cacheKey'],
+                            $normalized,
+                            now()->addMinutes($this->collectionCacheTtlMinutes((int) $id))
+                        );
+                    }
+
+                    $results[$id] = $normalized;
                 }
-            });
-
-            foreach ($misses as $id => $item) {
-                $response = $responses[(string) $id] ?? null;
-                $raw = ($response instanceof Response && $response->successful())
-                    ? $response->json()
-                    : null;
-
-                if ((! is_array($raw) || empty($raw['id'])) && $language !== 'en-US') {
-                    $raw = $this->get("collection/{$id}", ['language' => 'en-US']);
-                }
-
-                $normalized = is_array($raw) ? $this->normalizeCollectionPayload($raw) : null;
-
-                if ($normalized !== null) {
-                    Cache::put($item['cacheKey'], $normalized, now()->addMinutes(1440));
-                }
-
-                $results[$id] = $normalized;
             }
         }
 
@@ -938,6 +944,11 @@ public function getPaginatedCollectionsBatch(array $configs, int $page = 1, stri
         }
 
         return $ordered;
+    }
+
+    private function collectionCacheTtlMinutes(int $collectionId): int
+    {
+        return 1440 + (abs($collectionId) % 360);
     }
 
     private function normalizeCollectionPayload(array $collection): ?array

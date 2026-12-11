@@ -1,9 +1,18 @@
 <?php
 
 return [
+    'categories' => [
+        'fantasia' => 'Fantasia & Aventura',
+        'sci-fi' => 'Ficção Científica',
+        'acao-noir' => 'Ação & Noir',
+        'classicos' => 'Clássicos & Família',
+    ],
+
     'featured' => [
         'harry-potter' => [
             'slug' => 'harry-potter',
+            'kind' => 'saga',
+            'category' => 'fantasia',
             'label' => 'Harry Potter',
             'tmdb_collection_id' => 1241,
             'shader' => 'lumos-mist',
@@ -27,6 +36,8 @@ return [
         ],
         'duna' => [
             'slug' => 'duna',
+            'kind' => 'saga',
+            'category' => 'sci-fi',
             'label' => 'Duna',
             'tmdb_collection_id' => 726871,
             'shader' => 'spice-wind',
@@ -50,6 +61,8 @@ return [
         ],
         'senhor-dos-aneis' => [
             'slug' => 'senhor-dos-aneis',
+            'kind' => 'saga',
+            'category' => 'fantasia',
             'label' => 'O Senhor dos Anéis',
             'tmdb_collection_id' => 119,
             'shader' => 'ember-ring',
@@ -73,6 +86,8 @@ return [
         ],
         'cavaleiro-das-trevas' => [
             'slug' => 'cavaleiro-das-trevas',
+            'kind' => 'saga',
+            'category' => 'acao-noir',
             'label' => 'O Cavaleiro das Trevas',
             'tmdb_collection_id' => 263,
             'shader' => 'gotham-rain',
@@ -96,6 +111,8 @@ return [
         ],
         'matrix' => [
             'slug' => 'matrix',
+            'kind' => 'saga',
+            'category' => 'sci-fi',
             'label' => 'Matrix',
             'tmdb_collection_id' => 2344,
             'shader' => 'matrix-rain',
@@ -119,6 +136,8 @@ return [
         ],
         'star-wars' => [
             'slug' => 'star-wars',
+            'kind' => 'saga',
+            'category' => 'sci-fi',
             'label' => 'Star Wars',
             'tmdb_collection_id' => 10,
             'shader' => 'hyperspace-stars',
@@ -145,36 +164,48 @@ return [
     'curated' => [
         [
             'tmdb_collection_id' => 230,
+            'kind' => 'saga',
+            'category' => 'classicos',
             'title' => 'O Poderoso Chefão',
             'tagline' => 'Família, poder e o preço da lealdade na saga Corleone',
             'unit_label' => 'Atos da Família',
         ],
         [
             'tmdb_collection_id' => 264,
+            'kind' => 'saga',
+            'category' => 'sci-fi',
             'title' => 'De Volta para o Futuro',
             'tagline' => 'O DeLorean, paradoxos temporais e aventura em 88 milhas por hora',
             'unit_label' => 'Viagens no Tempo',
         ],
         [
             'tmdb_collection_id' => 328,
+            'kind' => 'saga',
+            'category' => 'fantasia',
             'title' => 'Jurassic Park',
             'tagline' => 'A vida encontra um meio na ilha dos dinossauros',
             'unit_label' => 'Expedições na Ilha',
         ],
         [
             'tmdb_collection_id' => 295,
+            'kind' => 'saga',
+            'category' => 'fantasia',
             'title' => 'Piratas do Caribe',
             'tagline' => 'Bússolas mágicas, maldições e os sete mares com Jack Sparrow',
             'unit_label' => 'Travessias nos Mares',
         ],
         [
             'tmdb_collection_id' => 404609,
+            'kind' => 'saga',
+            'category' => 'acao-noir',
             'title' => 'John Wick',
             'tagline' => 'Vingança, honra e o submundo da Alta Cúpula',
             'unit_label' => 'Capítulos da Cúpula',
         ],
         [
             'tmdb_collection_id' => 10194,
+            'kind' => 'saga',
+            'category' => 'classicos',
             'title' => 'Toy Story',
             'tagline' => 'Amizade, infância e despedidas ao infinito e além',
             'unit_label' => 'Capítulos da Turma',

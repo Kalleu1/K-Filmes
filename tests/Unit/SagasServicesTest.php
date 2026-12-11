@@ -273,4 +273,71 @@ class SagasServicesTest extends TestCase
         $this->assertSame(['collection_id' => 230], $genericBanner['route_params']);
         $this->assertSame('Iniciar Jornada', $genericBanner['cta_label']);
     }
+
+    public function test_saga_catalog_filters_items_by_query_category_and_kind(): void
+    {
+        $catalog = new SagaCatalogService;
+        $featured = $catalog->featured();
+
+        $sciFi = $catalog->filterItems($featured, null, 'sci-fi', 'saga');
+        $this->assertArrayHasKey('duna', $sciFi);
+        $this->assertArrayHasKey('matrix', $sciFi);
+        $this->assertArrayHasKey('star-wars', $sciFi);
+        $this->assertArrayNotHasKey('harry-potter', $sciFi);
+
+        $byQuery = $catalog->filterItems($featured, 'Gotham');
+        $this->assertArrayHasKey('cavaleiro-das-trevas', $byQuery);
+        $this->assertCount(1, $byQuery);
+
+        $byTagline = $catalog->filterItems($featured, 'montanha da perdição', 'fantasia');
+        $this->assertArrayHasKey('senhor-dos-aneis', $byTagline);
+
+        $wrongKind = $catalog->filterItems($featured, null, null, 'diretor');
+        $this->assertSame([], $wrongKind);
+    }
+
+    public function test_tmdb_get_collections_batch_chunks_large_lists_and_preserves_order(): void
+    {
+        Http::fake(function ($request) {
+            $url = $request->url();
+
+            if (str_contains($url, '/configuration')) {
+                return Http::response([
+                    'images' => ['secure_base_url' => 'https://image.tmdb.org/t/p/'],
+                ], 200);
+            }
+
+            if (preg_match('#/collection/(\d+)#', $url, $matches)) {
+                $cid = (int) $matches[1];
+
+                return Http::response([
+                    'id' => $cid,
+                    'name' => "Coleção {$cid}",
+                    'parts' => [
+                        ['id' => $cid * 10 + 2, 'title' => 'Parte 2', 'release_date' => '2022-01-01'],
+                        ['id' => $cid * 10 + 1, 'title' => 'Parte 1', 'release_date' => '2020-01-01'],
+                    ],
+                ], 200);
+            }
+
+            return Http::response([], 404);
+        });
+
+        $ids = [1010, 1002, 1009, 1001, 1005, 1003, 1008, 1004, 1007, 1006];
+        $tmdb = new TMDBService;
+        $batch = $tmdb->getCollectionsBatch($ids);
+
+        $this->assertSame($ids, array_keys($batch));
+        foreach ($ids as $cid) {
+            $this->assertSame($cid, $batch[$cid]['id']);
+            $this->assertSame($cid * 10 + 1, $batch[$cid]['parts'][0]['id']);
+            $this->assertTrue(Cache::has("tmdb:collection_details:v1:{$cid}:pt-BR"));
+        }
+
+        // Segunda chamada deve vir integralmente do cache sem disparar novas requisições HTTP
+        $sentBefore = count(Http::recorded());
+        $cached = $tmdb->getCollectionsBatch($ids);
+        $this->assertSame($ids, array_keys($cached));
+        $this->assertCount($sentBefore, Http::recorded());
+    }
 }

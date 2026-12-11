@@ -1,24 +1,24 @@
 import { VERTEX_SHADER } from './common.glsl';
-import lumosMist from './lumos-mist.glsl';
-import spiceWind from './spice-wind.glsl';
-import emberRing from './ember-ring.glsl';
-import gothamRain from './gotham-rain.glsl';
-import matrixRain from './matrix-rain.glsl';
-import hyperspaceStars from './hyperspace-stars.glsl';
-import cinemaGrain from './cinema-grain.glsl';
 
-const SHADER_REGISTRY = {
-    'lumos-mist': lumosMist,
-    'spice-wind': spiceWind,
-    'ember-ring': emberRing,
-    'gotham-rain': gothamRain,
-    'matrix-rain': matrixRain,
-    'hyperspace-stars': hyperspaceStars,
-    'cinema-grain': cinemaGrain,
+const SHADER_LOADERS = {
+    'lumos-mist': () => import('./lumos-mist.glsl'),
+    'spice-wind': () => import('./spice-wind.glsl'),
+    'ember-ring': () => import('./ember-ring.glsl'),
+    'gotham-rain': () => import('./gotham-rain.glsl'),
+    'matrix-rain': () => import('./matrix-rain.glsl'),
+    'hyperspace-stars': () => import('./hyperspace-stars.glsl'),
+    'cinema-grain': () => import('./cinema-grain.glsl'),
 };
 
 export { VERTEX_SHADER };
 
-export function getFragmentShader(name) {
-    return SHADER_REGISTRY[name] || SHADER_REGISTRY['cinema-grain'];
+export async function loadFragmentShader(name) {
+    const loader = SHADER_LOADERS[name] || SHADER_LOADERS['cinema-grain'];
+    try {
+        const mod = await loader();
+        return mod.default;
+    } catch {
+        const fallback = await SHADER_LOADERS['cinema-grain']();
+        return fallback.default;
+    }
 }

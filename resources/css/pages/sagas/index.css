@@ -397,6 +397,177 @@
     line-height: 1.5;
 }
 
+/* Barra de busca, filtros e paginação progressiva */
+.sagas-hub-page .sagas-hub-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.15rem 1.25rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sagas-hub-page .sagas-hub-search {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sagas-hub-page .sagas-hub-search-field {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.62rem 0.95rem;
+    border-radius: 10px;
+    background: rgba(11, 13, 19, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.sagas-hub-page .sagas-hub-search-field:focus-within {
+    border-color: rgba(250, 204, 21, 0.65);
+}
+
+.sagas-hub-page .sagas-hub-search-field i {
+    color: rgba(255, 255, 255, 0.52);
+    font-size: 0.88rem;
+}
+
+.sagas-hub-page .sagas-hub-search-field input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 0.92rem;
+    outline: none;
+}
+
+.sagas-hub-page .sagas-hub-search-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+}
+
+.sagas-hub-page .sagas-hub-search-btn,
+.sagas-hub-page .sagas-hub-clear-btn,
+.sagas-hub-page .sagas-hub-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.62rem 1rem;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sagas-hub-page .sagas-hub-search-btn {
+    border: 1px solid rgba(250, 204, 21, 0.5);
+    background: rgba(250, 204, 21, 0.16);
+    color: #fff6d6;
+}
+
+.sagas-hub-page .sagas-hub-search-btn:hover {
+    background: rgba(250, 204, 21, 0.28);
+}
+
+.sagas-hub-page .sagas-hub-clear-btn,
+.sagas-hub-page .sagas-hub-more-btn {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.sagas-hub-page .sagas-hub-clear-btn:hover,
+.sagas-hub-page .sagas-hub-more-btn:hover {
+    border-color: rgba(250, 204, 21, 0.48);
+    color: #ffffff;
+}
+
+.sagas-hub-page .sagas-hub-filters-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+}
+
+.sagas-hub-page .sagas-hub-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.sagas-hub-page .sagas-hub-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.38rem 0.82rem;
+    border-radius: 999px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.74);
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.sagas-hub-page .sagas-hub-pill:hover {
+    color: #ffffff;
+    border-color: rgba(250, 204, 21, 0.42);
+}
+
+.sagas-hub-page .sagas-hub-pill--active {
+    background: rgba(250, 204, 21, 0.18);
+    border-color: rgba(250, 204, 21, 0.56);
+    color: #fde68a;
+}
+
+.sagas-hub-page .sagas-hub-more-wrap {
+    margin-top: 1.35rem;
+    display: flex;
+    justify-content: center;
+}
+
+.sagas-hub-page .sagas-hub-empty {
+    padding: 2.75rem 1.5rem;
+    border-radius: 16px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.sagas-hub-page .sagas-hub-empty i {
+    font-size: 1.75rem;
+    color: #facc15;
+}
+
+.sagas-hub-page .sagas-hub-empty h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    color: #ffffff;
+}
+
+.sagas-hub-page .sagas-hub-empty p {
+    margin: 0 0 0.4rem;
+    max-width: 440px;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.66);
+}
+
 @media (max-width: 1023px) {
     .sagas-hub-page .sagas-curated-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -434,5 +605,41 @@
 
     .sagas-hub-page .saga-portal-cta {
         justify-content: center;
+    }
+
+    .sagas-hub-page .sagas-hub-toolbar {
+        padding: 0.95rem;
+    }
+
+    .sagas-hub-page .sagas-hub-search {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sagas-hub-page .sagas-hub-search-actions {
+        width: 100%;
+    }
+
+    .sagas-hub-page .sagas-hub-search-btn,
+    .sagas-hub-page .sagas-hub-clear-btn {
+        flex: 1;
+    }
+
+    .sagas-hub-page .sagas-hub-filters-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.55rem;
+    }
+
+    .sagas-hub-page .sagas-hub-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 2px;
+    }
+
+    .sagas-hub-page .sagas-hub-pills::-webkit-scrollbar {
+        display: none;
     }
 }

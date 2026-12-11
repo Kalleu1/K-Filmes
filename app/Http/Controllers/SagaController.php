@@ -7,6 +7,7 @@ use App\Services\Sagas\SagaAudioService;
 use App\Services\Sagas\SagaCatalogService;
 use App\Services\Sagas\SagaJourneyService;
 use App\Services\TMDBService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class SagaController extends Controller
@@ -21,19 +22,46 @@ class SagaController extends Controller
         $this->middleware('auth');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $featuredConfigs = $this->catalog->featured();
-        $curatedConfigs = $this->catalog->curated();
+        $categories = $this->catalog->categories();
+        $searchQuery = trim((string) $request->query('q', ''));
+        $rawCategory = trim((string) $request->query('categoria', ''));
+        $activeCategory = array_key_exists($rawCategory, $categories) ? $rawCategory : '';
+        $rawScope = (string) $request->query('tipo', 'todos');
+        $activeScope = in_array($rawScope, ['autorais', 'colecoes'], true) ? $rawScope : 'todos';
+
+        $pageSize = 12;
+        $featuredLimit = max($pageSize, min(60, (int) $request->query('limite_autorais', $pageSize)));
+        $curatedLimit = max($pageSize, min(60, (int) $request->query('limite_colecoes', $pageSize)));
+
+        $featuredAll = $activeScope === 'colecoes'
+            ? []
+            : $this->catalog->filterItems($this->catalog->featured(), $searchQuery, $activeCategory);
+
+        $curatedAll = $activeScope === 'autorais'
+            ? []
+            : $this->catalog->filterItems($this->catalog->curated(), $searchQuery, $activeCategory);
+
+        $featuredTotal = count($featuredAll);
+        $curatedTotal = count($curatedAll);
+
+        $featuredConfigs = array_slice($featuredAll, 0, $featuredLimit, true);
+        $curatedConfigs = array_slice($curatedAll, 0, $curatedLimit, true);
+
+        $hasMoreFeatured = $featuredTotal > count($featuredConfigs);
+        $hasMoreCurated = $curatedTotal > count($curatedConfigs);
 
         $collectionIds = array_merge(
             array_map(static fn (array $item): int => (int) ($item['tmdb_collection_id'] ?? 0), $featuredConfigs),
             array_map(static fn (array $item): int => (int) ($item['tmdb_collection_id'] ?? 0), $curatedConfigs)
         );
 
-        $collectionsById = $this->tmdb->getCollectionsBatch($collectionIds);
+        $collectionsById = $collectionIds !== [] ? $this->tmdb->getCollectionsBatch($collectionIds) : [];
         $validCollections = array_filter($collectionsById, static fn ($col): bool => is_array($col));
-        $summaries = $this->journey->summarizeProgressForUser((int) Auth::id(), $validCollections);
+        $summaries = $validCollections !== []
+            ? $this->journey->summarizeProgressForUser((int) Auth::id(), $validCollections)
+            : [];
 
         $featuredPortals = [];
         foreach ($featuredConfigs as $slug => $item) {
@@ -55,7 +83,8 @@ class SagaController extends Controller
                 'title' => (string) ($item['label'] ?? ($collection['name'] ?? 'Saga')),
                 'tagline' => (string) ($item['portal_tagline'] ?? ($collection['overview'] ?? '')),
                 'unit_label' => (string) ($item['unit_label'] ?? 'Capítulos'),
-                'backdrop_url' => $this->tmdb->getImageUrl($backdropPath, 'w1280'),
+                'backdrop_url' => $this->tmdb->getImageUrl($backdropPath, 'w780'),
+                'backdrop_url_hd' => $this->tmdb->getImageUrl($backdropPath, 'w1280'),
                 'accent_rgb' => (string) ($item['theme_accent_rgb'] ?? '234, 184, 72'),
                 'secondary_rgb' => (string) ($item['theme_secondary_rgb'] ?? '124, 168, 224'),
                 'dark_rgb' => (string) ($item['theme_dark_rgb'] ?? '11, 14, 24'),
@@ -102,7 +131,21 @@ class SagaController extends Controller
             ];
         }
 
-        return view('sagas.index', compact('featuredPortals', 'curatedSagas'));
+        return view('sagas.index', compact(
+            'featuredPortals',
+            'curatedSagas',
+            'categories',
+            'searchQuery',
+            'activeCategory',
+            'activeScope',
+            'featuredTotal',
+            'curatedTotal',
+            'hasMoreFeatured',
+            'hasMoreCurated',
+            'featuredLimit',
+            'curatedLimit',
+            'pageSize'
+        ));
     }
 
     public function show(string $slug)
