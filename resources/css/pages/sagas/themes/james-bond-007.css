@@ -1,0 +1,39 @@
+/* Tema Autoral: Licença para Matar — 007 */
+
+.saga-page[data-saga-theme="james-bond-007"] .saga-hero-title,
+.saga-page[data-saga-theme="james-bond-007"] .saga-section-heading h2,
+.saga-page[data-saga-theme="james-bond-007"] .saga-next-stop-info h2,
+.saga-page[data-saga-theme="james-bond-007"] .saga-chapter-marker {
+    font-family: 'Cinzel', Georgia, serif;
+    letter-spacing: 0.04em;
+}
+
+.saga-page[data-saga-theme="james-bond-007"] .saga-journey-hud,
+.saga-page[data-saga-theme="james-bond-007"] .saga-next-stop {
+    border-color: rgba(var(--saga-accent), 0.38);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.62),
+        0 0 34px rgba(var(--saga-accent), 0.14),
+        inset 0 1px 0 rgba(var(--saga-accent), 0.26);
+}
+
+.saga-page[data-saga-theme="james-bond-007"] .saga-progress-fill {
+    background: linear-gradient(90deg, rgb(var(--saga-secondary)), rgb(var(--saga-accent)), #f7ebd2);
+    box-shadow: 0 0 16px rgba(var(--saga-accent), 0.54);
+}
+
+.saga-page .saga-intro-bond {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-bond .bond-gunbarrel-svg {
+    width: min(74vw, 320px);
+    height: auto;
+    filter: drop-shadow(0 0 26px rgba(var(--saga-accent), 0.35));
+}

@@ -11,6 +11,10 @@ const SHADER_LOADERS = {
     'black-pearl-fog': () => import('./black-pearl-fog.glsl'),
     'isla-nublar-rain': () => import('./isla-nublar-rain.glsl'),
     'continental-neon': () => import('./continental-neon.glsl'),
+    'berk-aurora': () => import('./berk-aurora.glsl'),
+    'faction-shatter': () => import('./faction-shatter.glsl'),
+    'imf-fuse': () => import('./imf-fuse.glsl'),
+    'bond-gunbarrel': () => import('./bond-gunbarrel.glsl'),
     'cinema-grain': () => import('./cinema-grain.glsl'),
 };
 

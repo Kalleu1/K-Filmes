@@ -3,24 +3,54 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function initSagaScrollChoreography(page, runner) {
+export function revealSagaHero(page) {
+    if (!page) return;
+    const hero = page.querySelector('.saga-hero');
+    const topBar = page.querySelector('.saga-hero-top-bar');
+    const heroItems = page.querySelectorAll('[data-hero-animate]');
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        hero?.classList.remove('is-intro-active');
+        return;
+    }
+
+    if (topBar) {
+        gsap.set(topBar, { opacity: 0, y: -10 });
+    }
+    if (heroItems.length > 0) {
+        gsap.set(heroItems, { opacity: 0, y: 22 });
+    }
+
+    hero?.classList.remove('is-intro-active');
+
+    if (topBar) {
+        gsap.to(topBar, {
+            opacity: 1,
+            y: 0,
+            duration: 0.5,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+        });
+    }
+
+    if (heroItems.length > 0) {
+        gsap.to(heroItems, {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            stagger: 0.09,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+        });
+    }
+}
+
+export function initSagaScrollChoreography(page, runner, options = {}) {
     if (!page) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const heroItems = page.querySelectorAll('[data-hero-animate]');
-    if (heroItems.length > 0) {
-        gsap.fromTo(
-            heroItems,
-            { y: 22, opacity: 0 },
-            {
-                y: 0,
-                opacity: 1,
-                duration: 0.85,
-                stagger: 0.09,
-                ease: 'power3.out',
-                clearProps: 'transform',
-            }
-        );
+    if (options.deferHeroReveal !== true) {
+        revealSagaHero(page);
     }
 
     const hero = page.querySelector('.saga-hero');

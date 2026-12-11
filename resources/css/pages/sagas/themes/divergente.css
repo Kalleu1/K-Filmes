@@ -1,0 +1,27 @@
+/* Tema Autoral: Além das Facções — Divergente */
+
+.saga-page[data-saga-theme="divergente"] .saga-hero-title,
+.saga-page[data-saga-theme="divergente"] .saga-section-heading h2 {
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+}
+
+.saga-page[data-saga-theme="divergente"] .saga-journey-hud,
+.saga-page[data-saga-theme="divergente"] .saga-next-stop,
+.saga-page[data-saga-theme="divergente"] .saga-chapter-card {
+    border-radius: 8px;
+}
+
+.saga-page[data-saga-theme="divergente"] .saga-journey-hud,
+.saga-page[data-saga-theme="divergente"] .saga-next-stop {
+    border-color: rgba(var(--saga-secondary), 0.36);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        0 0 34px rgba(var(--saga-accent), 0.14),
+        inset 0 1px 0 rgba(var(--saga-secondary), 0.24);
+}
+
+.saga-page[data-saga-theme="divergente"] .saga-progress-fill {
+    background: linear-gradient(90deg, rgb(var(--saga-secondary)), rgb(var(--saga-accent)), #ffe0c4);
+    box-shadow: 0 0 15px rgba(var(--saga-accent), 0.52);
+}

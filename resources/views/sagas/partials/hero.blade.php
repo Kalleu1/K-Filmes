@@ -1,4 +1,4 @@
-<section class="saga-hero">
+<section class="saga-hero{{ !empty($saga['intro']) ? ' is-intro-active' : '' }}">
     <img
         src="{{ $saga['hero_backdrop_url'] }}"
         alt="{{ $saga['name'] }}"

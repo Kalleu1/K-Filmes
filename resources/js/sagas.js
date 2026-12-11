@@ -1,6 +1,6 @@
 import SagaWebGLRunner from './sagas/webgl-runner';
 import { initSagaIntro } from './sagas/intro-orchestrator';
-import { initSagaScrollChoreography } from './sagas/scroll-choreography';
+import { initSagaScrollChoreography, revealSagaHero } from './sagas/scroll-choreography';
 import { initSagaOstPlayer } from './sagas/ost-player';
 
 function initSagasPage() {
@@ -39,8 +39,10 @@ function initSagasPage() {
         });
     }
 
-    initSagaIntro(page, initialEnabled);
-    initSagaScrollChoreography(page, runner);
+    const hasActiveIntro = initSagaIntro(page, initialEnabled, () => {
+        revealSagaHero(page);
+    });
+    initSagaScrollChoreography(page, runner, { deferHeroReveal: hasActiveIntro });
     initSagaOstPlayer(page, runner);
 }
 

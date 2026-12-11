@@ -21,6 +21,7 @@
     object-position: center 22%;
     filter: brightness(0.56) saturate(1.06);
     transform: scale(1.04);
+    transition: filter 0.7s ease;
     z-index: 1;
     pointer-events: none;
 }
@@ -308,5 +309,27 @@
 
     .saga-page .saga-rank-name {
         font-size: 1rem;
+    }
+}
+
+.saga-page .saga-hero.is-intro-active .saga-hero-backdrop {
+    filter: brightness(0.32) saturate(1.08);
+}
+
+.saga-page .saga-hero.is-intro-active .saga-hero-top-bar,
+.saga-page .saga-hero.is-intro-active .saga-hero-content {
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .saga-page .saga-hero.is-intro-active .saga-hero-top-bar,
+    .saga-page .saga-hero.is-intro-active .saga-hero-content {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .saga-page .saga-intro-overlay {
+        display: none;
     }
 }

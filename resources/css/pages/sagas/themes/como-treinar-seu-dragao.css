@@ -1,0 +1,22 @@
+/* Tema Autoral: Os Céus de Berk — Como Treinar o Seu Dragão */
+
+.saga-page[data-saga-theme="como-treinar-seu-dragao"] .saga-hero-title,
+.saga-page[data-saga-theme="como-treinar-seu-dragao"] .saga-section-heading h2,
+.saga-page[data-saga-theme="como-treinar-seu-dragao"] .saga-next-stop-info h2,
+.saga-page[data-saga-theme="como-treinar-seu-dragao"] .saga-chapter-marker {
+    font-family: 'Cinzel', Georgia, serif;
+    letter-spacing: 0.03em;
+}
+
+.saga-page[data-saga-theme="como-treinar-seu-dragao"] .saga-journey-hud,
+.saga-page[data-saga-theme="como-treinar-seu-dragao"] .saga-next-stop {
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.56),
+        0 0 38px rgba(var(--saga-secondary), 0.16),
+        inset 0 1px 0 rgba(var(--saga-accent), 0.28);
+}
+
+.saga-page[data-saga-theme="como-treinar-seu-dragao"] .saga-progress-fill {
+    background: linear-gradient(90deg, rgb(var(--saga-accent)), rgb(var(--saga-secondary)), #d6ecff);
+    box-shadow: 0 0 16px rgba(var(--saga-secondary), 0.56);
+}
