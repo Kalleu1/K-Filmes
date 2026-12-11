@@ -7,6 +7,7 @@ use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\EstatisticasController;
 use App\Http\Controllers\FilmeController;
 use App\Http\Controllers\FilmeDoDiaController;
+use App\Http\Controllers\SagaController;
 use App\Http\Controllers\ShareController;
 use App\Http\Controllers\ColecaoController;
 use Illuminate\Support\Facades\Route;
@@ -141,6 +142,17 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/descobrir/colecao/{id}', [DiscoverController::class, 'collection'])
         ->name('discover.collection');
+
+    /*
+    | Mundos & Sagas
+    */
+    Route::get('/sagas/tmdb/{collection_id}', [SagaController::class, 'showTmdb'])
+        ->whereNumber('collection_id')
+        ->name('sagas.showTmdb');
+
+    Route::get('/sagas/{slug}', [SagaController::class, 'show'])
+        ->where('slug', '[a-z0-9-]+')
+        ->name('sagas.show');
 
 
     Route::resource('filmes', FilmeController::class)->except(['create', 'store']);

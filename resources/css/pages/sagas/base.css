@@ -1,0 +1,58 @@
+/* Base e layout geral da página de Saga (escopado em .saga-page) */
+
+.saga-page {
+    min-height: 100vh;
+    background: rgb(var(--saga-dark, 14, 16, 22));
+    color: #e9ecf4;
+    padding-bottom: 5rem;
+    overflow-x: hidden;
+}
+
+.saga-page .saga-body {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+    box-sizing: border-box;
+}
+
+.saga-page .saga-section-heading {
+    margin-bottom: 1.75rem;
+}
+
+.saga-page .saga-section-heading h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.65rem;
+    color: rgb(var(--saga-accent));
+}
+
+.saga-page .saga-section-heading p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.68);
+}
+
+.saga-page .saga-sr-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+}
+
+@media (max-width: 767px) {
+    .saga-page {
+        padding-bottom: calc(var(--mobile-bottom-nav-safe, 80px) + 2rem);
+    }
+
+    .saga-page .saga-body {
+        padding: 1.75rem 1rem 1.5rem;
+        gap: 2.5rem;
+    }
+
+    .saga-page .saga-section-heading h2 {
+        font-size: 1.35rem;
+    }
+}

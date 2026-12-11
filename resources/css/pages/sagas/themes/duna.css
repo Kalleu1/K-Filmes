@@ -1,0 +1,23 @@
+/* Tema Autoral: Crônicas de Arrakis — Duna */
+
+.saga-page[data-saga-theme="duna"] .saga-hero-title,
+.saga-page[data-saga-theme="duna"] .saga-section-heading h2 {
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.saga-page[data-saga-theme="duna"] .saga-journey-hud,
+.saga-page[data-saga-theme="duna"] .saga-next-stop,
+.saga-page[data-saga-theme="duna"] .saga-chapter-card {
+    border-radius: 10px;
+}
+
+.saga-page[data-saga-theme="duna"] .saga-next-stop {
+    background: linear-gradient(135deg, rgba(var(--saga-accent), 0.14), rgba(var(--saga-secondary), 0.07));
+    border-color: rgba(var(--saga-accent), 0.42);
+}
+
+.saga-page[data-saga-theme="duna"] .saga-progress-fill {
+    background: linear-gradient(90deg, rgb(var(--saga-accent)), rgb(var(--saga-secondary)));
+    box-shadow: 0 0 16px rgba(var(--saga-secondary), 0.65);
+}
