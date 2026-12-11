@@ -181,6 +181,64 @@ class SagaJourneyService
         return $summaries;
     }
 
+    public function buildBannerData(array $collection, array $progress, SagaCatalogService $catalog): ?array
+    {
+        if (empty($collection['id'])) {
+            return null;
+        }
+
+        $parts = $collection['parts'] ?? [];
+        $totalCount = (int) ($progress['total_count'] ?? count($parts));
+        if ($totalCount < 2) {
+            return null;
+        }
+
+        $watchedCount = max(0, (int) ($progress['watched_count'] ?? 0));
+        $percent = max(0, min(100, (int) ($progress['progress_percent'] ?? ($totalCount > 0 ? round(($watchedCount / $totalCount) * 100) : 0))));
+        $collectionId = (int) $collection['id'];
+        $target = $catalog->resolveRouteTargetForCollection($collectionId);
+        $featured = ! empty($target['featured']) ? $catalog->findFeaturedByCollectionId($collectionId) : null;
+        $backdropUrl = $this->tmdb->getImageUrl($collection['backdrop_path'] ?? null, 'w780')
+            ?? $this->tmdb->getImageUrl($collection['poster_path'] ?? null, 'w342');
+
+        $ctaLabel = $watchedCount === 0
+            ? 'Iniciar Jornada'
+            : ($watchedCount >= $totalCount ? 'Rever Jornada' : 'Continuar Jornada');
+
+        return [
+            'collection_id' => $collectionId,
+            'title' => (string) ($featured['label'] ?? ($featured['title'] ?? ($collection['name'] ?? 'Saga'))),
+            'tagline' => $featured['portal_tagline'] ?? ($featured['tagline'] ?? null),
+            'backdrop_url' => $backdropUrl,
+            'watched_count' => $watchedCount,
+            'total_count' => $totalCount,
+            'progress_percent' => $percent,
+            'is_featured' => (bool) ($target['featured'] ?? false),
+            'slug' => $featured['slug'] ?? null,
+            'route_name' => $target['name'],
+            'route_params' => $target['params'],
+            'cta_label' => $ctaLabel,
+        ];
+    }
+
+    public function buildBannerForMovie(int $userId, ?array $belongsToCollection, SagaCatalogService $catalog): ?array
+    {
+        if (! is_array($belongsToCollection) || empty($belongsToCollection['id'])) {
+            return null;
+        }
+
+        $collectionId = (int) $belongsToCollection['id'];
+        $collection = $this->tmdb->getCollection($collectionId);
+
+        if (! is_array($collection) || count($collection['parts'] ?? []) < 2) {
+            return null;
+        }
+
+        $summaries = $this->summarizeProgressForUser($userId, [$collectionId => $collection]);
+
+        return $this->buildBannerData($collection, $summaries[$collectionId] ?? [], $catalog);
+    }
+
     public function resolveRank(array $ranks, int $percent): string
     {
         if ($ranks === []) {

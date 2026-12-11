@@ -12,6 +12,8 @@ use App\Services\FilmeColorPaletteService;
 use App\Services\FilmeMediaService;
 use App\Services\OMDbService;
 use App\Services\RecomendacaoPessoalService;
+use App\Services\Sagas\SagaCatalogService;
+use App\Services\Sagas\SagaJourneyService;
 use App\Services\TMDBService;
 use App\Services\TmdbMovieMapperService;
 use App\Support\Toast\ToastMessages;
@@ -48,7 +50,9 @@ class FilmeController extends Controller
         FilmeColorPaletteService $paletteService,
         FilmeBibliotecaService $bibliotecaService,
         RecomendacaoPessoalService $recomendacaoService,
-        OMDbService $omdbService
+        OMDbService $omdbService,
+        SagaCatalogService $sagaCatalog,
+        SagaJourneyService $sagaJourney
     )
 {
     
@@ -119,11 +123,12 @@ class FilmeController extends Controller
         : ['link' => null, 'flatrate' => [], 'free' => [], 'ads' => [], 'rent' => [], 'buy' => []];
     $trailer = $tmdbData ? $this->tmdbMovieMapper->extractTrailer($tmdbData) : null;
     $cast = $tmdbData ? $this->tmdbMovieMapper->extractCast($tmdbData) : [];
+    $sagaBanner = $this->resolveSagaBanner($tmdbData, $sagaCatalog, $sagaJourney);
 
     // Escolhe a view com base no status do filme
     if ($filme->assistido) {
         return view('filmes.show', compact(
-            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds'
+            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'sagaBanner'
         ));
     } else {
         $genreList = ! empty($tmdbData['genres'])
@@ -143,7 +148,7 @@ class FilmeController extends Controller
             : $omdbService->emptyRatings();
 
         return view('filmes.show_tmdb', compact(
-            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings'
+            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings', 'sagaBanner'
         ));
     }
 }
@@ -256,7 +261,9 @@ class FilmeController extends Controller
         ColorThemeService $colorTheme,
         FilmeBibliotecaService $bibliotecaService,
         RecomendacaoPessoalService $recomendacaoService,
-        OMDbService $omdbService
+        OMDbService $omdbService,
+        SagaCatalogService $sagaCatalog,
+        SagaJourneyService $sagaJourney
     ) {
         $tmdbData = $this->tmdb->getMovie((int) $tmdb_id);
 
@@ -329,9 +336,28 @@ class FilmeController extends Controller
                 : $colorTheme->fallback();
         }
 
+        $sagaBanner = $this->resolveSagaBanner($tmdbData, $sagaCatalog, $sagaJourney);
+
         return view('filmes.show_tmdb', compact(
-            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings'
+            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings', 'sagaBanner'
         ));
+    }
+
+    private function resolveSagaBanner(
+        ?array $tmdbData,
+        SagaCatalogService $sagaCatalog,
+        SagaJourneyService $sagaJourney
+    ): ?array {
+        $belongsToCollection = $tmdbData['belongs_to_collection'] ?? null;
+        if (! is_array($belongsToCollection) || empty($belongsToCollection['id'])) {
+            return null;
+        }
+
+        try {
+            return $sagaJourney->buildBannerForMovie((int) Auth::id(), $belongsToCollection, $sagaCatalog);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     // Salvar/atualizar no banco

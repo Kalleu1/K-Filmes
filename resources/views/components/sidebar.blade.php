@@ -125,6 +125,16 @@
                         </li>
 
                         <li class="nav-item">
+                            <a href="{{ route('sagas.index') }}"
+                               class="nav-link {{ request()->routeIs('sagas.*') ? 'nav-link--active' : '' }}"
+                               @if(request()->routeIs('sagas.*')) aria-current="page" @endif>
+                                <div class="nav-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></div>
+                                <span class="nav-text">Mundos &amp; Sagas</span>
+                                <div class="nav-glow"></div>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
                             <a href="{{ route('estatisticas.index') }}"
                                class="nav-link {{ request()->routeIs('estatisticas.*') ? 'nav-link--active' : '' }}"
                                @if(request()->routeIs('estatisticas.*')) aria-current="page" @endif>

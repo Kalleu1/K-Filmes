@@ -318,6 +318,10 @@
                 </div>
                 @endif
 
+                @if(!empty($sagaBanner))
+                    <x-saga-banner :banner="$sagaBanner" />
+                @endif
+
                 {{-- Recomendados a partir deste filme --}}
             @if(!empty($similarMovies))
             <div class="tmdb-similar-movies-section">

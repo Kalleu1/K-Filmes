@@ -222,6 +222,10 @@
                 </section>
             @endif
 
+            @if(!empty($sagaBanner))
+                <x-saga-banner :banner="$sagaBanner" />
+            @endif
+
             {{-- ============================= --}}
             {{-- FILMES RELACIONADOS --}}
             {{-- ============================= --}}

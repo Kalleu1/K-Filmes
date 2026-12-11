@@ -150,6 +150,108 @@
     opacity: 0.9;
 }
 
+/* Faixa compacta de Portais Mundos & Sagas */
+.discover-sagas-strip {
+    margin-bottom: 2.5rem;
+    background: var(--bg-section);
+    border: 1px solid var(--bg-divider);
+    border-radius: 16px;
+    padding: 1.3rem 1.5rem;
+    backdrop-filter: blur(10px);
+}
+
+.discover-sagas-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.discover-sagas-title {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    color: var(--color-primary);
+}
+
+.discover-sagas-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: rgba(255, 255, 255, 0.78);
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.discover-sagas-all:hover {
+    color: var(--color-primary);
+    transform: translateX(2px);
+}
+
+.discover-sagas-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+}
+
+.discover-saga-pill-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    padding: 0.95rem 1.05rem;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #f8fafc;
+    background: linear-gradient(135deg, rgba(var(--saga-strip-accent, 250, 204, 21), 0.14), rgba(16, 18, 26, 0.92));
+    border: 1px solid rgba(var(--saga-strip-accent, 250, 204, 21), 0.34);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.discover-saga-pill-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(var(--saga-strip-accent, 250, 204, 21), 0.7);
+}
+
+.discover-saga-pill-card--hub {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.discover-saga-pill-card--hub:hover {
+    border-color: var(--color-primary);
+}
+
+.discover-saga-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--saga-strip-accent, 250, 204, 21));
+}
+
+.discover-saga-pill-card--hub .discover-saga-tag {
+    color: var(--color-primary);
+}
+
+.discover-saga-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.discover-saga-tagline {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.68);
+    line-height: 1.4;
+}
+
 .genres-list {
     display: flex;
     flex-wrap: wrap;
@@ -622,6 +724,28 @@
     .discover-section {
         padding: 1.35rem;
         border-radius: 16px;
+    }
+
+    .discover-sagas-strip {
+        padding: 1.05rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .discover-sagas-track {
+        display: flex;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.75rem;
+        padding-bottom: 2px;
+    }
+
+    .discover-sagas-track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .discover-saga-pill-card {
+        flex: 0 0 228px;
     }
 
     .collection-header {

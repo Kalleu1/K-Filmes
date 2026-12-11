@@ -848,22 +848,101 @@ public function getPaginatedCollectionsBatch(array $configs, int $page = 1, stri
     return $ordered;
 }
 
-public function getCollection(int $collectionId, string $language = 'pt-BR'): ?array
-{
-    $cacheKey = "tmdb:collection_details:v1:{$collectionId}:{$language}";
+    public function getCollection(int $collectionId, string $language = 'pt-BR'): ?array
+    {
+        $cacheKey = "tmdb:collection_details:v1:{$collectionId}:{$language}";
 
-    return $this->remember($cacheKey, 1440, function () use ($collectionId, $language) {
-        $collection = $this->get("collection/{$collectionId}", [
-            'language' => $language,
-        ]);
-
-        if (! $collection || empty($collection['id'])) {
+        return $this->remember($cacheKey, 1440, function () use ($collectionId, $language) {
             $collection = $this->get("collection/{$collectionId}", [
-                'language' => 'en-US',
+                'language' => $language,
             ]);
+
+            if ((! $collection || empty($collection['id'])) && $language !== 'en-US') {
+                $collection = $this->get("collection/{$collectionId}", [
+                    'language' => 'en-US',
+                ]);
+            }
+
+            return is_array($collection) ? $this->normalizeCollectionPayload($collection) : null;
+        });
+    }
+
+    /**
+     * Busca várias coleções TMDB em paralelo reaproveitando o cache individual de cada coleção.
+     *
+     * @param  array<int, int|string>  $collectionIds
+     * @return array<int, array<string, mixed>|null>
+     */
+    public function getCollectionsBatch(array $collectionIds, string $language = 'pt-BR'): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $collectionIds),
+            static fn (int $id): bool => $id > 0
+        )));
+
+        if ($ids === []) {
+            return [];
         }
 
-        if (! $collection || empty($collection['id'])) {
+        $results = [];
+        $misses = [];
+
+        foreach ($ids as $id) {
+            $cacheKey = "tmdb:collection_details:v1:{$id}:{$language}";
+            $cached = Cache::get($cacheKey);
+
+            if (is_array($cached) && ! empty($cached['id'])) {
+                $results[$id] = $cached;
+                continue;
+            }
+
+            $misses[$id] = [
+                'cacheKey' => $cacheKey,
+                'url' => rtrim($this->base, '/') . "/collection/{$id}",
+            ];
+        }
+
+        if ($misses !== []) {
+            $responses = Http::pool(function (Pool $pool) use ($misses, $language) {
+                foreach ($misses as $id => $item) {
+                    $pool->as((string) $id)->timeout(8)->get($item['url'], [
+                        'api_key' => $this->key,
+                        'language' => $language,
+                    ]);
+                }
+            });
+
+            foreach ($misses as $id => $item) {
+                $response = $responses[(string) $id] ?? null;
+                $raw = ($response instanceof Response && $response->successful())
+                    ? $response->json()
+                    : null;
+
+                if ((! is_array($raw) || empty($raw['id'])) && $language !== 'en-US') {
+                    $raw = $this->get("collection/{$id}", ['language' => 'en-US']);
+                }
+
+                $normalized = is_array($raw) ? $this->normalizeCollectionPayload($raw) : null;
+
+                if ($normalized !== null) {
+                    Cache::put($item['cacheKey'], $normalized, now()->addMinutes(1440));
+                }
+
+                $results[$id] = $normalized;
+            }
+        }
+
+        $ordered = [];
+        foreach ($ids as $id) {
+            $ordered[$id] = $results[$id] ?? null;
+        }
+
+        return $ordered;
+    }
+
+    private function normalizeCollectionPayload(array $collection): ?array
+    {
+        if (empty($collection['id'])) {
             return null;
         }
 
@@ -885,6 +964,5 @@ public function getCollection(int $collectionId, string $language = 'pt-BR'): ?a
             'backdrop_path' => $collection['backdrop_path'] ?? null,
             'parts' => $parts,
         ];
-    });
-}
+    }
 }

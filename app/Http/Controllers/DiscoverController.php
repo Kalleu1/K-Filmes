@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\FilmeBibliotecaService;
 use App\Services\RecomendacaoPessoalService;
+use App\Services\Sagas\SagaCatalogService;
 use App\Services\TMDBService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,7 +44,8 @@ class DiscoverController extends Controller
         Request $request,
         TMDBService $tmdb,
         FilmeBibliotecaService $bibliotecaService,
-        RecomendacaoPessoalService $recomendacaoService
+        RecomendacaoPessoalService $recomendacaoService,
+        SagaCatalogService $sagaCatalog
     ) {
         $userId = Auth::id();
         $shuffleSeed = max(0, (int) $request->query('seed', 0));
@@ -150,6 +152,7 @@ class DiscoverController extends Controller
 
         $genres = $tmdb->getGenres();
         $streamingProviders = config('discover_collections.streaming_providers', []);
+        $featuredSagas = $sagaCatalog->featured();
 
         return view('discover.index', compact(
             'collections',
@@ -157,7 +160,8 @@ class DiscoverController extends Controller
             'personalCollection',
             'streamingProviders',
             'shuffleSeed',
-            'nextSeed'
+            'nextSeed',
+            'featuredSagas'
         ));
     }
 

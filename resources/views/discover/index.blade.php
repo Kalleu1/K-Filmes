@@ -64,6 +64,42 @@
             </section>
         @endif
 
+        @if(!empty($featuredSagas))
+            <section class="discover-sagas-strip" aria-label="Mundos e Sagas">
+                <div class="discover-sagas-header">
+                    <h2 class="discover-sagas-title">
+                        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                        Mundos &amp; Sagas
+                    </h2>
+                    <a href="{{ route('sagas.index') }}" class="discover-sagas-all">
+                        Explorar portais <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <div class="discover-sagas-track">
+                    @foreach($featuredSagas as $slug => $sagaItem)
+                        <a
+                            href="{{ route('sagas.show', ['slug' => $sagaItem['slug'] ?? $slug]) }}"
+                            class="discover-saga-pill-card"
+                            style="--saga-strip-accent: {{ $sagaItem['theme_accent_rgb'] ?? '250, 204, 21' }};"
+                        >
+                            <span class="discover-saga-tag">Universo Autoral</span>
+                            <strong class="discover-saga-name">{{ $sagaItem['label'] ?? ucfirst($slug) }}</strong>
+                            @if(!empty($sagaItem['portal_tagline']))
+                                <span class="discover-saga-tagline">{{ $sagaItem['portal_tagline'] }}</span>
+                            @endif
+                        </a>
+                    @endforeach
+
+                    <a href="{{ route('sagas.index') }}" class="discover-saga-pill-card discover-saga-pill-card--hub">
+                        <span class="discover-saga-tag">Galeria Completa</span>
+                        <strong class="discover-saga-name">Ver todas as Sagas</strong>
+                        <span class="discover-saga-tagline">Coleções icônicas, ranking pessoal e progresso</span>
+                    </a>
+                </div>
+            </section>
+        @endif
+
         <div class="discover-content-wrapper">
             @if(!empty($personalCollection['movies']))
                 <div class="discover-section discover-section--personal" data-section-key="daily_for_you">

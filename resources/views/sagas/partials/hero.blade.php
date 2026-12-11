@@ -17,7 +17,7 @@
     <div class="saga-hero-vignette" aria-hidden="true"></div>
 
     <div class="saga-hero-top-bar">
-        <x-back-button context="icon" />
+        <x-back-button context="icon" href="{{ route('sagas.index') }}" />
 
         <div class="saga-hero-controls">
             @if(!empty($ostPreview['preview_url']) && !empty($saga['ost_label']))

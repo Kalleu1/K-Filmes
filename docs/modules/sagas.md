@@ -1,0 +1,50 @@
+# Módulo Mundos & Sagas
+
+O módulo **Mundos & Sagas** transforma franquias e coleções da TMDB em páginas de jornada com progresso real do usuário, classificação por patente/nível, curva pessoal de notas, trilha opcional sob demanda (exclusiva dos universos autorais) e atmosfera WebGL/GLSL leve.
+
+## 1. Rotas e Navegação
+
+- `GET /sagas` (`sagas.index` — `SagaController@index`): galeria principal com os **Universos Autorais** (`harry-potter`, `duna`) e a curadoria de **Coleções Icônicas** da TMDB.
+- `GET /sagas/{slug}` (`sagas.show` — `SagaController@show`): jornada autoral configurada em `config/sagas.php`.
+- `GET /sagas/tmdb/{collection_id}` (`sagas.showTmdb` — `SagaController@showTmdb`): jornada automática para qualquer coleção TMDB com 2+ filmes (com redirecionamento transparente caso o `collection_id` pertença a uma saga autoral).
+- **Entradas na UI**:
+  - Sidebar (`resources/views/components/sidebar.blade.php`): item **Mundos & Sagas**.
+  - Descobrir (`resources/views/discover/index.blade.php`): faixa compacta `.discover-sagas-strip` antes das coleções.
+  - Detalhes de Filme (`filmes/show.blade.php` e `filmes/show_tmdb.blade.php`): componente automático `<x-saga-banner>` renderizado quando `tmdbData['belongs_to_collection']` pertence a uma coleção com 2+ partes.
+
+## 2. Backend e Isolamento Multiusuário
+
+- `config/sagas.php`: catálogo das 2 sagas autorais (`featured`), das 6 coleções em destaque (`curated`) e `default_ranks`.
+- `App\Services\TMDBService`:
+  - `getMovie()` (`tmdb:movie:v4:{id}:{language}`) expõe `belongs_to_collection`.
+  - `getCollection(int $collectionId)` (`tmdb:collection_details:v1:{id}:{language}`) ordena os capítulos cronologicamente por `release_date`.
+  - `getCollectionsBatch(array $collectionIds)` usa `Http::pool()` reaproveitando o cache individual de cada coleção.
+- `App\Services\Sagas\SagaCatalogService`: resolve configurações autorais, curadoria e rotas alvo (`sagas.show` vs `sagas.showTmdb`).
+- `App\Services\Sagas\SagaJourneyService`:
+  - Todas as consultas filtram estritamente por `user_id = Auth::id()`.
+  - `buildJourneyForUser()` calcula progresso, estados dos capítulos (`watched`, `next`, `locked`), patente atual, estatísticas de nota e dados da curva SVG (`buildRatingCurve()`, exibida com >= 2 capítulos avaliados).
+  - `summarizeProgressForUser()` e `buildBannerData()` / `buildBannerForMovie()` alimentam a galeria `/sagas` e o `<x-saga-banner>`.
+- `App\Services\Sagas\SagaAudioService`: consulta o iTunes Search API com cache de 24h (`itunes:preview:v1:...`), retornando `null` em caso de falha sem quebrar a página.
+
+## 3. Frontend Modular (CSS, JS e GLSL)
+
+- **CSS** (`resources/css/pages/sagas.css`):
+  - `sagas/base.css`, `sagas/index.css`, `sagas/hero.css`, `sagas/journey.css`
+  - Temas autorais: `sagas/themes/harry-potter.css`, `sagas/themes/duna.css`
+  - Banner global em detalhes de filme: `resources/css/components/saga-banner.css` (importado em `resources/css/app.css`).
+- **JS** (`resources/js/sagas.js`):
+  - `sagas/webgl-runner.js`: WebGL2/WebGL1 puro (sem Three.js), `dpr <= 1.25`, FPS ~30fps, pausa quando a aba perde foco ou sai do viewport (`IntersectionObserver`) e respeita `prefers-reduced-motion: reduce` + preferência persistida em `localStorage` (`sagas:glslDisabled`).
+  - `sagas/scroll-choreography.js`: alterna a intensidade/velocidade de scroll via `--saga-scroll` e revela nós da linha do tempo.
+  - `sagas/ost-player.js`: player sob demanda exclusivo de sagas autorais (`is_featured`), nunca iniciando áudio automaticamente.
+- **Shaders GLSL** (`resources/js/sagas/shaders/`):
+  - `common.glsl.js`: vértice fullscreen e utilitários simplex/FBM.
+  - `lumos-mist.glsl.js` (Harry Potter), `spice-wind.glsl.js` (Duna) e `cinema-grain.glsl.js` (fallback automático).
+
+## 4. Como Adicionar uma Nova Saga
+
+- **Coleção Curada na Galeria `/sagas`**: adicionar um novo item em `curated` dentro de `config/sagas.php` com `tmdb_collection_id`, `title`, `tagline` e `unit_label`.
+- **Novo Universo Autoral (com shader + trilha + tema próprio)**:
+  1. Cadastrar a entrada em `featured` no `config/sagas.php` (slug, `tmdb_collection_id`, cores RGB, `ost_query`, `ranks`).
+  2. Criar o shader correspondente em `resources/js/sagas/shaders/<slug>.glsl.js` e registrá-lo em `resources/js/sagas/shaders/index.js`.
+  3. Criar `resources/css/pages/sagas/themes/<slug>.css` e importar em `resources/css/pages/sagas.css`.
+  4. Rodar `npm.cmd run build` e `php artisan test --filter=SagasServicesTest`.

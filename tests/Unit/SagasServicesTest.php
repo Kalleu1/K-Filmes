@@ -171,4 +171,88 @@ class SagasServicesTest extends TestCase
         $this->assertSame(671, $collection['parts'][0]['id']);
         $this->assertSame(672, $collection['parts'][1]['id']);
     }
+
+    public function test_tmdb_get_collections_batch_pools_requests_and_reuses_cache(): void
+    {
+        Http::fake([
+            'https://api.themoviedb.org/3/configuration*' => Http::response([
+                'images' => [
+                    'secure_base_url' => 'https://image.tmdb.org/t/p/',
+                ],
+            ], 200),
+            'https://api.themoviedb.org/3/collection/1241*' => Http::response([
+                'id' => 1241,
+                'name' => 'Harry Potter',
+                'parts' => [
+                    ['id' => 672, 'title' => 'Câmara Secreta', 'release_date' => '2002-11-15'],
+                    ['id' => 671, 'title' => 'Pedra Filosofal', 'release_date' => '2001-11-16'],
+                ],
+            ], 200),
+            'https://api.themoviedb.org/3/collection/119*' => Http::response([
+                'id' => 119,
+                'name' => 'O Senhor dos Anéis',
+                'parts' => [
+                    ['id' => 122, 'title' => 'Retorno do Rei', 'release_date' => '2003-12-17'],
+                    ['id' => 120, 'title' => 'Sociedade do Anel', 'release_date' => '2001-12-19'],
+                ],
+            ], 200),
+            'https://api.themoviedb.org/3/collection/999999*' => Http::response([], 404),
+        ]);
+
+        $tmdb = new TMDBService;
+        $batch = $tmdb->getCollectionsBatch([1241, 119, 999999]);
+
+        $this->assertCount(3, $batch);
+        $this->assertSame(671, $batch[1241]['parts'][0]['id']);
+        $this->assertSame(120, $batch[119]['parts'][0]['id']);
+        $this->assertNull($batch[999999]);
+
+        // Segunda chamada dos dois IDs válidos deve vir totalmente do cache individual
+        $cachedBatch = $tmdb->getCollectionsBatch([1241, 119]);
+        $this->assertSame($batch[1241]['id'], $cachedBatch[1241]['id']);
+        $this->assertSame($batch[119]['id'], $cachedBatch[119]['id']);
+    }
+
+    public function test_saga_journey_build_banner_data_resolves_routes_cta_and_single_part_guard(): void
+    {
+        $catalog = new SagaCatalogService;
+        $journeyService = new SagaJourneyService($this->makeTmdbMock());
+
+        // Menos de 2 filmes na coleção não deve gerar banner
+        $singlePart = $journeyService->buildBannerData([
+            'id' => 500,
+            'name' => 'Filme Único',
+            'parts' => [['id' => 1]],
+        ], ['watched_count' => 1, 'total_count' => 1, 'progress_percent' => 100], $catalog);
+        $this->assertNull($singlePart);
+
+        // Saga autoral com progresso parcial
+        $featuredBanner = $journeyService->buildBannerData([
+            'id' => 1241,
+            'name' => 'Harry Potter Collection',
+            'backdrop_path' => '/hp-bg.jpg',
+            'parts' => [['id' => 671], ['id' => 672], ['id' => 673]],
+        ], ['watched_count' => 1, 'total_count' => 3, 'progress_percent' => 33], $catalog);
+
+        $this->assertNotNull($featuredBanner);
+        $this->assertTrue($featuredBanner['is_featured']);
+        $this->assertSame('sagas.show', $featuredBanner['route_name']);
+        $this->assertSame(['slug' => 'harry-potter'], $featuredBanner['route_params']);
+        $this->assertSame('Harry Potter', $featuredBanner['title']);
+        $this->assertSame('Continuar Jornada', $featuredBanner['cta_label']);
+
+        // Coleção TMDB genérica sem filmes assistidos
+        $genericBanner = $journeyService->buildBannerData([
+            'id' => 119,
+            'name' => 'O Senhor dos Anéis',
+            'poster_path' => '/lotr.jpg',
+            'parts' => [['id' => 120], ['id' => 121], ['id' => 122]],
+        ], ['watched_count' => 0, 'total_count' => 3, 'progress_percent' => 0], $catalog);
+
+        $this->assertNotNull($genericBanner);
+        $this->assertFalse($genericBanner['is_featured']);
+        $this->assertSame('sagas.showTmdb', $genericBanner['route_name']);
+        $this->assertSame(['collection_id' => 119], $genericBanner['route_params']);
+        $this->assertSame('Iniciar Jornada', $genericBanner['cta_label']);
+    }
 }

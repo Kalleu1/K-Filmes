@@ -21,6 +21,90 @@ class SagaController extends Controller
         $this->middleware('auth');
     }
 
+    public function index()
+    {
+        $featuredConfigs = $this->catalog->featured();
+        $curatedConfigs = $this->catalog->curated();
+
+        $collectionIds = array_merge(
+            array_map(static fn (array $item): int => (int) ($item['tmdb_collection_id'] ?? 0), $featuredConfigs),
+            array_map(static fn (array $item): int => (int) ($item['tmdb_collection_id'] ?? 0), $curatedConfigs)
+        );
+
+        $collectionsById = $this->tmdb->getCollectionsBatch($collectionIds);
+        $validCollections = array_filter($collectionsById, static fn ($col): bool => is_array($col));
+        $summaries = $this->journey->summarizeProgressForUser((int) Auth::id(), $validCollections);
+
+        $featuredPortals = [];
+        foreach ($featuredConfigs as $slug => $item) {
+            $collectionId = (int) ($item['tmdb_collection_id'] ?? 0);
+            $collection = $collectionsById[$collectionId] ?? null;
+            $summary = $summaries[$collectionId] ?? [
+                'watched_count' => 0,
+                'total_count' => is_array($collection) ? count($collection['parts'] ?? []) : 0,
+                'progress_percent' => 0,
+            ];
+
+            $backdropPath = is_array($collection)
+                ? ($collection['backdrop_path'] ?? $collection['poster_path'] ?? null)
+                : null;
+
+            $featuredPortals[] = [
+                'slug' => (string) ($item['slug'] ?? $slug),
+                'theme' => (string) ($item['theme'] ?? $slug),
+                'title' => (string) ($item['label'] ?? ($collection['name'] ?? 'Saga')),
+                'tagline' => (string) ($item['portal_tagline'] ?? ($collection['overview'] ?? '')),
+                'unit_label' => (string) ($item['unit_label'] ?? 'Capítulos'),
+                'backdrop_url' => $this->tmdb->getImageUrl($backdropPath, 'w1280'),
+                'accent_rgb' => (string) ($item['theme_accent_rgb'] ?? '234, 184, 72'),
+                'secondary_rgb' => (string) ($item['theme_secondary_rgb'] ?? '124, 168, 224'),
+                'dark_rgb' => (string) ($item['theme_dark_rgb'] ?? '11, 14, 24'),
+                'watched_count' => $summary['watched_count'],
+                'total_count' => $summary['total_count'],
+                'progress_percent' => $summary['progress_percent'],
+                'rank' => $this->journey->resolveRank(
+                    $item['ranks'] ?? $this->catalog->defaultRanks(),
+                    $summary['progress_percent']
+                ),
+                'route' => route('sagas.show', ['slug' => (string) ($item['slug'] ?? $slug)]),
+            ];
+        }
+
+        $curatedSagas = [];
+        foreach ($curatedConfigs as $item) {
+            $collectionId = (int) ($item['tmdb_collection_id'] ?? 0);
+            $collection = $collectionsById[$collectionId] ?? null;
+            $summary = $summaries[$collectionId] ?? [
+                'watched_count' => 0,
+                'total_count' => is_array($collection) ? count($collection['parts'] ?? []) : 0,
+                'progress_percent' => 0,
+            ];
+
+            $posterPath = is_array($collection)
+                ? ($collection['poster_path'] ?? $collection['backdrop_path'] ?? null)
+                : null;
+            $backdropPath = is_array($collection)
+                ? ($collection['backdrop_path'] ?? $collection['poster_path'] ?? null)
+                : null;
+            $target = $this->catalog->resolveRouteTargetForCollection($collectionId);
+
+            $curatedSagas[] = [
+                'collection_id' => $collectionId,
+                'title' => (string) ($item['title'] ?? ($collection['name'] ?? 'Saga')),
+                'tagline' => (string) ($item['tagline'] ?? ''),
+                'unit_label' => (string) ($item['unit_label'] ?? 'Capítulos'),
+                'poster_url' => $this->tmdb->getImageUrl($posterPath, 'w342'),
+                'backdrop_url' => $this->tmdb->getImageUrl($backdropPath, 'w780'),
+                'watched_count' => $summary['watched_count'],
+                'total_count' => $summary['total_count'],
+                'progress_percent' => $summary['progress_percent'],
+                'route' => route($target['name'], $target['params']),
+            ];
+        }
+
+        return view('sagas.index', compact('featuredPortals', 'curatedSagas'));
+    }
+
     public function show(string $slug)
     {
         $featured = $this->catalog->findFeaturedBySlug($slug);

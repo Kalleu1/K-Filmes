@@ -1,4 +1,5 @@
 @import "./sagas/base.css";
+@import "./sagas/index.css";
 @import "./sagas/hero.css";
 @import "./sagas/journey.css";
 @import "./sagas/themes/harry-potter.css";
