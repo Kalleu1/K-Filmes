@@ -7,6 +7,10 @@ const SHADER_LOADERS = {
     'gotham-rain': () => import('./gotham-rain.glsl'),
     'matrix-rain': () => import('./matrix-rain.glsl'),
     'hyperspace-stars': () => import('./hyperspace-stars.glsl'),
+    'mockingjay-fire': () => import('./mockingjay-fire.glsl'),
+    'black-pearl-fog': () => import('./black-pearl-fog.glsl'),
+    'isla-nublar-rain': () => import('./isla-nublar-rain.glsl'),
+    'continental-neon': () => import('./continental-neon.glsl'),
     'cinema-grain': () => import('./cinema-grain.glsl'),
 };
 

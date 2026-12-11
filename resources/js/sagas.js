@@ -1,4 +1,5 @@
 import SagaWebGLRunner from './sagas/webgl-runner';
+import { initSagaIntro } from './sagas/intro-orchestrator';
 import { initSagaScrollChoreography } from './sagas/scroll-choreography';
 import { initSagaOstPlayer } from './sagas/ost-player';
 
@@ -38,6 +39,7 @@ function initSagasPage() {
         });
     }
 
+    initSagaIntro(page, initialEnabled);
     initSagaScrollChoreography(page, runner);
     initSagaOstPlayer(page, runner);
 }

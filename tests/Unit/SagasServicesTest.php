@@ -44,12 +44,23 @@ class SagasServicesTest extends TestCase
         $featured = $catalog->featured();
         $curated = $catalog->curated();
 
-        $expectedSlugs = ['harry-potter', 'duna', 'senhor-dos-aneis', 'cavaleiro-das-trevas', 'matrix', 'star-wars'];
+        $expectedSlugs = [
+            'harry-potter',
+            'duna',
+            'senhor-dos-aneis',
+            'cavaleiro-das-trevas',
+            'matrix',
+            'star-wars',
+            'jogos-vorazes',
+            'piratas-do-caribe',
+            'jurassic-park',
+            'john-wick',
+        ];
         foreach ($expectedSlugs as $slug) {
             $this->assertArrayHasKey($slug, $featured);
         }
 
-        $this->assertCount(6, $featured);
+        $this->assertCount(10, $featured);
         $this->assertCount(6, $curated);
 
         $featuredIds = array_map(
@@ -72,9 +83,14 @@ class SagasServicesTest extends TestCase
         $this->assertSame(['slug' => 'senhor-dos-aneis'], $lotrTarget['params']);
         $this->assertTrue($lotrTarget['featured']);
 
-        $otherTarget = $catalog->resolveRouteTargetForCollection(230);
+        $hgTarget = $catalog->resolveRouteTargetForCollection(131635);
+        $this->assertSame('sagas.show', $hgTarget['name']);
+        $this->assertSame(['slug' => 'jogos-vorazes'], $hgTarget['params']);
+        $this->assertTrue($hgTarget['featured']);
+
+        $otherTarget = $catalog->resolveRouteTargetForCollection(84);
         $this->assertSame('sagas.showTmdb', $otherTarget['name']);
-        $this->assertSame(['collection_id' => 230], $otherTarget['params']);
+        $this->assertSame(['collection_id' => 84], $otherTarget['params']);
         $this->assertFalse($otherTarget['featured']);
     }
 

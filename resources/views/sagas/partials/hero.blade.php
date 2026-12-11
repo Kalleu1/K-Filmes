@@ -16,6 +16,10 @@
 
     <div class="saga-hero-vignette" aria-hidden="true"></div>
 
+    @if(!empty($saga['intro']))
+        @includeIf('sagas.partials.intros.' . $saga['intro'])
+    @endif
+
     <div class="saga-hero-top-bar">
         <x-back-button context="icon" href="{{ route('sagas.index') }}" />
 

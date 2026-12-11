@@ -183,13 +183,16 @@
 }
 
 .sagas-hub-page .saga-portal-card[data-saga-theme="harry-potter"] .saga-portal-title,
-.sagas-hub-page .saga-portal-card[data-saga-theme="senhor-dos-aneis"] .saga-portal-title {
+.sagas-hub-page .saga-portal-card[data-saga-theme="senhor-dos-aneis"] .saga-portal-title,
+.sagas-hub-page .saga-portal-card[data-saga-theme="jogos-vorazes"] .saga-portal-title,
+.sagas-hub-page .saga-portal-card[data-saga-theme="piratas-do-caribe"] .saga-portal-title {
     font-family: 'Cinzel', Georgia, serif;
     letter-spacing: 0.03em;
 }
 
 .sagas-hub-page .saga-portal-card[data-saga-theme="duna"] .saga-portal-title,
-.sagas-hub-page .saga-portal-card[data-saga-theme="cavaleiro-das-trevas"] .saga-portal-title {
+.sagas-hub-page .saga-portal-card[data-saga-theme="cavaleiro-das-trevas"] .saga-portal-title,
+.sagas-hub-page .saga-portal-card[data-saga-theme="jurassic-park"] .saga-portal-title {
     letter-spacing: 0.1em;
     text-transform: uppercase;
 }
@@ -199,7 +202,8 @@
     letter-spacing: 0.02em;
 }
 
-.sagas-hub-page .saga-portal-card[data-saga-theme="star-wars"] .saga-portal-title {
+.sagas-hub-page .saga-portal-card[data-saga-theme="star-wars"] .saga-portal-title,
+.sagas-hub-page .saga-portal-card[data-saga-theme="john-wick"] .saga-portal-title {
     font-family: 'Orbitron', sans-serif;
     letter-spacing: 0.07em;
 }

@@ -4,7 +4,7 @@ O módulo **Mundos & Sagas** transforma franquias e coleções da TMDB em págin
 
 ## 1. Rotas e Navegação
 
-- `GET /sagas` (`sagas.index` — `SagaController@index`): galeria principal com os 6 **Universos Autorais** (`harry-potter`, `duna`, `senhor-dos-aneis`, `cavaleiro-das-trevas`, `matrix`, `star-wars`) e a curadoria de **Coleções Icônicas** da TMDB, com busca (`q`), filtros por categoria (`categoria`) e tipo (`tipo`), carregamento progressivo (`limite_autorais` / `limite_colecoes`) e imagens responsivas (`srcset` `w780`/`w1280`).
+- `GET /sagas` (`sagas.index` — `SagaController@index`): galeria principal com os 10 **Universos Autorais** (`harry-potter`, `duna`, `senhor-dos-aneis`, `cavaleiro-das-trevas`, `matrix`, `star-wars`, `jogos-vorazes`, `piratas-do-caribe`, `jurassic-park`, `john-wick`) e a curadoria de **Coleções Icônicas** da TMDB, com busca (`q`), filtros por categoria (`categoria`) e tipo (`tipo`), carregamento progressivo (`limite_autorais` / `limite_colecoes`) e imagens responsivas (`srcset` `w780`/`w1280`).
 - `GET /sagas/{slug}` (`sagas.show` — `SagaController@show`): jornada autoral configurada em `config/sagas.php`.
 - `GET /sagas/tmdb/{collection_id}` (`sagas.showTmdb` — `SagaController@showTmdb`): jornada automática para qualquer coleção TMDB com 2+ filmes (com redirecionamento transparente caso o `collection_id` pertença a uma saga autoral).
 - **Entradas na UI**:
@@ -14,7 +14,7 @@ O módulo **Mundos & Sagas** transforma franquias e coleções da TMDB em págin
 
 ## 2. Backend e Isolamento Multiusuário
 
-- `config/sagas.php`: catálogo de `categories`, das 6 sagas autorais (`featured`), das 6 coleções em destaque (`curated`) e `default_ranks`. Cada item já traz metadados `kind` (atualmente `'saga'`, preparado para futuros mundos por diretor ou movimento) e `category`.
+- `config/sagas.php`: catálogo de `categories`, das 10 sagas autorais (`featured`), das 6 coleções em destaque (`curated`) e `default_ranks`. Cada item já traz metadados `kind` (atualmente `'saga'`, preparado para futuros mundos por diretor ou movimento) e `category`.
 - `App\Services\TMDBService`:
   - `getMovie()` (`tmdb:movie:v4:{id}:{language}`) expõe `belongs_to_collection`.
   - `getCollection(int $collectionId)` (`tmdb:collection_details:v1:{id}:{language}`) ordena os capítulos cronologicamente por `release_date` com TTL escalonado por jitter (`1440 + ($id % 360)` min).
@@ -30,16 +30,17 @@ O módulo **Mundos & Sagas** transforma franquias e coleções da TMDB em págin
 
 - **CSS** (`resources/css/pages/sagas.css`):
   - `sagas/base.css`, `sagas/index.css`, `sagas/hero.css`, `sagas/journey.css`
-  - Temas autorais: `sagas/themes/harry-potter.css`, `sagas/themes/duna.css`, `sagas/themes/senhor-dos-aneis.css`, `sagas/themes/cavaleiro-das-trevas.css`, `sagas/themes/matrix.css`, `sagas/themes/star-wars.css`
+  - Temas autorais: `sagas/themes/harry-potter.css`, `sagas/themes/duna.css`, `sagas/themes/senhor-dos-aneis.css`, `sagas/themes/cavaleiro-das-trevas.css`, `sagas/themes/matrix.css`, `sagas/themes/star-wars.css`, `sagas/themes/jogos-vorazes.css`, `sagas/themes/piratas-do-caribe.css`, `sagas/themes/jurassic-park.css`, `sagas/themes/john-wick.css`
   - Banner global em detalhes de filme: `resources/css/components/saga-banner.css` (importado em `resources/css/app.css`).
 - **JS** (`resources/js/sagas.js`):
   - `sagas/webgl-runner.js`: WebGL1 puro (sem Three.js), `dpr <= 1.5`, FPS ~30fps, pausa quando a aba perde foco ou sai do viewport (`IntersectionObserver`) e respeita `prefers-reduced-motion: reduce` + preferência persistida em `localStorage` (`sagas:glslDisabled`).
+  - `sagas/intro-orchestrator.js`: sistema reutilizável de abertura única (`intro` em `config/sagas.php`, parciais em `resources/views/sagas/partials/intros/`), executado uma única vez via GSAP ao abrir o portal (ex.: `mockingjay-wings` no *Jogos Vorazes*) e respeitando `prefers-reduced-motion: reduce` / toggle visual.
   - `sagas/scroll-choreography.js`: alterna a intensidade/velocidade de scroll via `--saga-scroll` e revela nós da linha do tempo.
   - `sagas/ost-player.js`: player sob demanda exclusivo de sagas autorais (`is_featured`), nunca iniciando áudio automaticamente.
 - **Shaders GLSL** (`resources/js/sagas/shaders/`):
   - `index.js`: carrega cada fragment shader sob demanda via dynamic `import()` (code splitting no Vite em chunks separados).
   - `common.glsl.js`: vértice fullscreen e utilitários simplex/FBM.
-  - `lumos-mist.glsl.js` (Harry Potter), `spice-wind.glsl.js` (Duna), `ember-ring.glsl.js` (O Senhor dos Anéis), `gotham-rain.glsl.js` (O Cavaleiro das Trevas), `matrix-rain.glsl.js` (Matrix), `hyperspace-stars.glsl.js` (Star Wars) e `cinema-grain.glsl.js` (fallback automático).
+  - `lumos-mist.glsl.js` (Harry Potter: névoa + feixe Lumos), `spice-wind.glsl.js` (Duna: dunas + especiaria), `ember-ring.glsl.js` (O Senhor dos Anéis: anel + brasas), `gotham-rain.glsl.js` (O Cavaleiro das Trevas: chuva noir + holofote), `matrix-rain.glsl.js` (Matrix: chuva de código), `hyperspace-stars.glsl.js` (Star Wars: hiperespaço), `mockingjay-fire.glsl.js` (Jogos Vorazes: cúpula hexagonal + explosão única de fogo), `black-pearl-fog.glsl.js` (Piratas do Caribe: cáusticas oceânicas + bússola SDF), `isla-nublar-rain.glsl.js` (Jurassic Park: ondas sísmicas ritmadas na água) e `continental-neon.glsl.js` (John Wick: lasers volumétricos + sala de espelhos + retícula tática), além de `cinema-grain.glsl.js` (fallback automático).
 
 ## 4. Como Adicionar uma Nova Saga
 

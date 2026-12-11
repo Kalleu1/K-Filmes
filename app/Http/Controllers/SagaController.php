@@ -159,6 +159,7 @@ class SagaController extends Controller
         $saga = [
             'theme' => $featured['slug'],
             'shader' => $featured['shader'],
+            'intro' => $featured['intro'] ?? null,
             'font_family' => $featured['font_family'] ?? 'Outfit',
             'name' => $featured['name'],
             'unit_label' => $featured['unit_label'],

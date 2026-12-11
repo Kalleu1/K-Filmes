@@ -1,0 +1,28 @@
+/* Tema Autoral: A Alta Cúpula — John Wick */
+
+.saga-page[data-saga-theme="john-wick"] .saga-hero-title,
+.saga-page[data-saga-theme="john-wick"] .saga-section-heading h2,
+.saga-page[data-saga-theme="john-wick"] .saga-chapter-marker {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 0.08em;
+}
+
+.saga-page[data-saga-theme="john-wick"] .saga-journey-hud,
+.saga-page[data-saga-theme="john-wick"] .saga-next-stop,
+.saga-page[data-saga-theme="john-wick"] .saga-chapter-card {
+    border-radius: 8px;
+}
+
+.saga-page[data-saga-theme="john-wick"] .saga-journey-hud,
+.saga-page[data-saga-theme="john-wick"] .saga-next-stop {
+    border-color: rgba(var(--saga-accent), 0.42);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        0 0 36px rgba(var(--saga-accent), 0.16),
+        inset 0 1px 0 rgba(var(--saga-secondary), 0.25);
+}
+
+.saga-page[data-saga-theme="john-wick"] .saga-progress-fill {
+    background: linear-gradient(90deg, rgb(var(--saga-secondary)), rgb(var(--saga-accent)), #ffc4e4);
+    box-shadow: 0 0 16px rgba(var(--saga-accent), 0.6);
+}
