@@ -1,4 +1,9 @@
 import gsap from 'gsap';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { CustomEase } from 'gsap/CustomEase';
+import { CustomWiggle } from 'gsap/CustomWiggle';
+
+gsap.registerPlugin(DrawSVGPlugin, CustomEase, CustomWiggle);
 
 export default function playFactionGlassBreak(overlay, onComplete) {
     const svg = overlay.querySelector('.divergent-svg');
@@ -12,6 +17,8 @@ export default function playFactionGlassBreak(overlay, onComplete) {
         return;
     }
 
+    const glassShake = CustomWiggle.create('divGlassShake', { wiggles: 8, type: 'easeOut' });
+
     gsap.set(overlay, { opacity: 1 });
     gsap.set(ring, { scale: 0.8, opacity: 0, svgOrigin: '210 160' });
     if (nodes.length > 0) {
@@ -20,16 +27,7 @@ export default function playFactionGlassBreak(overlay, onComplete) {
     if (glow) {
         gsap.set(glow, { scale: 0.2, opacity: 0, svgOrigin: '210 160' });
     }
-
-    cracks.forEach((crack) => {
-        let len = 180;
-        try {
-            len = crack.getTotalLength() || 180;
-        } catch {
-            len = 180;
-        }
-        gsap.set(crack, { strokeDasharray: len, strokeDashoffset: len, opacity: 0.95 });
-    });
+    gsap.set(cracks, { drawSVG: '0% 0%', opacity: 0.96 });
 
     const tl = gsap.timeline({
         onComplete: () => onComplete?.(),
@@ -47,11 +45,11 @@ export default function playFactionGlassBreak(overlay, onComplete) {
     }
 
     tl.to(cracks, {
-        strokeDashoffset: 0,
-        duration: 0.52,
+        drawSVG: '0% 100%',
+        duration: 0.5,
         stagger: 0.03,
         ease: 'power3.out',
-    }, 0.88)
-        .to(svg, { x: 4, duration: 0.05, repeat: 3, yoyo: true, ease: 'none' }, 0.92)
+    }, 0.86)
+        .to(svg, { x: 6, rotation: 0.85, duration: 0.48, ease: glassShake, svgOrigin: '210 160' }, 0.88)
         .to(svg, { scale: 1.12, opacity: 0, duration: 0.55, ease: 'power2.in' }, 1.82);
 }

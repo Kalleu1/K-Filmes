@@ -1,7 +1,16 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
+
+const TECH_THEMES = new Set([
+    'matrix',
+    'missao-impossivel',
+    'john-wick',
+    'james-bond-007',
+]);
 
 export function revealSagaHero(page) {
     if (!page) return;
@@ -37,11 +46,76 @@ export function revealSagaHero(page) {
         gsap.to(heroItems, {
             y: 0,
             autoAlpha: 1,
-            duration: 0.85,
-            stagger: 0.09,
+            duration: 0.82,
+            stagger: 0.08,
             ease: 'power3.out',
             clearProps: 'transform,opacity,visibility',
         });
+    }
+
+    try {
+        const theme = page.dataset.sagaTheme || '';
+        const isTech = TECH_THEMES.has(theme);
+        const heroTitle = page.querySelector('.saga-hero-title');
+        const epigraph = page.querySelector('.saga-hero-epigraph');
+        const rankName = page.querySelector('.saga-rank-name');
+
+        if (isTech) {
+            const scrambleChars = theme === 'matrix' ? '01#$%&' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+            if (heroTitle && heroTitle.textContent.trim() !== '') {
+                const finalTitle = heroTitle.textContent.trim();
+                gsap.to(heroTitle, {
+                    duration: 0.95,
+                    scrambleText: {
+                        text: finalTitle,
+                        chars: scrambleChars,
+                        revealDelay: 0.12,
+                    },
+                });
+            }
+
+            if (rankName && rankName.textContent.trim() !== '') {
+                const finalRank = rankName.textContent.trim();
+                gsap.to(rankName, {
+                    duration: 0.85,
+                    delay: 0.16,
+                    scrambleText: {
+                        text: finalRank,
+                        chars: scrambleChars,
+                        revealDelay: 0.15,
+                    },
+                });
+            }
+        } else if (heroTitle && heroTitle.textContent.trim() !== '') {
+            const titleSplit = SplitText.create(heroTitle, {
+                type: 'words, chars',
+                mask: 'words',
+            });
+            gsap.from(titleSplit.chars, {
+                yPercent: 105,
+                autoAlpha: 0,
+                duration: 0.55,
+                stagger: 0.022,
+                ease: 'power3.out',
+                onComplete: () => titleSplit.revert(),
+            });
+        }
+
+        if (epigraph && epigraph.textContent.trim() !== '') {
+            const epigraphSplit = SplitText.create(epigraph, { type: 'words' });
+            gsap.from(epigraphSplit.words, {
+                y: 10,
+                autoAlpha: 0,
+                duration: 0.45,
+                stagger: 0.02,
+                delay: 0.12,
+                ease: 'power2.out',
+                onComplete: () => epigraphSplit.revert(),
+            });
+        }
+    } catch {
+        // Fallback seguro: o fade-in base dos [data-hero-animate] já garante total visibilidade
     }
 }
 
@@ -108,7 +182,6 @@ export function initSagaScrollChoreography(page, runner, options = {}) {
         }
     });
 
-    // Parallax do backdrop apenas em tablet/desktop para evitar repaints durante scroll no mobile
     mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
         const hero = page.querySelector('.saga-hero');
         const backdropImg = hero?.querySelector('.saga-hero-backdrop');

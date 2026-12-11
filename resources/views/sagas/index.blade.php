@@ -13,8 +13,19 @@
     @vite('resources/css/pages/sagas.css')
 @endpush
 
+@push('scripts')
+    @vite('resources/js/sagas.js')
+@endpush
+
 @section('content')
-<div class="sagas-hub-page">
+@php
+    $isHubComplete = ! $hasMoreFeatured
+        && ! $hasMoreCurated
+        && $searchQuery === ''
+        && $activeCategory === ''
+        && $activeScope === 'todos';
+@endphp
+<div class="sagas-hub-page" data-hub-complete="{{ $isHubComplete ? '1' : '0' }}">
     <header class="sagas-hub-hero">
         <div class="sagas-hub-hero-inner">
             <span class="sagas-hub-eyebrow">
@@ -64,9 +75,12 @@
 
                 <div class="sagas-hub-search-actions">
                     <button type="submit" class="sagas-hub-search-btn">Buscar</button>
-                    @if($hasActiveFilter)
-                        <a href="{{ route('sagas.index') }}" class="sagas-hub-clear-btn">Limpar</a>
-                    @endif
+                    <a
+                        href="{{ route('sagas.index') }}"
+                        class="sagas-hub-clear-btn"
+                        data-hub-reset
+                        @if(!$hasActiveFilter) hidden @endif
+                    >Limpar</a>
                 </div>
             </form>
 
@@ -76,6 +90,7 @@
                         <a
                             href="{{ $buildHubUrl(['tipo' => $scopeKey === 'todos' ? null : $scopeKey]) }}"
                             class="sagas-hub-pill {{ $activeScope === $scopeKey ? 'sagas-hub-pill--active' : '' }}"
+                            data-filter-scope="{{ $scopeKey }}"
                         >
                             {{ $scopeLabel }}
                         </a>
@@ -87,6 +102,7 @@
                         <a
                             href="{{ $buildHubUrl(['categoria' => null]) }}"
                             class="sagas-hub-pill {{ $activeCategory === '' ? 'sagas-hub-pill--active' : '' }}"
+                            data-filter-category=""
                         >
                             Todas categorias
                         </a>
@@ -94,6 +110,7 @@
                             <a
                                 href="{{ $buildHubUrl(['categoria' => $catSlug]) }}"
                                 class="sagas-hub-pill {{ $activeCategory === $catSlug ? 'sagas-hub-pill--active' : '' }}"
+                                data-filter-category="{{ $catSlug }}"
                             >
                                 {{ $catLabel }}
                             </a>
@@ -104,9 +121,9 @@
         </section>
 
         @if(!empty($featuredPortals))
-            <section class="sagas-hub-section" aria-labelledby="sagas-featured-heading">
+            <section class="sagas-hub-section" data-hub-section="autorais" aria-labelledby="sagas-featured-heading">
                 <div class="sagas-hub-section-header">
-                    <h2 id="sagas-featured-heading">Universos Autorais ({{ $featuredTotal }})</h2>
+                    <h2 id="sagas-featured-heading">Universos Autorais (<span data-hub-count="autorais">{{ $featuredTotal }}</span>)</h2>
                     <p>Experiências imersivas com atmosfera GLSL interativa e trilha sonora sob demanda.</p>
                 </div>
 
@@ -115,6 +132,9 @@
                         <a
                             href="{{ $portal['route'] }}"
                             class="saga-portal-card"
+                            data-hub-card="autorais"
+                            data-category="{{ $portal['category'] }}"
+                            data-search="{{ mb_strtolower($portal['title'] . ' ' . $portal['tagline'] . ' ' . $portal['unit_label'], 'UTF-8') }}"
                             data-saga-theme="{{ $portal['theme'] }}"
                             style="
                                 --portal-accent: {{ $portal['accent_rgb'] }};
@@ -190,15 +210,21 @@
         @endif
 
         @if(!empty($curatedSagas))
-            <section class="sagas-hub-section" aria-labelledby="sagas-curated-heading">
+            <section class="sagas-hub-section" data-hub-section="colecoes" aria-labelledby="sagas-curated-heading">
                 <div class="sagas-hub-section-header">
-                    <h2 id="sagas-curated-heading">Coleções Icônicas ({{ $curatedTotal }})</h2>
+                    <h2 id="sagas-curated-heading">Coleções Icônicas (<span data-hub-count="colecoes">{{ $curatedTotal }}</span>)</h2>
                     <p>Trilogias e franquias clássicas prontas para maratonar com seu progresso real.</p>
                 </div>
 
                 <div class="sagas-curated-grid">
                     @foreach($curatedSagas as $saga)
-                        <a href="{{ $saga['route'] }}" class="saga-curated-card">
+                        <a
+                            href="{{ $saga['route'] }}"
+                            class="saga-curated-card"
+                            data-hub-card="colecoes"
+                            data-category="{{ $saga['category'] }}"
+                            data-search="{{ mb_strtolower($saga['title'] . ' ' . $saga['tagline'] . ' ' . $saga['unit_label'], 'UTF-8') }}"
+                        >
                             <div class="saga-curated-media">
                                 @if(!empty($saga['backdrop_url']))
                                     <img
@@ -252,14 +278,16 @@
             </section>
         @endif
 
-        @if(empty($featuredPortals) && empty($curatedSagas))
-            <div class="sagas-hub-empty">
-                <i class="fa-solid fa-film" aria-hidden="true"></i>
-                <h3>Nenhum universo ou coleção encontrado</h3>
-                <p>Tente outro termo de busca ou remova os filtros ativos para explorar todo o catálogo.</p>
-                <a href="{{ route('sagas.index') }}" class="sagas-hub-more-btn">Mostrar tudo</a>
-            </div>
-        @endif
+        <div
+            class="sagas-hub-empty"
+            data-hub-empty
+            @if(!empty($featuredPortals) || !empty($curatedSagas)) hidden @endif
+        >
+            <i class="fa-solid fa-film" aria-hidden="true"></i>
+            <h3>Nenhum universo ou coleção encontrado</h3>
+            <p>Tente outro termo de busca ou remova os filtros ativos para explorar todo o catálogo.</p>
+            <a href="{{ route('sagas.index') }}" class="sagas-hub-more-btn" data-hub-reset>Mostrar tudo</a>
+        </div>
 
         <aside class="sagas-hub-hint">
             <i class="fa-solid fa-compass" aria-hidden="true"></i>

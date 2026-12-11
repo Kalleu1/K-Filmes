@@ -1,4 +1,8 @@
 import gsap from 'gsap';
+import { CustomEase } from 'gsap/CustomEase';
+import { CustomWiggle } from 'gsap/CustomWiggle';
+
+gsap.registerPlugin(CustomEase, CustomWiggle);
 
 export default function playNublarAmber(overlay, onComplete) {
     const svg = overlay.querySelector('.gate-svg');
@@ -13,6 +17,8 @@ export default function playNublarAmber(overlay, onComplete) {
         return;
     }
 
+    const trexTremor = CustomWiggle.create('trexTremor', { wiggles: 6, type: 'easeOut' });
+
     gsap.set(overlay, { opacity: 1 });
     gsap.set(svg, { scale: 0.94, opacity: 0, svgOrigin: '240 160' });
     gsap.set([leftDoor, rightDoor], { x: 0 });
@@ -24,18 +30,21 @@ export default function playNublarAmber(overlay, onComplete) {
         onComplete: () => onComplete?.(),
     });
 
-    tl.to(svg, { scale: 1, opacity: 1, duration: 0.58, ease: 'power2.out' }, 0);
+    tl.to(svg, { scale: 1, opacity: 1, duration: 0.52, ease: 'power2.out' }, 0)
+        // Dois impactos sísmicos pesados simulando passos do T-Rex antes do portão abrir
+        .to(svg, { y: 4.5, duration: 0.34, ease: trexTremor }, 0.22)
+        .to(svg, { y: 5.5, duration: 0.36, ease: trexTremor }, 0.64);
 
     if (leftFlame && rightFlame) {
-        tl.to([leftFlame, rightFlame], { scale: 1.05, opacity: 1, duration: 0.42, ease: 'back.out(1.6)' }, 0.25)
-            .to([leftFlame, rightFlame], { scale: 0.9, duration: 0.18, repeat: 4, yoyo: true, ease: 'sine.inOut' }, 0.7);
+        tl.to([leftFlame, rightFlame], { scale: 1.08, opacity: 1, duration: 0.38, ease: 'back.out(1.6)' }, 0.24)
+            .to([leftFlame, rightFlame], { scale: 0.88, duration: 0.18, repeat: 4, yoyo: true, ease: 'sine.inOut' }, 0.68);
     }
 
     if (light) {
-        tl.to(light, { scale: 1.12, opacity: 0.95, duration: 0.95, ease: 'power2.out' }, 0.6);
+        tl.to(light, { scale: 1.15, opacity: 0.96, duration: 0.95, ease: 'power2.out' }, 0.72);
     }
 
-    tl.to(leftDoor, { x: -56, duration: 1.05, ease: 'power2.inOut' }, 0.58)
-        .to(rightDoor, { x: 56, duration: 1.05, ease: 'power2.inOut' }, 0.58)
-        .to(svg, { scale: 1.18, opacity: 0, duration: 0.62, ease: 'power2.in' }, 1.88);
+    tl.to(leftDoor, { x: -56, duration: 1.02, ease: 'power2.inOut' }, 0.72)
+        .to(rightDoor, { x: 56, duration: 1.02, ease: 'power2.inOut' }, 0.72)
+        .to(svg, { scale: 1.18, opacity: 0, duration: 0.6, ease: 'power2.in' }, 1.98);
 }

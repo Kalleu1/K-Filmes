@@ -1,4 +1,8 @@
 import gsap from 'gsap';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+
+gsap.registerPlugin(DrawSVGPlugin, MotionPathPlugin);
 
 export default function playNightFuryFlight(overlay, onComplete) {
     const dragon = overlay.querySelector('.nf-dragon');
@@ -12,21 +16,14 @@ export default function playNightFuryFlight(overlay, onComplete) {
         return;
     }
 
-    let trailLen = 900;
-    try {
-        trailLen = trail.getTotalLength() || 900;
-    } catch {
-        trailLen = 900;
-    }
-
     gsap.set(overlay, { opacity: 1 });
-    gsap.set(trail, { strokeDasharray: trailLen, strokeDashoffset: trailLen, opacity: 0.9 });
+    gsap.set(trail, { drawSVG: '0% 0%', opacity: 0.92 });
     if (burst) {
         gsap.set(burst, { scale: 0.25, opacity: 0, svgOrigin: '450 129' });
     }
 
-    // Silhueta pequena e distante cruzando horizontalmente de ponta a ponta como um jato
-    gsap.set(dragon, { x: -70, y: 132, rotation: -1, scale: 0.72, opacity: 1 });
+    // Mantém a silhueta pequena e distante estilo jato percorrendo o arco rasante
+    gsap.set(dragon, { scale: 0.72, opacity: 1 });
     gsap.set(nearWing, { scaleY: 1, svgOrigin: '0 0' });
     gsap.set(farWing, { scaleY: 0.85, svgOrigin: '0 0' });
 
@@ -35,16 +32,18 @@ export default function playNightFuryFlight(overlay, onComplete) {
     });
 
     tl.to(dragon, {
-        x: 970,
-        y: 126,
-        duration: 1.35,
+        duration: 1.38,
         ease: 'power1.inOut',
+        motionPath: {
+            path: trail,
+            align: trail,
+            alignOrigin: [0.5, 0.5],
+            autoRotate: true,
+        },
     }, 0)
-        .to(trail, {
-            strokeDashoffset: 0,
-            duration: 1.3,
-            ease: 'power1.inOut',
-        }, 0.04)
+        .to(trail, { drawSVG: '0% 30%', duration: 0.36, ease: 'power1.in' }, 0)
+        .to(trail, { drawSVG: '70% 100%', duration: 0.88, ease: 'none' }, 0.36)
+        .to(trail, { drawSVG: '100% 100%', opacity: 0, duration: 0.32, ease: 'power1.out' }, 1.24)
         .to(nearWing, {
             scaleY: -0.78,
             duration: 0.19,
@@ -61,10 +60,9 @@ export default function playNightFuryFlight(overlay, onComplete) {
         }, 0.06);
 
     if (burst) {
-        tl.to(burst, { scale: 1.45, opacity: 0.85, duration: 0.22, ease: 'power2.out' }, 0.6)
-            .to(burst, { scale: 2.1, opacity: 0, duration: 0.42, ease: 'power2.out' }, 0.82);
+        tl.to(burst, { scale: 1.45, opacity: 0.85, duration: 0.22, ease: 'power2.out' }, 0.62)
+            .to(burst, { scale: 2.1, opacity: 0, duration: 0.42, ease: 'power2.out' }, 0.84);
     }
 
-    tl.to(trail, { opacity: 0, duration: 0.55, ease: 'power2.out' }, 1.15)
-        .to(overlay, { opacity: 0, duration: 0.35, ease: 'power2.in' }, 1.65);
+    tl.to(overlay, { opacity: 0, duration: 0.34, ease: 'power2.in' }, 1.56);
 }

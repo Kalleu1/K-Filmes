@@ -14,10 +14,10 @@
             </radialGradient>
         </defs>
 
-        {{-- Rastro fino horizontal (contrail de plasma) de ponta a ponta --}}
+        {{-- Rastro fino horizontal com arco rasante sutil de ponta a ponta --}}
         <path
             class="nf-trail"
-            d="M0 132 L900 126"
+            d="M-50 142 Q450 108 950 124"
             stroke="url(#nfPlasmaGrad)"
             stroke-width="2.6"
             stroke-linecap="round"

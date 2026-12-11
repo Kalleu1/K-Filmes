@@ -576,6 +576,11 @@
     color: rgba(255, 255, 255, 0.66);
 }
 
+.sagas-hub-page .is-filtered-out,
+.sagas-hub-page [hidden] {
+    display: none !important;
+}
+
 @media (max-width: 1023px) {
     .sagas-hub-page .sagas-curated-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));

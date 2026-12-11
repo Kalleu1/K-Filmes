@@ -11,6 +11,7 @@
                 <stop offset="55%" stop-color="#f5a834" />
                 <stop offset="100%" stop-color="#ffe9a3" />
             </linearGradient>
+            <path id="mj-flame-seed" d="M160 124 C176 142 180 168 160 196 C140 168 144 142 160 124 Z" />
         </defs>
 
         {{-- Anel externo e anel interno do broche --}}
@@ -61,8 +62,8 @@
 
         {{-- Corpo, cabeça e cauda centrais do Tordo --}}
         <g class="mj-body">
-            <path d="M160 108C152 110 148 117 150 126L142 132L152 135C153 152 155 174 152 196L146 244L160 234L174 244L168 196C165 174 167 152 168 134C170 124 176 116 186 113L173 111C169 109 164 108 160 108Z" fill="url(#mjGoldFlame)" />
-            <circle cx="163" cy="117" r="2.2" fill="#170b0a" />
+            <path class="mj-body-path" d="M160 108C152 110 148 117 150 126L142 132L152 135C153 152 155 174 152 196L146 244L160 234L174 244L168 196C165 174 167 152 168 134C170 124 176 116 186 113L173 111C169 109 164 108 160 108Z" fill="url(#mjGoldFlame)" />
+            <circle class="mj-eye" cx="163" cy="117" r="2.2" fill="#170b0a" />
         </g>
     </svg>
 </div>

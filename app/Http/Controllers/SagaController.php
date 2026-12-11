@@ -31,7 +31,7 @@ class SagaController extends Controller
         $rawScope = (string) $request->query('tipo', 'todos');
         $activeScope = in_array($rawScope, ['autorais', 'colecoes'], true) ? $rawScope : 'todos';
 
-        $pageSize = 12;
+        $pageSize = 20;
         $featuredLimit = max($pageSize, min(60, (int) $request->query('limite_autorais', $pageSize)));
         $curatedLimit = max($pageSize, min(60, (int) $request->query('limite_colecoes', $pageSize)));
 
@@ -80,6 +80,7 @@ class SagaController extends Controller
             $featuredPortals[] = [
                 'slug' => (string) ($item['slug'] ?? $slug),
                 'theme' => (string) ($item['theme'] ?? $slug),
+                'category' => (string) ($item['category'] ?? ''),
                 'title' => (string) ($item['label'] ?? ($collection['name'] ?? 'Saga')),
                 'tagline' => (string) ($item['portal_tagline'] ?? ($collection['overview'] ?? '')),
                 'unit_label' => (string) ($item['unit_label'] ?? 'Capítulos'),
@@ -119,6 +120,7 @@ class SagaController extends Controller
 
             $curatedSagas[] = [
                 'collection_id' => $collectionId,
+                'category' => (string) ($item['category'] ?? ''),
                 'title' => (string) ($item['title'] ?? ($collection['name'] ?? 'Saga')),
                 'tagline' => (string) ($item['tagline'] ?? ''),
                 'unit_label' => (string) ($item['unit_label'] ?? 'Capítulos'),

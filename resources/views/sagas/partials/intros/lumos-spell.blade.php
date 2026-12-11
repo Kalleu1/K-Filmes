@@ -18,6 +18,9 @@
             stroke-linecap="round"
         />
 
+        {{-- Ponta luminosa da varinha percorrendo o arco --}}
+        <circle class="lumos-wand-tip" r="5" fill="#ffffff" />
+
         {{-- Halo luminoso central do feitiço Lumos Maxima --}}
         <circle class="lumos-halo" cx="210" cy="158" r="118" fill="url(#lumosCoreGrad)" />
 

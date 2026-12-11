@@ -1,4 +1,8 @@
 import gsap from 'gsap';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+
+gsap.registerPlugin(DrawSVGPlugin, MotionPathPlugin);
 
 export default function playImfFuseBurn(overlay, onComplete) {
     const svg = overlay.querySelector('.imf-fuse-svg');
@@ -11,43 +15,37 @@ export default function playImfFuseBurn(overlay, onComplete) {
         return;
     }
 
-    let totalLen = 620;
-    try {
-        totalLen = burnPath.getTotalLength() || 620;
-    } catch {
-        totalLen = 620;
-    }
-
     gsap.set(overlay, { opacity: 1 });
-    gsap.set(burnPath, { strokeDasharray: totalLen, strokeDashoffset: totalLen });
+    gsap.set(burnPath, { drawSVG: '0% 0%', opacity: 1 });
     if (trackPath) {
-        gsap.set(trackPath, { strokeDasharray: totalLen, strokeDashoffset: 0 });
+        gsap.set(trackPath, { drawSVG: '0% 100%' });
     }
+    gsap.set(spark, { scale: 1, opacity: 1 });
 
-    const state = { progress: 0 };
     const tl = gsap.timeline({
         onComplete: () => onComplete?.(),
     });
 
-    tl.to(state, {
-        progress: 1,
-        duration: 1.95,
-        ease: 'power1.inOut',
-        onUpdate: () => {
-            const point = typeof burnPath.getPointAtLength === 'function'
-                ? burnPath.getPointAtLength(totalLen * state.progress)
-                : null;
-            const dash = totalLen * (1 - state.progress);
+    if (trackPath) {
+        tl.to(trackPath, {
+            drawSVG: '100% 100%',
+            duration: 1.92,
+            ease: 'power1.inOut',
+        }, 0);
+    }
 
-            burnPath.style.strokeDashoffset = String(dash);
-            if (trackPath) {
-                trackPath.style.strokeDashoffset = String(-totalLen * state.progress);
-            }
-            if (point) {
-                spark.setAttribute('transform', `translate(${point.x.toFixed(1)}, ${point.y.toFixed(1)})`);
-            }
-        },
-    })
-        .to(spark, { scale: 1.85, duration: 0.22, ease: 'power2.out', transformOrigin: 'center center' }, 1.85)
-        .to(overlay, { opacity: 0, scale: 1.06, duration: 0.55, ease: 'power2.in' }, 2.08);
+    tl.to(burnPath, { drawSVG: '0% 24%', duration: 0.44, ease: 'power1.in' }, 0)
+        .to(burnPath, { drawSVG: '76% 100%', duration: 1.24, ease: 'none' }, 0.44)
+        .to(burnPath, { drawSVG: '100% 100%', duration: 0.28, ease: 'power1.out' }, 1.68)
+        .to(spark, {
+            duration: 1.92,
+            ease: 'power1.inOut',
+            motionPath: {
+                path: burnPath,
+                align: burnPath,
+                alignOrigin: [0.5, 0.5],
+            },
+        }, 0)
+        .to(spark, { scale: 1.95, duration: 0.22, ease: 'power2.out', transformOrigin: 'center center' }, 1.84)
+        .to(overlay, { opacity: 0, scale: 1.06, duration: 0.52, ease: 'power2.in' }, 2.04);
 }

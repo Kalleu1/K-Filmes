@@ -4,6 +4,11 @@ import { initSagaScrollChoreography, revealSagaHero } from './sagas/scroll-chore
 import { initSagaOstPlayer } from './sagas/ost-player';
 
 function initSagasPage() {
+    const hubPage = document.querySelector('.sagas-hub-page');
+    if (hubPage && hubPage.dataset.hubComplete === '1') {
+        import('./sagas/hub-flip').then((m) => m.default(hubPage));
+    }
+
     const page = document.querySelector('.saga-page');
     if (!page) return;
 
