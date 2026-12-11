@@ -152,7 +152,22 @@ class DiscoverController extends Controller
 
         $genres = $tmdb->getGenres();
         $streamingProviders = config('discover_collections.streaming_providers', []);
-        $featuredSagas = $sagaCatalog->featured();
+        $allFeaturedSagas = $sagaCatalog->featured();
+        $totalFeaturedSagas = count($allFeaturedSagas);
+        $featuredSlugs = array_keys($allFeaturedSagas);
+        $rotationKey = date('Y-m-d') . ':' . $shuffleSeed;
+
+        usort($featuredSlugs, static function (string $a, string $b) use ($rotationKey): int {
+            $hashA = sprintf('%u', crc32("{$rotationKey}:{$a}"));
+            $hashB = sprintf('%u', crc32("{$rotationKey}:{$b}"));
+
+            return $hashA <=> $hashB;
+        });
+
+        $featuredSagas = [];
+        foreach (array_slice($featuredSlugs, 0, 3) as $slug) {
+            $featuredSagas[$slug] = $allFeaturedSagas[$slug];
+        }
 
         return view('discover.index', compact(
             'collections',
@@ -161,7 +176,8 @@ class DiscoverController extends Controller
             'streamingProviders',
             'shuffleSeed',
             'nextSeed',
-            'featuredSagas'
+            'featuredSagas',
+            'totalFeaturedSagas'
         ));
     }
 

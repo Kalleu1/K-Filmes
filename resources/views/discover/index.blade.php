@@ -94,7 +94,7 @@
                     <a href="{{ route('sagas.index') }}" class="discover-saga-pill-card discover-saga-pill-card--hub">
                         <span class="discover-saga-tag">Galeria Completa</span>
                         <strong class="discover-saga-name">Ver todas as Sagas</strong>
-                        <span class="discover-saga-tagline">Coleções icônicas, ranking pessoal e progresso</span>
+                        <span class="discover-saga-tagline">{{ $totalFeaturedSagas ?? 6 }} universos autorais + coleções icônicas</span>
                     </a>
                 </div>
             </section>

@@ -7,10 +7,18 @@
 @endsection
 
 @push('styles')
-    @if(($saga['font_family'] ?? '') === 'Cinzel')
+    @php
+        $fontMap = [
+            'Cinzel' => 'Cinzel:wght@600;700;800',
+            'JetBrains Mono' => 'JetBrains+Mono:wght@600;700',
+            'Orbitron' => 'Orbitron:wght@600;700;800',
+        ];
+        $fontSpec = $fontMap[$saga['font_family'] ?? ''] ?? null;
+    @endphp
+    @if($fontSpec)
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family={{ $fontSpec }}&display=swap" rel="stylesheet">
     @endif
     @vite('resources/css/pages/sagas.css')
 @endpush

@@ -44,19 +44,37 @@ class SagasServicesTest extends TestCase
         $featured = $catalog->featured();
         $curated = $catalog->curated();
 
-        $this->assertArrayHasKey('harry-potter', $featured);
-        $this->assertArrayHasKey('duna', $featured);
-        $this->assertCount(2, $featured);
+        $expectedSlugs = ['harry-potter', 'duna', 'senhor-dos-aneis', 'cavaleiro-das-trevas', 'matrix', 'star-wars'];
+        foreach ($expectedSlugs as $slug) {
+            $this->assertArrayHasKey($slug, $featured);
+        }
+
+        $this->assertCount(6, $featured);
         $this->assertCount(6, $curated);
+
+        $featuredIds = array_map(
+            static fn (array $item): int => (int) $item['tmdb_collection_id'],
+            $featured
+        );
+        $curatedIds = array_map(
+            static fn (array $item): int => (int) $item['tmdb_collection_id'],
+            $curated
+        );
+        $this->assertEmpty(array_intersect($featuredIds, $curatedIds));
 
         $hpTarget = $catalog->resolveRouteTargetForCollection(1241);
         $this->assertSame('sagas.show', $hpTarget['name']);
         $this->assertSame(['slug' => 'harry-potter'], $hpTarget['params']);
         $this->assertTrue($hpTarget['featured']);
 
-        $otherTarget = $catalog->resolveRouteTargetForCollection(119);
+        $lotrTarget = $catalog->resolveRouteTargetForCollection(119);
+        $this->assertSame('sagas.show', $lotrTarget['name']);
+        $this->assertSame(['slug' => 'senhor-dos-aneis'], $lotrTarget['params']);
+        $this->assertTrue($lotrTarget['featured']);
+
+        $otherTarget = $catalog->resolveRouteTargetForCollection(230);
         $this->assertSame('sagas.showTmdb', $otherTarget['name']);
-        $this->assertSame(['collection_id' => 119], $otherTarget['params']);
+        $this->assertSame(['collection_id' => 230], $otherTarget['params']);
         $this->assertFalse($otherTarget['featured']);
     }
 
@@ -243,16 +261,16 @@ class SagasServicesTest extends TestCase
 
         // Coleção TMDB genérica sem filmes assistidos
         $genericBanner = $journeyService->buildBannerData([
-            'id' => 119,
-            'name' => 'O Senhor dos Anéis',
-            'poster_path' => '/lotr.jpg',
-            'parts' => [['id' => 120], ['id' => 121], ['id' => 122]],
+            'id' => 230,
+            'name' => 'O Poderoso Chefão',
+            'poster_path' => '/godfather.jpg',
+            'parts' => [['id' => 238], ['id' => 240], ['id' => 242]],
         ], ['watched_count' => 0, 'total_count' => 3, 'progress_percent' => 0], $catalog);
 
         $this->assertNotNull($genericBanner);
         $this->assertFalse($genericBanner['is_featured']);
         $this->assertSame('sagas.showTmdb', $genericBanner['route_name']);
-        $this->assertSame(['collection_id' => 119], $genericBanner['route_params']);
+        $this->assertSame(['collection_id' => 230], $genericBanner['route_params']);
         $this->assertSame('Iniciar Jornada', $genericBanner['cta_label']);
     }
 }
