@@ -6,6 +6,9 @@ const INTRO_LOADERS = {
     'lumos-spell': () => import('./intros/lumos-spell'),
     'lightsaber-ignition': () => import('./intros/lightsaber-ignition'),
     'bat-signal': () => import('./intros/bat-signal'),
+    'arrakis-eclipse': () => import('./intros/arrakis-eclipse'),
+    'one-ring-fire': () => import('./intros/one-ring-fire'),
+    'matrix-pills': () => import('./intros/matrix-pills'),
 };
 
 export function initSagaIntro(page, initialEnabled = true, onComplete = null) {

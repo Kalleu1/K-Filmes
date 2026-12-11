@@ -21,3 +21,19 @@
     background: linear-gradient(90deg, rgb(var(--saga-accent)), rgb(var(--saga-secondary)));
     box-shadow: 0 0 16px rgba(var(--saga-secondary), 0.65);
 }
+
+.saga-page .saga-intro-dune {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-dune .dune-svg {
+    width: min(88vw, 460px);
+    height: auto;
+    filter: drop-shadow(0 0 24px rgba(var(--saga-accent), 0.42));
+}

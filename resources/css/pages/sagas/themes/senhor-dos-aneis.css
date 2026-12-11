@@ -23,3 +23,20 @@
     background: linear-gradient(90deg, rgb(var(--saga-secondary)), rgb(var(--saga-accent)), #ffe9a8);
     box-shadow: 0 0 16px rgba(var(--saga-accent), 0.52);
 }
+
+.saga-page .saga-intro-ring {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-ring .one-ring-svg {
+    width: min(74vw, 320px);
+    height: auto;
+    filter: drop-shadow(0 0 28px rgba(var(--saga-secondary), 0.5))
+        drop-shadow(0 0 14px rgba(var(--saga-accent), 0.48));
+}

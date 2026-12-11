@@ -27,3 +27,19 @@
     background: linear-gradient(90deg, rgb(var(--saga-secondary)), rgb(var(--saga-accent)), #b9ffd6);
     box-shadow: 0 0 16px rgba(var(--saga-accent), 0.62);
 }
+
+.saga-page .saga-intro-matrix {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-matrix .mx-pills-svg {
+    width: min(94vw, 560px);
+    height: auto;
+    filter: drop-shadow(0 0 22px rgba(var(--saga-accent), 0.32));
+}
