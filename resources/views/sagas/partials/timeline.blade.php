@@ -51,9 +51,16 @@
                             @endif
 
                             @if(!empty($chapter['watched_date']))
-                                <span class="saga-chapter-date">Assistido em {{ $chapter['watched_date'] }}</span>
+                                <span class="saga-chapter-date">
+                                    <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+                                    Assistido em {{ $chapter['watched_date'] }}
+                                </span>
                             @endif
                         </div>
+
+                        <span class="saga-chapter-chevron" aria-hidden="true">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </span>
                     </a>
                 </article>
             @endforeach

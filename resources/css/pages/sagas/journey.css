@@ -137,37 +137,64 @@
 
 .saga-page .saga-chapter-card {
     display: grid;
-    grid-template-columns: 108px minmax(0, 1fr);
+    grid-template-columns: 108px minmax(0, 1fr) auto;
     gap: 1.35rem;
     align-items: center;
     padding: 1.15rem;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
     text-decoration: none;
     color: inherit;
-    transition: transform 0.25s ease, border-color 0.25s ease, filter 0.3s ease, opacity 0.3s ease;
+    transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, filter 0.3s ease, opacity 0.3s ease;
 }
 
 .saga-page .saga-chapter-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(var(--saga-accent), 0.45);
+    border-color: rgba(var(--saga-accent), 0.48);
+    background: rgba(255, 255, 255, 0.055);
+}
+
+.saga-page .saga-chapter-card:active {
+    transform: scale(0.992);
+}
+
+.saga-page .saga-chapter-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.34);
+    font-size: 0.82rem;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.saga-page .saga-chapter-card:hover .saga-chapter-chevron {
+    color: rgb(var(--saga-accent));
+    transform: translateX(3px);
 }
 
 .saga-page .saga-chapter-item--locked .saga-chapter-card {
-    opacity: 0.62;
-    filter: saturate(0.45) brightness(0.86);
     border-style: dashed;
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.028);
 }
 
-.saga-page .saga-chapter-item--locked .saga-chapter-card:hover {
-    opacity: 0.95;
-    filter: saturate(0.95) brightness(1);
+@media (hover: hover) and (pointer: fine) {
+    .saga-page .saga-chapter-item--locked .saga-chapter-card {
+        opacity: 0.78;
+        filter: saturate(0.65) brightness(0.92);
+    }
+
+    .saga-page .saga-chapter-item--locked .saga-chapter-card:hover {
+        opacity: 1;
+        filter: saturate(1) brightness(1);
+    }
 }
 
 .saga-page .saga-chapter-item--next .saga-chapter-card {
     border-color: rgba(var(--saga-accent), 0.55);
     background: rgba(var(--saga-accent), 0.08);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
 .saga-page .saga-chapter-poster {
@@ -200,13 +227,13 @@
 .saga-page .saga-chapter-chip--locked { background: rgba(12, 13, 18, 0.78); color: rgba(255, 255, 255, 0.78); }
 
 .saga-page .saga-chapter-meta { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
-.saga-page .saga-chapter-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.saga-page .saga-chapter-top { display: flex; align-items: center; justify-content: space-between; gap: 0.55rem; flex-wrap: wrap; }
 .saga-page .saga-chapter-num { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: rgb(var(--saga-accent)); }
-.saga-page .saga-chapter-rating { font-size: 0.88rem; font-weight: 800; color: rgb(var(--saga-accent)); }
-.saga-page .saga-chapter-meta h3 { margin: 0; font-size: 1.15rem; color: #fff; }
+.saga-page .saga-chapter-rating { font-size: 0.85rem; font-weight: 800; color: rgb(var(--saga-accent)); white-space: nowrap; }
+.saga-page .saga-chapter-meta h3 { margin: 0; font-size: 1.15rem; line-height: 1.25; color: #fff; }
 .saga-page .saga-chapter-quote { margin: 0.15rem 0 0; padding-left: 0.75rem; border-left: 2px solid rgba(var(--saga-accent), 0.6); font-size: 0.88rem; font-style: italic; color: rgba(255, 255, 255, 0.86); }
-.saga-page .saga-chapter-overview { margin: 0; font-size: 0.86rem; line-height: 1.45; color: rgba(255, 255, 255, 0.68); }
-.saga-page .saga-chapter-date { font-size: 0.74rem; color: rgba(255, 255, 255, 0.5); }
+.saga-page .saga-chapter-overview { margin: 0; font-size: 0.86rem; line-height: 1.45; color: rgba(255, 255, 255, 0.72); }
+.saga-page .saga-chapter-date { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.74rem; color: rgba(255, 255, 255, 0.56); margin-top: 0.1rem; }
 
 /* Curva SVG */
 .saga-page .saga-curve-card {
@@ -216,17 +243,171 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+.saga-page .saga-curve-scroll {
+    width: 100%;
+}
+
 .saga-page .saga-curve-svg { width: 100%; height: auto; display: block; }
 .saga-page .saga-curve-label { fill: #ffffff; font-size: 11px; font-weight: 700; }
-.saga-page .saga-curve-roman { fill: rgba(255, 255, 255, 0.55); font-size: 10px; font-weight: 700; }
+.saga-page .saga-curve-roman { fill: rgba(255, 255, 255, 0.6); font-size: 10px; font-weight: 700; }
 
 @media (max-width: 767px) {
-    .saga-page .saga-next-stop { grid-template-columns: 1fr; gap: 1.15rem; padding: 1.15rem; }
-    .saga-page .saga-next-stop-poster { max-width: 160px; }
-    .saga-page .saga-timeline { padding-left: 2.35rem; }
-    .saga-page .saga-timeline-rail { left: 13px; }
-    .saga-page .saga-chapter-marker { left: -2.35rem; width: 28px; height: 28px; font-size: 0.68rem; }
-    .saga-page .saga-chapter-card { grid-template-columns: 78px minmax(0, 1fr); gap: 0.9rem; padding: 0.9rem; }
-    .saga-page .saga-chapter-meta h3 { font-size: 0.98rem; }
-    .saga-page .saga-chapter-overview { font-size: 0.8rem; }
+    /* Próxima Parada compacta estilo card mobile */
+    .saga-page .saga-next-stop {
+        grid-template-columns: 92px minmax(0, 1fr);
+        align-items: start;
+        gap: 0.95rem;
+        padding: 1.05rem;
+        border-radius: 16px;
+    }
+
+    .saga-page .saga-next-stop-poster {
+        max-width: none;
+    }
+
+    .saga-page .saga-next-stop-info {
+        display: contents;
+    }
+
+    .saga-page .saga-next-stop-copy {
+        min-width: 0;
+    }
+
+    .saga-page .saga-next-badge {
+        font-size: 0.68rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .saga-page .saga-next-stop-info h2 {
+        font-size: 1.18rem;
+        line-height: 1.22;
+        margin-bottom: 0.22rem;
+    }
+
+    .saga-page .saga-next-year {
+        font-size: 0.76rem;
+        margin-bottom: 0.45rem;
+    }
+
+    .saga-page .saga-next-stop-info p {
+        margin: 0;
+        font-size: 0.82rem;
+        line-height: 1.45;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .saga-page .saga-next-actions {
+        grid-column: 1 / -1;
+    }
+
+    .saga-page .saga-cta-btn {
+        width: 100%;
+        min-height: 44px;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+    /* Linha do Tempo Mobile */
+    .saga-page .saga-timeline {
+        padding-left: 2.05rem;
+        gap: 1rem;
+    }
+
+    .saga-page .saga-timeline-rail {
+        left: 11px;
+    }
+
+    .saga-page .saga-chapter-marker {
+        left: -2.05rem;
+        top: 1rem;
+        width: 26px;
+        height: 26px;
+        font-size: 0.65rem;
+    }
+
+    .saga-page .saga-chapter-card {
+        grid-template-columns: 78px minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 0.85rem;
+        padding: 0.85rem;
+        border-radius: 14px;
+    }
+
+    .saga-page .saga-chapter-chevron {
+        align-self: center;
+        font-size: 0.75rem;
+    }
+
+    .saga-page .saga-chapter-chip {
+        top: auto;
+        bottom: 4px;
+        left: 4px;
+        right: 4px;
+        padding: 0.16rem 0.35rem;
+        font-size: 0.62rem;
+        text-align: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        white-space: nowrap;
+    }
+
+    .saga-page .saga-chapter-num {
+        font-size: 0.7rem;
+    }
+
+    .saga-page .saga-chapter-rating {
+        font-size: 0.8rem;
+    }
+
+    .saga-page .saga-chapter-meta h3 {
+        font-size: 0.98rem;
+    }
+
+    .saga-page .saga-chapter-overview,
+    .saga-page .saga-chapter-quote {
+        font-size: 0.8rem;
+        line-height: 1.42;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* Curva de notas legível no celular */
+    .saga-page .saga-curve-card {
+        padding: 0.95rem;
+    }
+
+    .saga-page .saga-curve-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+
+    .saga-page .saga-curve-svg {
+        min-width: 340px;
+    }
+
+    .saga-page .saga-curve-scroll--wide .saga-curve-svg {
+        min-width: 460px;
+    }
+}
+
+@media (max-width: 380px) {
+    .saga-page .saga-next-stop {
+        grid-template-columns: 82px minmax(0, 1fr);
+        gap: 0.8rem;
+        padding: 0.95rem;
+    }
+
+    .saga-page .saga-chapter-card {
+        grid-template-columns: 70px minmax(0, 1fr) auto;
+        gap: 0.72rem;
+        padding: 0.78rem;
+    }
 }

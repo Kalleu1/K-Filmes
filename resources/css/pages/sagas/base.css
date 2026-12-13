@@ -5,7 +5,7 @@
     background: rgb(var(--saga-dark, 14, 16, 22));
     color: #e9ecf4;
     padding-bottom: 5rem;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 .saga-page .saga-body {
@@ -44,15 +44,29 @@
 
 @media (max-width: 767px) {
     .saga-page {
-        padding-bottom: calc(var(--mobile-bottom-nav-safe, 80px) + 2rem);
+        padding-bottom: calc(var(--mobile-bottom-nav-safe, 80px) + 1.5rem);
+    }
+
+    body.has-mobile-bottom-nav .saga-page {
+        padding-bottom: 2.25rem;
     }
 
     .saga-page .saga-body {
-        padding: 1.75rem 1rem 1.5rem;
-        gap: 2.5rem;
+        padding: 1.5rem 0.95rem 1.25rem;
+        gap: 2.15rem;
+    }
+
+    .saga-page .saga-section-heading {
+        margin-bottom: 1.25rem;
     }
 
     .saga-page .saga-section-heading h2 {
-        font-size: 1.35rem;
+        font-size: 1.3rem;
+        line-height: 1.25;
+    }
+
+    .saga-page .saga-section-heading p {
+        font-size: 0.86rem;
+        line-height: 1.45;
     }
 }

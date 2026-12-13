@@ -91,9 +91,13 @@
                             <strong>{{ $journey['watched_count'] }}/{{ $journey['total_count'] }}</strong>
                             <span>assistidos</span>
                         </div>
+                        <div class="saga-metric">
+                            <strong>{{ $journey['progress_percent'] }}%</strong>
+                            <span>concluído</span>
+                        </div>
                         @if($journey['avg_rating'] !== null)
                             <div class="saga-metric">
-                                <strong>{{ number_format($journey['avg_rating'], 1, ',', '.') }}</strong>
+                                <strong>★ {{ number_format($journey['avg_rating'], 1, ',', '.') }}</strong>
                                 <span>sua média</span>
                             </div>
                         @endif

@@ -99,6 +99,7 @@ export default function initSagasHubFlip(hubPage) {
     };
 
     const applyFilter = ({ animate = true } = {}) => {
+        gsap.killTweensOf(cards);
         const shouldAnimate = animate && !prefersReducedMotion();
         const flipState = shouldAnimate ? Flip.getState(cards) : null;
         const normalizedQuery = foldText(searchQuery);
@@ -107,6 +108,7 @@ export default function initSagasHubFlip(hubPage) {
             autorais: 0,
             colecoes: 0,
         };
+        const visibleCards = [];
 
         cards.forEach((card) => {
             const cardScope = card.dataset.hubCard || '';
@@ -120,8 +122,11 @@ export default function initSagasHubFlip(hubPage) {
 
             card.classList.toggle('is-filtered-out', !isVisible);
 
-            if (isVisible && cardScope in visibleByScope) {
-                visibleByScope[cardScope] += 1;
+            if (isVisible) {
+                visibleCards.push(card);
+                if (cardScope in visibleByScope) {
+                    visibleByScope[cardScope] += 1;
+                }
             }
         });
 
@@ -152,7 +157,14 @@ export default function initSagasHubFlip(hubPage) {
                     gsap.fromTo(
                         elements,
                         { autoAlpha: 0, scale: 0.95 },
-                        { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'power2.out' }
+                        {
+                            autoAlpha: 1,
+                            scale: 1,
+                            duration: 0.3,
+                            ease: 'power2.out',
+                            overwrite: true,
+                            clearProps: 'transform,opacity,visibility',
+                        }
                     ),
                 onLeave: (elements) =>
                     gsap.to(elements, {
@@ -160,8 +172,16 @@ export default function initSagasHubFlip(hubPage) {
                         scale: 0.96,
                         duration: 0.2,
                         ease: 'power1.in',
+                        overwrite: true,
                     }),
+                onComplete: () => {
+                    if (visibleCards.length > 0) {
+                        gsap.set(visibleCards, { clearProps: 'transform,opacity,visibility' });
+                    }
+                },
             });
+        } else if (visibleCards.length > 0) {
+            gsap.set(visibleCards, { clearProps: 'transform,opacity,visibility' });
         }
     };
 
@@ -176,6 +196,7 @@ export default function initSagasHubFlip(hubPage) {
                 return;
             }
             activeScope = nextScope;
+            link.scrollIntoView?.({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             applyFilter({ animate: true });
         });
     });
@@ -191,6 +212,7 @@ export default function initSagasHubFlip(hubPage) {
                 return;
             }
             activeCategory = nextCategory;
+            link.scrollIntoView?.({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             applyFilter({ animate: true });
         });
     });

@@ -7,7 +7,7 @@
         #0b0d13;
     color: #eef1f8;
     padding-bottom: 5rem;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 .sagas-hub-page .sagas-hub-hero {
@@ -589,44 +589,210 @@
 
 @media (max-width: 767px) {
     .sagas-hub-page {
-        padding-bottom: calc(var(--mobile-bottom-nav-safe, 80px) + 2rem);
+        padding-bottom: calc(var(--mobile-bottom-nav-safe, 80px) + 1.5rem);
+    }
+
+    body.has-mobile-bottom-nav .sagas-hub-page {
+        padding-bottom: 2.25rem;
     }
 
     .sagas-hub-page .sagas-hub-hero {
-        padding: 4.5rem 1rem 1.65rem;
+        padding: 1.5rem 1rem 1.4rem;
+    }
+
+    .sagas-hub-page .sagas-hub-eyebrow {
+        font-size: 0.69rem;
+        padding: 0.28rem 0.7rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .sagas-hub-page .sagas-hub-subtitle {
+        font-size: 0.9rem;
+        line-height: 1.5;
     }
 
     .sagas-hub-page .sagas-hub-body {
-        padding: 1.5rem 1rem 0;
-        gap: 2.25rem;
+        padding: 1.25rem 0.95rem 0;
+        gap: 2rem;
     }
 
-    .sagas-hub-page .sagas-portals-grid,
-    .sagas-hub-page .sagas-curated-grid {
+    .sagas-hub-page .sagas-portals-grid {
         grid-template-columns: 1fr;
+        gap: 1.05rem;
     }
 
     .sagas-hub-page .saga-portal-card {
-        min-height: 265px;
+        min-height: 245px;
+        border-radius: 16px;
+    }
+
+    .sagas-hub-page .saga-portal-content {
+        padding: 1.15rem;
+        gap: 0.8rem;
+    }
+
+    .sagas-hub-page .saga-portal-badge {
+        font-size: 0.69rem;
+        padding: 0.24rem 0.58rem;
+    }
+
+    .sagas-hub-page .saga-portal-title {
+        font-size: clamp(1.28rem, 5.5vw, 1.52rem);
+        line-height: 1.2;
+        overflow-wrap: break-word;
+    }
+
+    .sagas-hub-page .saga-portal-card[data-saga-theme="duna"] .saga-portal-title,
+    .sagas-hub-page .saga-portal-card[data-saga-theme="cavaleiro-das-trevas"] .saga-portal-title,
+    .sagas-hub-page .saga-portal-card[data-saga-theme="jurassic-park"] .saga-portal-title,
+    .sagas-hub-page .saga-portal-card[data-saga-theme="divergente"] .saga-portal-title,
+    .sagas-hub-page .saga-portal-card[data-saga-theme="star-wars"] .saga-portal-title,
+    .sagas-hub-page .saga-portal-card[data-saga-theme="john-wick"] .saga-portal-title,
+    .sagas-hub-page .saga-portal-card[data-saga-theme="missao-impossivel"] .saga-portal-title {
+        letter-spacing: 0.04em;
+    }
+
+    .sagas-hub-page .saga-portal-tagline {
+        font-size: 0.84rem;
+        line-height: 1.42;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
     .sagas-hub-page .saga-portal-footer {
         flex-direction: column;
         align-items: stretch;
-        gap: 0.75rem;
+        gap: 0.7rem;
     }
 
     .sagas-hub-page .saga-portal-cta {
         justify-content: center;
+        min-height: 42px;
+        box-sizing: border-box;
     }
 
     .sagas-hub-page .sagas-hub-toolbar {
-        padding: 0.95rem;
+        padding: 0.85rem;
+        gap: 0.8rem;
+        border-radius: 14px;
     }
 
     .sagas-hub-page .sagas-hub-search {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .sagas-hub-page .sagas-hub-search-field {
+        flex: 1 1 180px;
+        padding: 0.55rem 0.8rem;
+        min-height: 42px;
+        box-sizing: border-box;
+    }
+
+    /* 16px evita zoom automático no iOS Safari ao focar a busca */
+    .sagas-hub-page .sagas-hub-search-field input {
+        font-size: 1rem;
+    }
+
+    .sagas-hub-page .sagas-hub-search-actions {
+        gap: 0.45rem;
+    }
+
+    .sagas-hub-page .sagas-hub-search-btn,
+    .sagas-hub-page .sagas-hub-clear-btn {
+        min-height: 42px;
+        padding: 0.55rem 0.85rem;
+        box-sizing: border-box;
+    }
+
+    .sagas-hub-page .sagas-hub-filters-row {
         flex-direction: column;
         align-items: stretch;
+        gap: 0.5rem;
+    }
+
+    .sagas-hub-page .sagas-hub-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        padding-bottom: 2px;
+        padding-right: 0.75rem;
+    }
+
+    .sagas-hub-page .sagas-hub-pills::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sagas-hub-page .sagas-hub-pill {
+        scroll-snap-align: start;
+        min-height: 34px;
+        padding: 0.36rem 0.8rem;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 639px) {
+    /* Cards horizontais compactos para Coleções Icônicas no celular */
+    .sagas-hub-page .sagas-curated-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+
+    .sagas-hub-page .saga-curated-card {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        align-items: stretch;
+        border-radius: 13px;
+    }
+
+    .sagas-hub-page .saga-curated-media {
+        aspect-ratio: auto;
+        min-height: 102px;
+        height: 100%;
+    }
+
+    .sagas-hub-page .saga-curated-percent {
+        right: 0.45rem;
+        bottom: 0.45rem;
+        padding: 0.16rem 0.46rem;
+        font-size: 0.68rem;
+    }
+
+    .sagas-hub-page .saga-curated-body {
+        padding: 0.75rem 0.85rem;
+        gap: 0.32rem;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .sagas-hub-page .saga-curated-title {
+        font-size: 0.96rem;
+        line-height: 1.25;
+    }
+
+    .sagas-hub-page .saga-curated-tagline {
+        font-size: 0.78rem;
+        line-height: 1.38;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .sagas-hub-page .saga-curated-progress {
+        margin-top: 0.25rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .sagas-hub-page .saga-curated-card {
+        grid-template-columns: 96px minmax(0, 1fr);
     }
 
     .sagas-hub-page .sagas-hub-search-actions {
@@ -636,23 +802,5 @@
     .sagas-hub-page .sagas-hub-search-btn,
     .sagas-hub-page .sagas-hub-clear-btn {
         flex: 1;
-    }
-
-    .sagas-hub-page .sagas-hub-filters-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.55rem;
-    }
-
-    .sagas-hub-page .sagas-hub-pills {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 2px;
-    }
-
-    .sagas-hub-page .sagas-hub-pills::-webkit-scrollbar {
-        display: none;
     }
 }

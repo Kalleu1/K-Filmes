@@ -161,24 +161,62 @@ export function initSagaScrollChoreography(page, runner, options = {}) {
             );
         }
 
-        const chapters = page.querySelectorAll('.saga-chapter-item');
+        const chapters = Array.from(page.querySelectorAll('.saga-chapter-item'));
         if (chapters.length > 0) {
-            gsap.set(chapters, { y: 24, autoAlpha: 0 });
+            const revealedChapters = new WeakSet();
+            const revealBatch = (targets) => {
+                const pending = targets.filter((el) => !revealedChapters.has(el));
+                if (pending.length === 0) return;
+
+                pending.forEach((el) => revealedChapters.add(el));
+                gsap.to(pending, {
+                    y: 0,
+                    autoAlpha: 1,
+                    duration: 0.55,
+                    stagger: 0.07,
+                    ease: 'power2.out',
+                    overwrite: true,
+                    clearProps: 'transform,opacity,visibility',
+                });
+            };
+
+            gsap.set(chapters, { y: 20, autoAlpha: 0 });
+
             ScrollTrigger.batch(chapters, {
-                start: 'top 88%',
+                start: 'top 92%',
                 once: true,
-                onEnter: (batch) => {
-                    gsap.to(batch, {
-                        y: 0,
-                        autoAlpha: 1,
-                        duration: 0.6,
-                        stagger: 0.08,
-                        ease: 'power2.out',
-                        overwrite: true,
-                        clearProps: 'transform,visibility',
-                    });
-                },
+                onEnter: (batch) => revealBatch(batch),
             });
+
+            // Fallback resiliente com IntersectionObserver para WebViews/navegadores mobile
+            let io = null;
+            if ('IntersectionObserver' in window) {
+                io = new IntersectionObserver(
+                    (entries) => {
+                        const visible = entries
+                            .filter((entry) => entry.isIntersecting)
+                            .map((entry) => entry.target);
+
+                        if (visible.length > 0) {
+                            revealBatch(visible);
+                            visible.forEach((el) => io?.unobserve(el));
+                        }
+                    },
+                    { rootMargin: '0px 0px 8% 0px', threshold: 0.05 }
+                );
+                chapters.forEach((el) => io.observe(el));
+            }
+
+            const refreshTriggers = () => ScrollTrigger.refresh();
+            if (document.readyState !== 'complete') {
+                window.addEventListener('load', refreshTriggers, { once: true });
+            }
+            document.fonts?.ready?.then(refreshTriggers).catch(() => {});
+
+            return () => {
+                io?.disconnect();
+                window.removeEventListener('load', refreshTriggers);
+            };
         }
     });
 

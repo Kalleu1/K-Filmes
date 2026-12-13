@@ -37,9 +37,20 @@ export function initSagaIntro(page, initialEnabled = true, onComplete = null) {
     hero?.classList.add('is-intro-active');
 
     let finished = false;
+    let safetyTimer = null;
+
+    const onSkipInteraction = () => {
+        finish();
+    };
+
     const finish = () => {
         if (finished) return;
         finished = true;
+        if (safetyTimer) {
+            window.clearTimeout(safetyTimer);
+            safetyTimer = null;
+        }
+        hero?.removeEventListener('click', onSkipInteraction);
         overlay.remove();
         if (typeof onComplete === 'function') {
             onComplete();
@@ -48,8 +59,13 @@ export function initSagaIntro(page, initialEnabled = true, onComplete = null) {
         }
     };
 
+    // Permite pular a intro com um toque/clique e garante fallback caso a animação trave
+    hero?.addEventListener('click', onSkipInteraction, { passive: true });
+    safetyTimer = window.setTimeout(finish, 4200);
+
     loader()
         .then((mod) => {
+            if (finished) return;
             if (typeof mod?.default !== 'function') {
                 finish();
                 return;

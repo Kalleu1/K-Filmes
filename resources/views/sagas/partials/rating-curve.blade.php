@@ -9,7 +9,8 @@
         </div>
 
         <div class="saga-curve-card">
-            <svg viewBox="0 0 {{ $curve['width'] }} {{ $curve['height'] }}" class="saga-curve-svg" role="img" aria-label="Gráfico de evolução das notas na saga">
+            <div class="saga-curve-scroll{{ count($curve['points'] ?? []) >= 5 ? ' saga-curve-scroll--wide' : '' }}">
+                <svg viewBox="0 0 {{ $curve['width'] }} {{ $curve['height'] }}" class="saga-curve-svg" role="img" aria-label="Gráfico de evolução das notas na saga">
                 <defs>
                     <linearGradient id="sagaCurveGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="rgb({{ $saga['theme_accent_rgb'] }})" stop-opacity="0.38" />
@@ -49,7 +50,8 @@
                         class="saga-curve-roman"
                     >{{ $pt['roman'] }}</text>
                 @endforeach
-            </svg>
+                </svg>
+            </div>
         </div>
     </section>
 @endif
