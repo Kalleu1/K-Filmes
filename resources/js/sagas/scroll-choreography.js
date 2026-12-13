@@ -220,23 +220,26 @@ export function initSagaScrollChoreography(page, runner, options = {}) {
         }
     });
 
-    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
-        const hero = page.querySelector('.saga-hero');
-        const backdropImg = hero?.querySelector('.saga-hero-backdrop');
-        if (!hero || !backdropImg) return;
+    mm.add(
+        '(min-width: 1024px) and (prefers-reduced-motion: no-preference), (min-width: 768px) and (orientation: landscape) and (prefers-reduced-motion: no-preference)',
+        () => {
+            const hero = page.querySelector('.saga-hero');
+            const backdropImg = hero?.querySelector('.saga-hero-backdrop');
+            if (!hero || !backdropImg) return;
 
-        gsap.to(backdropImg, {
-            yPercent: 14,
-            scale: 1.1,
-            ease: 'none',
-            scrollTrigger: {
-                trigger: hero,
-                start: 'top top',
-                end: 'bottom top',
-                scrub: true,
-            },
-        });
-    });
+            gsap.to(backdropImg, {
+                yPercent: 14,
+                scale: 1.1,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: hero,
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: true,
+                },
+            });
+        }
+    );
 
     return mm;
 }

@@ -1,9 +1,21 @@
 <section class="saga-hero{{ !empty($saga['intro']) ? ' is-intro-active' : '' }}">
-    <img
-        src="{{ $saga['hero_backdrop_url'] }}"
-        alt="{{ $saga['name'] }}"
-        class="saga-hero-backdrop"
-    >
+    <picture class="saga-hero-picture">
+        <source
+            media="(min-width: 1024px), (min-width: 768px) and (orientation: landscape)"
+            srcset="{{ $saga['hero_backdrop_url'] }}"
+        >
+        <img
+            src="{{ $saga['hero_poster_url'] ?? $saga['hero_backdrop_url'] }}"
+            @if(!empty($saga['hero_poster_url_hd']))
+                srcset="{{ $saga['hero_poster_url'] }} 500w, {{ $saga['hero_poster_url_hd'] }} 780w"
+                sizes="100vw"
+            @endif
+            alt="{{ $saga['name'] }}"
+            class="saga-hero-backdrop"
+            fetchpriority="high"
+            decoding="async"
+        >
+    </picture>
 
     <canvas
         id="saga-hero-canvas"

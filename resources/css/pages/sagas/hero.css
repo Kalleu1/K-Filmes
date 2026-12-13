@@ -12,6 +12,10 @@
     touch-action: pan-y;
 }
 
+.saga-page .saga-hero-picture {
+    display: contents;
+}
+
 .saga-page .saga-hero-backdrop {
     position: absolute;
     inset: 0;
@@ -314,10 +318,56 @@
     transition: width 0.5s ease;
 }
 
+/* Vitrine vertical de pôster no tablet em pé (< 1024px portrait) */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+    .saga-page .saga-hero {
+        min-height: clamp(640px, 76svh, 820px);
+        padding: 5.25rem 1.5rem 2.5rem;
+    }
+
+    .saga-page .saga-hero-backdrop {
+        object-position: center top;
+        transform: none;
+        filter: brightness(0.84) saturate(1.06);
+    }
+
+    .saga-page .saga-hero-vignette {
+        background:
+            linear-gradient(
+                180deg,
+                rgba(var(--saga-dark), 0.52) 0%,
+                rgba(var(--saga-dark), 0.08) 18%,
+                rgba(var(--saga-dark), 0.14) 46%,
+                rgba(var(--saga-dark), 0.82) 76%,
+                rgb(var(--saga-dark)) 100%
+            ),
+            radial-gradient(ellipse 105% 75% at 50% 28%, transparent 42%, rgba(var(--saga-dark), 0.5) 100%);
+    }
+}
+
 @media (max-width: 767px) {
     .saga-page .saga-hero {
-        min-height: 420px;
-        padding: 4.35rem 0.95rem 1.65rem;
+        min-height: clamp(500px, 72svh, 640px);
+        padding: 4.5rem 0.95rem 1.65rem;
+    }
+
+    .saga-page .saga-hero-backdrop {
+        object-position: center top;
+        transform: none;
+        filter: brightness(0.84) saturate(1.06);
+    }
+
+    .saga-page .saga-hero-vignette {
+        background:
+            linear-gradient(
+                180deg,
+                rgba(var(--saga-dark), 0.55) 0%,
+                rgba(var(--saga-dark), 0.08) 18%,
+                rgba(var(--saga-dark), 0.16) 46%,
+                rgba(var(--saga-dark), 0.85) 75%,
+                rgb(var(--saga-dark)) 100%
+            ),
+            radial-gradient(ellipse 110% 75% at 50% 26%, transparent 40%, rgba(var(--saga-dark), 0.52) 100%);
     }
 
     .saga-page .saga-hero-top-bar {
@@ -434,7 +484,7 @@
     will-change: transform, opacity;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {
     .saga-page .saga-hero-backdrop {
         will-change: transform;
     }

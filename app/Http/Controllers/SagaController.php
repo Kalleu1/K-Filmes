@@ -158,6 +158,8 @@ class SagaController extends Controller
         $collection = $this->tmdb->getCollection((int) $featured['tmdb_collection_id']);
         abort_if($collection === null, 404, 'Saga não encontrada na TMDB.');
 
+        $heroPoster = $this->resolveHeroPosterUrls($collection, $featured['hero_poster_path'] ?? null);
+
         $saga = [
             'theme' => $featured['slug'],
             'shader' => $featured['shader'],
@@ -171,6 +173,8 @@ class SagaController extends Controller
             'theme_dark_rgb' => $featured['theme_dark_rgb'],
             'ost_label' => $featured['ost_label'] ?? null,
             'hero_backdrop_url' => $this->resolveBackdropUrl($collection),
+            'hero_poster_url' => $heroPoster['url'],
+            'hero_poster_url_hd' => $heroPoster['hd_url'],
             'logo_url' => $this->resolveLogoUrl($collection),
             'is_featured' => true,
         ];
@@ -205,6 +209,8 @@ class SagaController extends Controller
         $curated = collect($this->catalog->curated())
             ->firstWhere('tmdb_collection_id', $collection_id);
 
+        $heroPoster = $this->resolveHeroPosterUrls($collection, $curated['hero_poster_path'] ?? null);
+
         $saga = [
             'theme' => 'default',
             'shader' => 'cinema-grain',
@@ -217,6 +223,8 @@ class SagaController extends Controller
             'theme_dark_rgb' => $palette['dark'] ?? '16, 18, 24',
             'ost_label' => null,
             'hero_backdrop_url' => $this->resolveBackdropUrl($collection),
+            'hero_poster_url' => $heroPoster['url'],
+            'hero_poster_url_hd' => $heroPoster['hd_url'],
             'logo_url' => $this->resolveLogoUrl($collection),
             'is_featured' => false,
         ];
@@ -240,6 +248,56 @@ class SagaController extends Controller
         return $path
             ? $this->tmdb->getImageUrl($path, 'w1280')
             : asset('imgs/poster-placeholder.svg');
+    }
+
+    /**
+     * Resolve o pôster vertical do Hero para mobile e tablet em pé:
+     * prioriza key-art sem texto (iso_639_1 === null) da coleção, caindo para o pôster oficial da coleção / 1º filme.
+     *
+     * @return array{url: string, hd_url: ?string}
+     */
+    private function resolveHeroPosterUrls(array $collection, ?string $preferredPath = null): array
+    {
+        $parts = $collection['parts'] ?? [];
+        $path = $preferredPath ?: null;
+
+        if ($path === null) {
+            $collectionId = (int) ($collection['id'] ?? 0);
+            $collectionPosters = [];
+
+            if ($collectionId > 0) {
+                try {
+                    $collectionPosters = $this->tmdb->getCollectionPosters($collectionId);
+                } catch (\Throwable $e) {
+                    $collectionPosters = [];
+                }
+            }
+
+            $textless = collect($collectionPosters)->first(
+                static fn (array $item): bool => ($item['language'] ?? null) === null && ! empty($item['poster_path'])
+            );
+
+            $path = $textless['poster_path']
+                ?? ($collection['poster_path']
+                    ?? ($collectionPosters[0]['poster_path']
+                        ?? ($parts[0]['poster_path']
+                            ?? ($collection['backdrop_path'] ?? ($parts[0]['backdrop_path'] ?? null)))));
+        }
+
+        if (! $path) {
+            return [
+                'url' => asset('imgs/poster-placeholder.svg'),
+                'hd_url' => null,
+            ];
+        }
+
+        $url = $this->tmdb->getImageUrl($path, 'w500') ?? asset('imgs/poster-placeholder.svg');
+        $hdUrl = $this->tmdb->getImageUrl($path, 'w780');
+
+        return [
+            'url' => $url,
+            'hd_url' => ($hdUrl && $hdUrl !== $url) ? $hdUrl : null,
+        ];
     }
 
     private function resolveLogoUrl(array $collection): ?string

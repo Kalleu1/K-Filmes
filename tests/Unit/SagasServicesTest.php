@@ -30,7 +30,7 @@ class SagasServicesTest extends TestCase
 
         $tmdb->method('getImageUrl')->willReturnCallback(
             static fn (?string $path, string $size = 'w500'): ?string => $path
-                ? "https://image.tmdb.org/t/p/{$size}/" . ltrim($path, '/')
+                ? "https://image.tmdb.org/t/p/{$size}/".ltrim($path, '/')
                 : null
         );
 
@@ -364,5 +364,66 @@ class SagasServicesTest extends TestCase
         $cached = $tmdb->getCollectionsBatch($ids);
         $this->assertSame($ids, array_keys($cached));
         $this->assertCount($sentBefore, Http::recorded());
+    }
+
+    public function test_tmdb_get_collection_posters_prioritizes_textless_key_art_and_caches(): void
+    {
+        Http::fake([
+            'https://api.themoviedb.org/3/configuration*' => Http::response([
+                'images' => [
+                    'secure_base_url' => 'https://image.tmdb.org/t/p/',
+                    'poster_sizes' => ['w500', 'w780', 'original'],
+                    'backdrop_sizes' => ['w780', 'w1280', 'original'],
+                    'logo_sizes' => ['w500', 'original'],
+                ],
+            ], 200),
+            'https://api.themoviedb.org/3/collection/1241/images*' => Http::response([
+                'posters' => [
+                    [
+                        'file_path' => '/hp-en.jpg',
+                        'iso_639_1' => 'en',
+                        'vote_average' => 9.2,
+                        'vote_count' => 40,
+                    ],
+                    [
+                        'file_path' => '/hp-pt.jpg',
+                        'iso_639_1' => 'pt',
+                        'vote_average' => 8.5,
+                        'vote_count' => 18,
+                    ],
+                    [
+                        'file_path' => '/hp-textless-low.jpg',
+                        'iso_639_1' => null,
+                        'vote_average' => 6.0,
+                        'vote_count' => 5,
+                    ],
+                    [
+                        'file_path' => '/hp-textless-best.jpg',
+                        'iso_639_1' => null,
+                        'vote_average' => 8.9,
+                        'vote_count' => 22,
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $tmdb = new TMDBService;
+        $posters = $tmdb->getCollectionPosters(1241);
+
+        $this->assertCount(4, $posters);
+        $this->assertSame('/hp-textless-best.jpg', $posters[0]['poster_path']);
+        $this->assertNull($posters[0]['language']);
+        $this->assertSame('https://image.tmdb.org/t/p/w500/hp-textless-best.jpg', $posters[0]['preview_url']);
+        $this->assertSame('https://image.tmdb.org/t/p/w780/hp-textless-best.jpg', $posters[0]['hd_url']);
+
+        $this->assertSame('/hp-textless-low.jpg', $posters[1]['poster_path']);
+        $this->assertSame('/hp-pt.jpg', $posters[2]['poster_path']);
+        $this->assertSame('/hp-en.jpg', $posters[3]['poster_path']);
+
+        $sentBefore = count(Http::recorded());
+        $cached = $tmdb->getCollectionPosters(1241);
+        $this->assertSame($posters, $cached);
+        $this->assertCount($sentBefore, Http::recorded());
+        $this->assertSame([], $tmdb->getCollectionPosters(0));
     }
 }
