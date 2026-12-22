@@ -339,6 +339,9 @@ class SagasServicesTest extends TestCase
         $byTagline = $catalog->filterItems($featured, 'montanha da perdição', 'fantasia');
         $this->assertArrayHasKey('senhor-dos-aneis', $byTagline);
 
+        $byFoldedAccent = $catalog->filterItems($featured, 'montanha da perdicao', 'fantasia');
+        $this->assertArrayHasKey('senhor-dos-aneis', $byFoldedAccent);
+
         $wrongKind = $catalog->filterItems($featured, null, null, 'diretor');
         $this->assertSame([], $wrongKind);
     }

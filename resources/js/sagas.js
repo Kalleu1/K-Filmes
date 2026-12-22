@@ -5,7 +5,7 @@ import { initSagaOstPlayer } from './sagas/ost-player';
 
 function initSagasPage() {
     const hubPage = document.querySelector('.sagas-hub-page');
-    if (hubPage && hubPage.dataset.hubComplete === '1') {
+    if (hubPage) {
         import('./sagas/hub-flip').then((m) => m.default(hubPage));
     }
 

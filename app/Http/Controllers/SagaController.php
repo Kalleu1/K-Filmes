@@ -25,32 +25,44 @@ class SagaController extends Controller
     public function index(Request $request)
     {
         $categories = $this->catalog->categories();
+        $categoryIcons = [
+            'fantasia' => 'fa-wand-magic-sparkles',
+            'sci-fi' => 'fa-rocket',
+            'acao-noir' => 'fa-bolt',
+            'classicos' => 'fa-award',
+        ];
+
         $searchQuery = trim((string) $request->query('q', ''));
         $rawCategory = trim((string) $request->query('categoria', ''));
         $activeCategory = array_key_exists($rawCategory, $categories) ? $rawCategory : '';
         $rawScope = (string) $request->query('tipo', 'todos');
         $activeScope = in_array($rawScope, ['autorais', 'colecoes'], true) ? $rawScope : 'todos';
+        $rawStatus = (string) $request->query('status', 'todos');
+        $activeStatus = in_array($rawStatus, ['andamento', 'concluidas'], true) ? $rawStatus : 'todos';
 
-        $pageSize = 20;
-        $featuredLimit = max($pageSize, min(60, (int) $request->query('limite_autorais', $pageSize)));
-        $curatedLimit = max($pageSize, min(60, (int) $request->query('limite_colecoes', $pageSize)));
+        $pageSize = 40;
+        $featuredLimit = max($pageSize, min(80, (int) $request->query('limite_autorais', $pageSize)));
+        $curatedLimit = max($pageSize, min(80, (int) $request->query('limite_colecoes', $pageSize)));
 
-        $featuredAll = $activeScope === 'colecoes'
+        $allFeaturedCatalog = $this->catalog->featured();
+        $allCuratedCatalog = $this->catalog->curated();
+        $isHubComplete = count($allFeaturedCatalog) <= $featuredLimit && count($allCuratedCatalog) <= $curatedLimit;
+
+        $featuredFiltered = $activeScope === 'colecoes'
             ? []
-            : $this->catalog->filterItems($this->catalog->featured(), $searchQuery, $activeCategory);
+            : $this->catalog->filterItems($allFeaturedCatalog, $searchQuery, $activeCategory);
 
-        $curatedAll = $activeScope === 'autorais'
+        $curatedFiltered = $activeScope === 'autorais'
             ? []
-            : $this->catalog->filterItems($this->catalog->curated(), $searchQuery, $activeCategory);
+            : $this->catalog->filterItems($allCuratedCatalog, $searchQuery, $activeCategory);
 
-        $featuredTotal = count($featuredAll);
-        $curatedTotal = count($curatedAll);
+        $featuredConfigs = $isHubComplete
+            ? $allFeaturedCatalog
+            : array_slice($featuredFiltered, 0, $featuredLimit, true);
 
-        $featuredConfigs = array_slice($featuredAll, 0, $featuredLimit, true);
-        $curatedConfigs = array_slice($curatedAll, 0, $curatedLimit, true);
-
-        $hasMoreFeatured = $featuredTotal > count($featuredConfigs);
-        $hasMoreCurated = $curatedTotal > count($curatedConfigs);
+        $curatedConfigs = $isHubComplete
+            ? $allCuratedCatalog
+            : array_slice($curatedFiltered, 0, $curatedLimit, true);
 
         $collectionIds = array_merge(
             array_map(static fn (array $item): int => (int) ($item['tmdb_collection_id'] ?? 0), $featuredConfigs),
@@ -74,7 +86,42 @@ class SagaController extends Controller
             ? $this->journey->summarizeProgressForUser((int) Auth::id(), $validCollections)
             : [];
 
+        $resolveProgressMeta = static function (array $summary) use ($activeStatus): array {
+            $totalCount = (int) ($summary['total_count'] ?? 0);
+            $watchedCount = (int) ($summary['watched_count'] ?? 0);
+            $progressPercent = (int) ($summary['progress_percent'] ?? 0);
+
+            if ($totalCount > 0 && $progressPercent >= 100) {
+                $state = 'completed';
+                $ctaLabel = 'Rever saga';
+            } elseif ($watchedCount > 0) {
+                $state = 'in_progress';
+                $ctaLabel = 'Continuar';
+            } else {
+                $state = 'not_started';
+                $ctaLabel = 'Explorar';
+            }
+
+            $matchesStatus = $activeStatus === 'todos'
+                || ($activeStatus === 'andamento' && $state === 'in_progress')
+                || ($activeStatus === 'concluidas' && $state === 'completed');
+
+            return [
+                'state' => $state,
+                'cta_label' => $ctaLabel,
+                'matches_status' => $matchesStatus,
+            ];
+        };
+
+        $hubStats = [
+            'total_sagas' => count($allFeaturedCatalog) + count($allCuratedCatalog),
+            'in_progress_count' => 0,
+            'completed_count' => 0,
+            'watched_chapters_total' => 0,
+        ];
+
         $featuredPortals = [];
+        $featuredVisibleCount = 0;
         foreach ($featuredConfigs as $slug => $item) {
             $collectionId = (int) ($item['tmdb_collection_id'] ?? 0);
             $collection = $collectionsById[$collectionId] ?? null;
@@ -85,19 +132,42 @@ class SagaController extends Controller
                 'progress_percent' => 0,
             ];
 
+            $progressMeta = $resolveProgressMeta($summary);
+            if ($progressMeta['state'] === 'in_progress') {
+                $hubStats['in_progress_count']++;
+            } elseif ($progressMeta['state'] === 'completed') {
+                $hubStats['completed_count']++;
+            }
+            $hubStats['watched_chapters_total'] += (int) $summary['watched_count'];
+
+            $matchesQueryAndScope = array_key_exists($slug, $featuredFiltered);
+            $isVisible = $matchesQueryAndScope && $progressMeta['matches_status'];
+
+            if (! $isHubComplete && ! $isVisible) {
+                continue;
+            }
+
+            if ($isVisible) {
+                $featuredVisibleCount++;
+            }
+
             $backdropPath = $item['hero_backdrop_path']
                 ?? (is_array($collection)
                     ? ($collection['backdrop_path'] ?? $collection['poster_path'] ?? null)
                     : ($item['hero_poster_path'] ?? null));
 
+            $categoryKey = (string) ($item['category'] ?? '');
+
             $featuredPortals[] = [
                 'slug' => (string) ($item['slug'] ?? $slug),
                 'theme' => (string) ($item['theme'] ?? $slug),
-                'category' => (string) ($item['category'] ?? ''),
+                'category' => $categoryKey,
+                'category_label' => (string) ($categories[$categoryKey] ?? 'Universo Autoral'),
+                'category_icon' => (string) ($categoryIcons[$categoryKey] ?? 'fa-wand-magic-sparkles'),
                 'title' => (string) ($item['label'] ?? ($collection['name'] ?? 'Saga')),
                 'tagline' => (string) ($item['portal_tagline'] ?? ($collection['overview'] ?? '')),
                 'unit_label' => (string) ($item['unit_label'] ?? 'Capítulos'),
-                'backdrop_url' => $this->tmdb->getImageUrl($backdropPath, 'w780'),
+                'backdrop_url' => $this->tmdb->getImageUrl($backdropPath, 'w780') ?? asset('imgs/poster-placeholder.svg'),
                 'backdrop_url_hd' => $this->tmdb->getImageUrl($backdropPath, 'w1280'),
                 'accent_rgb' => (string) ($item['theme_accent_rgb'] ?? '234, 184, 72'),
                 'secondary_rgb' => (string) ($item['theme_secondary_rgb'] ?? '124, 168, 224'),
@@ -105,6 +175,9 @@ class SagaController extends Controller
                 'watched_count' => $summary['watched_count'],
                 'total_count' => $summary['total_count'],
                 'progress_percent' => $summary['progress_percent'],
+                'progress_state' => $progressMeta['state'],
+                'cta_label' => $progressMeta['cta_label'],
+                'is_visible' => $isVisible,
                 'rank' => $this->journey->resolveRank(
                     $item['ranks'] ?? $this->catalog->defaultRanks(),
                     $summary['progress_percent']
@@ -114,7 +187,8 @@ class SagaController extends Controller
         }
 
         $curatedSagas = [];
-        foreach ($curatedConfigs as $item) {
+        $curatedVisibleCount = 0;
+        foreach ($curatedConfigs as $index => $item) {
             $collectionId = (int) ($item['tmdb_collection_id'] ?? 0);
             $collection = $collectionsById[$collectionId] ?? null;
             $summary = $summaries[$collectionId] ?? [
@@ -123,6 +197,25 @@ class SagaController extends Controller
                 'progress_percent' => 0,
             ];
 
+            $progressMeta = $resolveProgressMeta($summary);
+            if ($progressMeta['state'] === 'in_progress') {
+                $hubStats['in_progress_count']++;
+            } elseif ($progressMeta['state'] === 'completed') {
+                $hubStats['completed_count']++;
+            }
+            $hubStats['watched_chapters_total'] += (int) $summary['watched_count'];
+
+            $matchesQueryAndScope = array_key_exists($index, $curatedFiltered);
+            $isVisible = $matchesQueryAndScope && $progressMeta['matches_status'];
+
+            if (! $isHubComplete && ! $isVisible) {
+                continue;
+            }
+
+            if ($isVisible) {
+                $curatedVisibleCount++;
+            }
+
             $posterPath = is_array($collection)
                 ? ($collection['poster_path'] ?? $collection['backdrop_path'] ?? null)
                 : null;
@@ -130,21 +223,30 @@ class SagaController extends Controller
                 ? ($collection['backdrop_path'] ?? $collection['poster_path'] ?? null)
                 : null;
             $target = $this->catalog->resolveRouteTargetForCollection($collectionId);
+            $categoryKey = (string) ($item['category'] ?? '');
 
             $curatedSagas[] = [
                 'collection_id' => $collectionId,
-                'category' => (string) ($item['category'] ?? ''),
+                'category' => $categoryKey,
+                'category_label' => (string) ($categories[$categoryKey] ?? 'Coleção'),
                 'title' => (string) ($item['title'] ?? ($collection['name'] ?? 'Saga')),
                 'tagline' => (string) ($item['tagline'] ?? ''),
                 'unit_label' => (string) ($item['unit_label'] ?? 'Capítulos'),
                 'poster_url' => $this->tmdb->getImageUrl($posterPath, 'w342'),
-                'backdrop_url' => $this->tmdb->getImageUrl($backdropPath, 'w780'),
+                'backdrop_url' => $this->tmdb->getImageUrl($backdropPath, 'w780') ?? asset('imgs/poster-placeholder.svg'),
                 'watched_count' => $summary['watched_count'],
                 'total_count' => $summary['total_count'],
                 'progress_percent' => $summary['progress_percent'],
+                'progress_state' => $progressMeta['state'],
+                'is_visible' => $isVisible,
                 'route' => route($target['name'], $target['params']),
             ];
         }
+
+        $featuredTotal = $isHubComplete ? $featuredVisibleCount : count($featuredFiltered);
+        $curatedTotal = $isHubComplete ? $curatedVisibleCount : count($curatedFiltered);
+        $hasMoreFeatured = ! $isHubComplete && $featuredTotal > count($featuredPortals);
+        $hasMoreCurated = ! $isHubComplete && $curatedTotal > count($curatedSagas);
 
         return view('sagas.index', compact(
             'featuredPortals',
@@ -153,6 +255,9 @@ class SagaController extends Controller
             'searchQuery',
             'activeCategory',
             'activeScope',
+            'activeStatus',
+            'hubStats',
+            'isHubComplete',
             'featuredTotal',
             'curatedTotal',
             'hasMoreFeatured',

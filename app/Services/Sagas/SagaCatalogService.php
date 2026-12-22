@@ -2,6 +2,8 @@
 
 namespace App\Services\Sagas;
 
+use Illuminate\Support\Str;
+
 class SagaCatalogService
 {
     public function featured(): array
@@ -28,6 +30,7 @@ class SagaCatalogService
     public function filterItems(array $items, ?string $query = null, ?string $category = null, ?string $kind = null): array
     {
         $normalizedQuery = mb_strtolower(trim((string) $query), 'UTF-8');
+        $foldedQuery = $normalizedQuery !== '' ? Str::ascii($normalizedQuery) : '';
         $normalizedCategory = trim((string) $category);
         $normalizedKind = trim((string) $kind);
 
@@ -56,7 +59,9 @@ class SagaCatalogService
                     (string) ($item['unit_label'] ?? ''),
                 ]), 'UTF-8');
 
-                if (! str_contains($haystack, $normalizedQuery)) {
+                $foldedHaystack = Str::ascii($haystack);
+
+                if (! str_contains($haystack, $normalizedQuery) && ! str_contains($foldedHaystack, $foldedQuery)) {
                     continue;
                 }
             }
