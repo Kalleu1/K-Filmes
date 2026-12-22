@@ -1,0 +1,40 @@
+/* Tema Autoral: Reino Encantado — Barbie Clássicos */
+
+.saga-page[data-saga-theme="barbie"] .saga-hero-title,
+.saga-page[data-saga-theme="barbie"] .saga-section-heading h2,
+.saga-page[data-saga-theme="barbie"] .saga-next-stop-info h2,
+.saga-page[data-saga-theme="barbie"] .saga-chapter-marker {
+    font-family: 'Cinzel', Georgia, serif;
+    letter-spacing: 0.03em;
+}
+
+.saga-page[data-saga-theme="barbie"] .saga-journey-hud,
+.saga-page[data-saga-theme="barbie"] .saga-next-stop {
+    border-color: rgba(var(--saga-accent), 0.38);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.56),
+        0 0 38px rgba(var(--saga-accent), 0.18),
+        inset 0 1px 0 rgba(var(--saga-secondary), 0.32);
+}
+
+.saga-page[data-saga-theme="barbie"] .saga-progress-fill {
+    background: linear-gradient(90deg, rgb(var(--saga-accent)), rgb(var(--saga-secondary)), #fff2f9);
+    box-shadow: 0 0 16px rgba(var(--saga-accent), 0.62);
+}
+
+.saga-page .saga-intro-barbie {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-barbie .barbie-tiara-svg {
+    width: min(82vw, 350px);
+    height: auto;
+    filter: drop-shadow(0 0 24px rgba(var(--saga-accent), 0.58))
+        drop-shadow(0 0 12px rgba(var(--saga-secondary), 0.45));
+}

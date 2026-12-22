@@ -1,0 +1,68 @@
+/* Tema Autoral: Arquivos da Mistério S.A. — Scooby-Doo */
+
+.saga-page[data-saga-theme="scooby-doo"] .saga-journey-hud,
+.saga-page[data-saga-theme="scooby-doo"] .saga-next-stop {
+    border-color: rgba(var(--saga-accent), 0.36);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        0 0 36px rgba(var(--saga-secondary), 0.18),
+        inset 0 1px 0 rgba(var(--saga-accent), 0.26);
+}
+
+.saga-page[data-saga-theme="scooby-doo"] .saga-progress-fill {
+    background: linear-gradient(90deg, rgb(var(--saga-secondary)), rgb(var(--saga-accent)), #d9ff9e);
+    box-shadow: 0 0 16px rgba(var(--saga-accent), 0.58);
+}
+
+/* Intro ancorada no chão (parte inferior do banner, sem flutuar) */
+.saga-page .saga-intro-scooby {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-scooby .scooby-chase-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-scooby .scooby-ground-ridge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: clamp(22px, 4vh, 34px);
+    background: linear-gradient(
+        180deg,
+        rgba(6, 9, 16, 0) 0%,
+        rgba(5, 8, 14, 0.86) 44%,
+        rgb(var(--saga-dark)) 100%
+    );
+}
+
+.saga-page .saga-intro-scooby .scooby-runner {
+    position: absolute;
+    left: 0;
+    bottom: clamp(7px, 1.5vh, 14px);
+    height: clamp(78px, 14.5vh, 126px);
+    width: auto;
+    display: block;
+    filter: drop-shadow(0 0 16px rgba(var(--saga-accent), 0.15))
+        drop-shadow(0 6px 10px rgba(0, 0, 0, 0.88));
+    will-change: transform;
+}
+
+.saga-page .saga-intro-scooby .scooby-monster {
+    position: absolute;
+    left: 0;
+    bottom: clamp(7px, 1.5vh, 14px);
+    height: clamp(98px, 18.5vh, 160px);
+    width: auto;
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(var(--saga-secondary), 0.2))
+        drop-shadow(0 6px 12px rgba(0, 0, 0, 0.9));
+    will-change: transform;
+}

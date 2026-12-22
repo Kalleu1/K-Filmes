@@ -373,6 +373,220 @@ return [
                 'Agente 007',
             ],
         ],
+        'barbie' => [
+            'slug' => 'barbie',
+            'kind' => 'saga',
+            'category' => 'classicos',
+            'label' => 'Barbie — Clássicos Animados',
+            'tmdb_collection_id' => 411859,
+            'extra_collection_ids' => [422361, 447622],
+            'tmdb_movie_ids' => [
+                15167,  // Barbie em O Quebra-Nozes (2001)
+                15015,  // Barbie como Rapunzel (2002)
+                15016,  // Barbie: Lago dos Cisnes (2003)
+                15165,  // Barbie em A Princesa e a Plebéia (2004)
+                13284,  // Barbie Fairytopia (2005)
+                15906,  // Barbie e a Magia de Aladus (2005)
+                13285,  // Barbie Fairytopia: Mermaidia (2006)
+                13002,  // Barbie em as 12 Princesas Bailarinas (2006)
+                16962,  // Barbie Fairytopia: A Magia do Arco-Íris (2007)
+                13283,  // Barbie em A Princesa da Ilha (2007)
+                18198,  // Barbie Butterfly: A Nova Aventura em Fairytopia (2008)
+                13004,  // Barbie e o Castelo de Diamante (2008)
+                23566,  // Barbie e As Três Mosqueteiras (2009)
+                34134,  // Barbie: Vida de Sereia (2010)
+                44874,  // Barbie: Moda e Magia (2010)
+                73456,  // Barbie: Escola de Princesas (2011)
+                129533, // Barbie: A Princesa & A Popstar (2012)
+            ],
+            'logo_movie_id' => 0,
+            'hero_backdrop_path' => '/1KzmjDbhHwBARDzzZZKNC3tqqgd.jpg',
+            'hero_poster_path' => '/6mNh0X2abVpB6AgjWtDYO7Cc73T.jpg',
+            'shader' => 'crystal-tiara-sparkle',
+            'intro' => 'royal-tiara-wand',
+            'font_family' => 'Cinzel',
+            'name' => 'Reino Encantado — Barbie Clássicos',
+            'portal_tagline' => 'Balé, castelos de cristal e a era de ouro das animações encantadas',
+            'epigraph' => '“A coragem, a música e a magia vivem em quem acredita nos próprios sonhos.”',
+            'theme_accent_rgb' => '244, 132, 188',
+            'theme_secondary_rgb' => '246, 208, 114',
+            'theme_dark_rgb' => '20, 11, 22',
+            'ost_query' => 'Barbie as the Princess and the Pauper Free',
+            'ost_label' => 'Princess & the Pauper',
+            'unit_label' => 'Contos Encantados',
+            'ranks' => [
+                'Era Uma Vez',
+                'Sapatilhas Mágicas',
+                'Asas de Fairytopia',
+                'Guardiã do Castelo de Diamante',
+                'Realeza Encantada',
+            ],
+        ],
+        'kung-fu-panda' => [
+            'slug' => 'kung-fu-panda',
+            'kind' => 'saga',
+            'category' => 'classicos',
+            'label' => 'Kung Fu Panda',
+            'tmdb_collection_id' => 77816,
+            'shader' => 'jade-chi-petals',
+            'intro' => 'dragon-scroll-chi',
+            'font_family' => 'Cinzel',
+            'name' => 'O Vale da Paz — Kung Fu Panda',
+            'portal_tagline' => 'Pétalas de pessegueiro, sabedoria ancestral e o despertar do Dragão Guerreiro',
+            'epigraph' => '“O ontem é história, o amanhã é um mistério, mas o hoje é uma dádiva.”',
+            'theme_accent_rgb' => '244, 188, 72',
+            'theme_secondary_rgb' => '72, 206, 148',
+            'theme_dark_rgb' => '11, 17, 15',
+            'ost_query' => 'Oogway Ascends Hans Zimmer',
+            'ost_label' => 'Oogway Ascends',
+            'unit_label' => 'Pergaminhos de Jade',
+            'ranks' => [
+                'Balcão de Macarrão',
+                'Aprendiz do Palácio de Jade',
+                'Aliado dos Cinco Furiosos',
+                'Mestre do Chi',
+                'O Dragão Guerreiro',
+            ],
+        ],
+        'velozes-e-furiosos' => [
+            'slug' => 'velozes-e-furiosos',
+            'kind' => 'saga',
+            'category' => 'acao-noir',
+            'label' => 'Velozes & Furiosos',
+            'tmdb_collection_id' => 9485,
+            'shader' => 'nitro-street-blur',
+            'intro' => 'nos-tachometer-boost',
+            'font_family' => 'Orbitron',
+            'name' => 'Asfalto & Família — Velozes & Furiosos',
+            'portal_tagline' => 'Chamas de nitro, corridas clandestinas e lealdade a um quarto de milha por vez',
+            'epigraph' => '“Eu vivo a minha vida um quarto de milha de cada vez. Não tenho amigos, tenho família.”',
+            'theme_accent_rgb' => '48, 208, 255',
+            'theme_secondary_rgb' => '255, 122, 48',
+            'theme_dark_rgb' => '9, 12, 19',
+            'ost_query' => 'Tokyo Drift Teriyaki Boyz',
+            'ost_label' => 'Tokyo Drift',
+            'unit_label' => 'Corridas & Operações',
+            'ranks' => [
+                'Quarto de Milha',
+                'Piloto Noturno',
+                'Injeção de Nitro',
+                'Lenda das Ruas',
+                'Família Toretto',
+            ],
+        ],
+        'alien' => [
+            'slug' => 'alien',
+            'kind' => 'saga',
+            'category' => 'sci-fi',
+            'label' => 'Alien',
+            'tmdb_collection_id' => 8091,
+            'extra_collection_ids' => [135416, 1434946],
+            'tmdb_movie_ids' => [
+                348,    // Alien: O Oitavo Passageiro (1979)
+                679,    // Aliens: O Resgate (1986)
+                8077,   // Alien 3 (1992)
+                8078,   // Alien: A Ressurreição (1997)
+                70981,  // Prometheus (2012)
+                126889, // Alien: Covenant (2017)
+                945961, // Alien: Romulus (2024)
+            ],
+            'shader' => 'nostromo-bio-radar',
+            'intro' => 'nostromo-motion-tracker',
+            'font_family' => 'Orbitron',
+            'name' => 'Arquivos Weyland-Yutani — Alien',
+            'portal_tagline' => 'Rastreador de movimento, corredores criogênicos e terror biomecânico no vácuo',
+            'epigraph' => '“No espaço, ninguém pode ouvir você gritar.”',
+            'theme_accent_rgb' => '116, 238, 104',
+            'theme_secondary_rgb' => '68, 152, 166',
+            'theme_dark_rgb' => '6, 11, 10',
+            'ost_query' => 'Alien Main Title Jerry Goldsmith',
+            'ost_label' => 'Alien — Main Title',
+            'unit_label' => 'Registros da Nostromo',
+            'ranks' => [
+                'Despertar Criogênico',
+                'Tripulante da Nostromo',
+                'Sinal em LV-426',
+                'Protocolo MU/TH/UR',
+                'Última Sobrevivente',
+            ],
+        ],
+        'mad-max' => [
+            'slug' => 'mad-max',
+            'kind' => 'saga',
+            'category' => 'acao-noir',
+            'label' => 'Mad Max',
+            'tmdb_collection_id' => 8945,
+            'tmdb_movie_ids' => [
+                9659,   // Mad Max (1979)
+                8810,   // Mad Max 2: A Caçada Continua (1981)
+                9355,   // Mad Max: Além da Cúpula do Trovão (1985)
+                76341,  // Mad Max: Estrada da Fúria (2015)
+                786892, // Furiosa: Uma Saga Mad Max (2024)
+            ],
+            'shader' => 'wasteland-sandstorm',
+            'intro' => 'citadel-chrome-wheel',
+            'font_family' => 'Orbitron',
+            'name' => 'Estrada da Fúria — Mad Max',
+            'portal_tagline' => 'Tempestades de fogo, motores V8 cromados e sobrevivência no deserto pós-apocalíptico',
+            'epigraph' => '“Que dia! Que belo dia! Testemunhem!”',
+            'theme_accent_rgb' => '255, 134, 38',
+            'theme_secondary_rgb' => '250, 212, 92',
+            'theme_dark_rgb' => '19, 11, 8',
+            'ost_query' => 'Brothers in Arms Junkie XL',
+            'ost_label' => 'Brothers in Arms',
+            'unit_label' => 'Crônicas do Deserto',
+            'ranks' => [
+                'Errante do Deserto',
+                'Interceptor V8',
+                'Comboio da Cidadela',
+                'Guerreiro da Estrada',
+                'Imperator de Valhalla',
+            ],
+        ],
+        'scooby-doo' => [
+            'slug' => 'scooby-doo',
+            'kind' => 'saga',
+            'category' => 'classicos',
+            'label' => 'Scooby-Doo',
+            'tmdb_collection_id' => 86860,
+            'extra_collection_ids' => [762458, 633815],
+            'tmdb_movie_ids' => [
+                13151, // Scooby-Doo! na Ilha dos Zumbis (1998)
+                17681, // Scooby-Doo e a Bruxa Fantasma (1999)
+                20410, // Scooby-Doo! e os Invasores Alienígenas (2000)
+                15601, // Scooby-Doo! e a Caçada Virtual (2001)
+                9637,  // Scooby-Doo: O Filme (2002)
+                30074, // Scooby-Doo! e a Lenda do Vampiro (2003)
+                21956, // Scooby-Doo! e o Monstro do México (2003)
+                11024, // Scooby-Doo 2: Monstros à Solta (2004)
+                12902, // Scooby-Doo e o Monstro do Lago Ness (2004)
+                24615, // Aloha, Scooby-Doo! (2005)
+                20558, // Scooby-Doo! em Cadê a Minha Múmia? (2005)
+                13355, // Scooby-Doo! Piratas à Bordo (2006)
+                32916, // Scooby-Doo! Abracadabra-Doo (2010)
+                45752, // Scooby-Doo! Acampamento Assustador (2010)
+            ],
+            'logo_movie_id' => 9637,
+            'shader' => 'mystery-fog',
+            'intro' => 'scooby-shadow-chase',
+            'font_family' => 'Outfit',
+            'name' => 'Arquivos da Mistério S.A. — Scooby-Doo',
+            'portal_tagline' => 'Mansões assombradas, pistas na neblina, Biscoitos Scooby e vilões desmascarados',
+            'epigraph' => '“E eu teria conseguido, se não fossem esses garotos intrometidos e esse cachorro!”',
+            'theme_accent_rgb' => '146, 228, 78',
+            'theme_secondary_rgb' => '164, 108, 246',
+            'theme_dark_rgb' => '10, 14, 22',
+            'ost_query' => "What's New Scooby-Doo Simple Plan",
+            'ost_label' => "What's New Scooby-Doo?",
+            'unit_label' => 'Mistérios da Equipe',
+            'ranks' => [
+                'Biscoito Scooby',
+                'Na Máquina de Mistério',
+                'Seguindo Pistas',
+                'Tirando a Máscara',
+                'Detetive da Mistério S.A.',
+            ],
+        ],
     ],
 
     'curated' => [
@@ -401,12 +615,12 @@ return [
             'unit_label' => 'Expedições Arqueológicas',
         ],
         [
-            'tmdb_collection_id' => 8945,
+            'tmdb_collection_id' => 121938,
             'kind' => 'saga',
-            'category' => 'acao-noir',
-            'title' => 'Mad Max',
-            'tagline' => 'A estrada da fúria, poeira e sobrevivência no deserto pós-apocalíptico',
-            'unit_label' => 'Capítulos da Estrada',
+            'category' => 'fantasia',
+            'title' => 'O Hobbit',
+            'tagline' => 'Uma jornada inesperada até a Montanha Solitária na Terra-Média',
+            'unit_label' => 'Jornadas em Erebor',
         ],
         [
             'tmdb_collection_id' => 86311,

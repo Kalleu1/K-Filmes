@@ -59,12 +59,18 @@ class SagasServicesTest extends TestCase
             'divergente',
             'missao-impossivel',
             'james-bond-007',
+            'barbie',
+            'kung-fu-panda',
+            'velozes-e-furiosos',
+            'alien',
+            'mad-max',
+            'scooby-doo',
         ];
         foreach ($expectedSlugs as $slug) {
             $this->assertArrayHasKey($slug, $featured);
         }
 
-        $this->assertCount(14, $featured);
+        $this->assertCount(20, $featured);
         $this->assertCount(6, $curated);
 
         $featuredIds = array_map(
@@ -97,9 +103,25 @@ class SagasServicesTest extends TestCase
         $this->assertSame(['slug' => 'como-treinar-seu-dragao'], $dragonTarget['params']);
         $this->assertTrue($dragonTarget['featured']);
 
-        $otherTarget = $catalog->resolveRouteTargetForCollection(8945);
+        $madMaxTarget = $catalog->resolveRouteTargetForCollection(8945);
+        $this->assertSame('sagas.show', $madMaxTarget['name']);
+        $this->assertSame(['slug' => 'mad-max'], $madMaxTarget['params']);
+        $this->assertTrue($madMaxTarget['featured']);
+
+        // Extra collection IDs e filmes avulsos curados resolvem para o Universo Autoral correspondente
+        $prometheusTarget = $catalog->resolveRouteTargetForCollection(135416);
+        $this->assertSame('sagas.show', $prometheusTarget['name']);
+        $this->assertSame(['slug' => 'alien'], $prometheusTarget['params']);
+        $this->assertTrue($prometheusTarget['featured']);
+
+        $this->assertSame('barbie', $catalog->findFeaturedByMovieId(15165)['slug'] ?? null);
+        $this->assertSame('scooby-doo', $catalog->findFeaturedByMovieId(17681)['slug'] ?? null);
+        $this->assertSame('alien', $catalog->findFeaturedByMovieId(945961)['slug'] ?? null);
+        $this->assertNull($catalog->findFeaturedByMovieId(0));
+
+        $otherTarget = $catalog->resolveRouteTargetForCollection(121938);
         $this->assertSame('sagas.showTmdb', $otherTarget['name']);
-        $this->assertSame(['collection_id' => 8945], $otherTarget['params']);
+        $this->assertSame(['collection_id' => 121938], $otherTarget['params']);
         $this->assertFalse($otherTarget['featured']);
     }
 
@@ -425,5 +447,49 @@ class SagasServicesTest extends TestCase
         $this->assertSame($posters, $cached);
         $this->assertCount($sentBefore, Http::recorded());
         $this->assertSame([], $tmdb->getCollectionPosters(0));
+    }
+
+    public function test_tmdb_hydrates_custom_movie_list_collection_sorted_by_release_date(): void
+    {
+        Http::fake([
+            'https://api.themoviedb.org/3/configuration*' => Http::response([
+                'images' => ['secure_base_url' => 'https://image.tmdb.org/t/p/'],
+            ], 200),
+            'https://api.themoviedb.org/3/movie/15165*' => Http::response([
+                'id' => 15165,
+                'title' => 'Barbie em A Princesa e a Plebéia',
+                'release_date' => '2004-09-28',
+                'poster_path' => '/pauper.jpg',
+                'backdrop_path' => '/pauper-bg.jpg',
+            ], 200),
+            'https://api.themoviedb.org/3/movie/15167*' => Http::response([
+                'id' => 15167,
+                'title' => 'Barbie em O Quebra-Nozes',
+                'release_date' => '2001-10-02',
+                'poster_path' => '/nutcracker.jpg',
+                'backdrop_path' => '/nutcracker-bg.jpg',
+            ], 200),
+        ]);
+
+        $tmdb = new TMDBService;
+        $hydrated = $tmdb->hydrateCustomCollection([
+            'tmdb_collection_id' => 411859,
+            'label' => 'Barbie — Clássicos Animados',
+            'portal_tagline' => 'Era de ouro',
+            'hero_backdrop_path' => '/barbie-hero-bg.jpg',
+            'tmdb_movie_ids' => [15165, 15167],
+        ]);
+
+        $this->assertNotNull($hydrated);
+        $this->assertSame(411859, $hydrated['id']);
+        $this->assertSame('/barbie-hero-bg.jpg', $hydrated['backdrop_path']);
+        $this->assertCount(2, $hydrated['parts']);
+        $this->assertSame(15167, $hydrated['parts'][0]['id']);
+        $this->assertSame(15165, $hydrated['parts'][1]['id']);
+
+        $sentBefore = count(Http::recorded());
+        $cached = $tmdb->getMoviesSummaryBatch([15165, 15167]);
+        $this->assertSame(15165, $cached[15165]['id']);
+        $this->assertCount($sentBefore, Http::recorded());
     }
 }

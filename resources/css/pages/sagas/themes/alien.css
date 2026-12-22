@@ -1,0 +1,44 @@
+/* Tema Autoral: Arquivos Weyland-Yutani — Alien */
+
+.saga-page[data-saga-theme="alien"] .saga-hero-title,
+.saga-page[data-saga-theme="alien"] .saga-section-heading h2,
+.saga-page[data-saga-theme="alien"] .saga-chapter-marker {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 0.09em;
+}
+
+.saga-page[data-saga-theme="alien"] .saga-journey-hud,
+.saga-page[data-saga-theme="alien"] .saga-next-stop,
+.saga-page[data-saga-theme="alien"] .saga-chapter-card {
+    border-radius: 6px;
+}
+
+.saga-page[data-saga-theme="alien"] .saga-journey-hud,
+.saga-page[data-saga-theme="alien"] .saga-next-stop {
+    border-color: rgba(var(--saga-accent), 0.42);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.7),
+        0 0 34px rgba(var(--saga-accent), 0.14),
+        inset 0 1px 0 rgba(var(--saga-accent), 0.24);
+}
+
+.saga-page[data-saga-theme="alien"] .saga-progress-fill {
+    background: linear-gradient(90deg, rgb(var(--saga-secondary)), rgb(var(--saga-accent)), #dcffd8);
+    box-shadow: 0 0 16px rgba(var(--saga-accent), 0.64);
+}
+
+.saga-page .saga-intro-alien {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-alien .alien-tracker-svg {
+    width: min(82vw, 330px);
+    height: auto;
+    filter: drop-shadow(0 0 22px rgba(var(--saga-accent), 0.56));
+}

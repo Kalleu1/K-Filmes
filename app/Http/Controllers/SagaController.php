@@ -59,6 +59,17 @@ class SagaController extends Controller
 
         $collectionsById = $collectionIds !== [] ? $this->tmdb->getCollectionsBatch($collectionIds) : [];
         $validCollections = array_filter($collectionsById, static fn ($col): bool => is_array($col));
+
+        foreach ($featuredConfigs as $item) {
+            $cid = (int) ($item['tmdb_collection_id'] ?? 0);
+            $customMovieIds = array_values(array_filter(array_map('intval', $item['tmdb_movie_ids'] ?? [])));
+            if ($cid > 0 && $customMovieIds !== []) {
+                $base = $validCollections[$cid] ?? ['id' => $cid];
+                $base['parts'] = array_map(static fn (int $mid): array => ['id' => $mid], $customMovieIds);
+                $validCollections[$cid] = $base;
+            }
+        }
+
         $summaries = $validCollections !== []
             ? $this->journey->summarizeProgressForUser((int) Auth::id(), $validCollections)
             : [];
@@ -67,15 +78,17 @@ class SagaController extends Controller
         foreach ($featuredConfigs as $slug => $item) {
             $collectionId = (int) ($item['tmdb_collection_id'] ?? 0);
             $collection = $collectionsById[$collectionId] ?? null;
+            $customCount = count(array_filter(array_map('intval', $item['tmdb_movie_ids'] ?? [])));
             $summary = $summaries[$collectionId] ?? [
                 'watched_count' => 0,
-                'total_count' => is_array($collection) ? count($collection['parts'] ?? []) : 0,
+                'total_count' => $customCount > 0 ? $customCount : (is_array($collection) ? count($collection['parts'] ?? []) : 0),
                 'progress_percent' => 0,
             ];
 
-            $backdropPath = is_array($collection)
-                ? ($collection['backdrop_path'] ?? $collection['poster_path'] ?? null)
-                : null;
+            $backdropPath = $item['hero_backdrop_path']
+                ?? (is_array($collection)
+                    ? ($collection['backdrop_path'] ?? $collection['poster_path'] ?? null)
+                    : ($item['hero_poster_path'] ?? null));
 
             $featuredPortals[] = [
                 'slug' => (string) ($item['slug'] ?? $slug),
@@ -155,7 +168,10 @@ class SagaController extends Controller
         $featured = $this->catalog->findFeaturedBySlug($slug);
         abort_if($featured === null, 404);
 
-        $collection = $this->tmdb->getCollection((int) $featured['tmdb_collection_id']);
+        $baseCollection = $this->tmdb->getCollection((int) $featured['tmdb_collection_id']);
+        $collection = ! empty($featured['tmdb_movie_ids'])
+            ? $this->tmdb->hydrateCustomCollection($featured, $baseCollection)
+            : $baseCollection;
         abort_if($collection === null, 404, 'Saga não encontrada na TMDB.');
 
         $heroPoster = $this->resolveHeroPosterUrls($collection, $featured['hero_poster_path'] ?? null);
@@ -172,10 +188,10 @@ class SagaController extends Controller
             'theme_secondary_rgb' => $featured['theme_secondary_rgb'],
             'theme_dark_rgb' => $featured['theme_dark_rgb'],
             'ost_label' => $featured['ost_label'] ?? null,
-            'hero_backdrop_url' => $this->resolveBackdropUrl($collection),
+            'hero_backdrop_url' => $this->resolveBackdropUrl($collection, $featured['hero_backdrop_path'] ?? null),
             'hero_poster_url' => $heroPoster['url'],
             'hero_poster_url_hd' => $heroPoster['hd_url'],
-            'logo_url' => $this->resolveLogoUrl($collection),
+            'logo_url' => $this->resolveLogoUrl($collection, $featured['logo_movie_id'] ?? null),
             'is_featured' => true,
         ];
 
@@ -239,11 +255,12 @@ class SagaController extends Controller
         return view('sagas.show', compact('saga', 'journey', 'ostPreview'));
     }
 
-    private function resolveBackdropUrl(array $collection): string
+    private function resolveBackdropUrl(array $collection, ?string $preferredPath = null): string
     {
         $parts = $collection['parts'] ?? [];
-        $path = $collection['backdrop_path']
-            ?? ($parts[0]['backdrop_path'] ?? ($parts[0]['poster_path'] ?? null));
+        $path = ($preferredPath ?: null)
+            ?? ($collection['backdrop_path']
+                ?? ($parts[0]['backdrop_path'] ?? ($parts[0]['poster_path'] ?? null)));
 
         return $path
             ? $this->tmdb->getImageUrl($path, 'w1280')
@@ -300,15 +317,22 @@ class SagaController extends Controller
         ];
     }
 
-    private function resolveLogoUrl(array $collection): ?string
+    private function resolveLogoUrl(array $collection, int|bool|null $preferredMovieId = null): ?string
     {
-        $firstPartId = (int) ($collection['parts'][0]['id'] ?? 0);
-        if ($firstPartId <= 0) {
+        if ($preferredMovieId === false || $preferredMovieId === 0) {
+            return null;
+        }
+
+        $targetMovieId = (is_int($preferredMovieId) && $preferredMovieId > 0)
+            ? $preferredMovieId
+            : (int) ($collection['parts'][0]['id'] ?? 0);
+
+        if ($targetMovieId <= 0) {
             return null;
         }
 
         try {
-            $logos = $this->tmdb->getMovieLogos($firstPartId);
+            $logos = $this->tmdb->getMovieLogos($targetMovieId);
 
             return $logos[0]['preview_url'] ?? null;
         } catch (\Throwable $e) {

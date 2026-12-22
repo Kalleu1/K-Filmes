@@ -10,6 +10,8 @@ const TECH_THEMES = new Set([
     'missao-impossivel',
     'john-wick',
     'james-bond-007',
+    'velozes-e-furiosos',
+    'alien',
 ]);
 
 export function revealSagaHero(page) {

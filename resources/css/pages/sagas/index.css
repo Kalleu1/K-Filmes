@@ -187,7 +187,9 @@
 .sagas-hub-page .saga-portal-card[data-saga-theme="jogos-vorazes"] .saga-portal-title,
 .sagas-hub-page .saga-portal-card[data-saga-theme="piratas-do-caribe"] .saga-portal-title,
 .sagas-hub-page .saga-portal-card[data-saga-theme="como-treinar-seu-dragao"] .saga-portal-title,
-.sagas-hub-page .saga-portal-card[data-saga-theme="james-bond-007"] .saga-portal-title {
+.sagas-hub-page .saga-portal-card[data-saga-theme="james-bond-007"] .saga-portal-title,
+.sagas-hub-page .saga-portal-card[data-saga-theme="barbie"] .saga-portal-title,
+.sagas-hub-page .saga-portal-card[data-saga-theme="kung-fu-panda"] .saga-portal-title {
     font-family: 'Cinzel', Georgia, serif;
     letter-spacing: 0.03em;
 }
@@ -207,7 +209,10 @@
 
 .sagas-hub-page .saga-portal-card[data-saga-theme="star-wars"] .saga-portal-title,
 .sagas-hub-page .saga-portal-card[data-saga-theme="john-wick"] .saga-portal-title,
-.sagas-hub-page .saga-portal-card[data-saga-theme="missao-impossivel"] .saga-portal-title {
+.sagas-hub-page .saga-portal-card[data-saga-theme="missao-impossivel"] .saga-portal-title,
+.sagas-hub-page .saga-portal-card[data-saga-theme="velozes-e-furiosos"] .saga-portal-title,
+.sagas-hub-page .saga-portal-card[data-saga-theme="alien"] .saga-portal-title,
+.sagas-hub-page .saga-portal-card[data-saga-theme="mad-max"] .saga-portal-title {
     font-family: 'Orbitron', sans-serif;
     letter-spacing: 0.07em;
 }
@@ -648,7 +653,10 @@
     .sagas-hub-page .saga-portal-card[data-saga-theme="divergente"] .saga-portal-title,
     .sagas-hub-page .saga-portal-card[data-saga-theme="star-wars"] .saga-portal-title,
     .sagas-hub-page .saga-portal-card[data-saga-theme="john-wick"] .saga-portal-title,
-    .sagas-hub-page .saga-portal-card[data-saga-theme="missao-impossivel"] .saga-portal-title {
+    .sagas-hub-page .saga-portal-card[data-saga-theme="missao-impossivel"] .saga-portal-title,
+    .sagas-hub-page .saga-portal-card[data-saga-theme="velozes-e-furiosos"] .saga-portal-title,
+    .sagas-hub-page .saga-portal-card[data-saga-theme="alien"] .saga-portal-title,
+    .sagas-hub-page .saga-portal-card[data-saga-theme="mad-max"] .saga-portal-title {
         letter-spacing: 0.04em;
     }
 

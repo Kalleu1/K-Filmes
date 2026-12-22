@@ -12,11 +12,14 @@ class SagaJourneyService
         1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV',
         5 => 'V', 6 => 'VI', 7 => 'VII', 8 => 'VIII',
         9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII',
+        13 => 'XIII', 14 => 'XIV', 15 => 'XV', 16 => 'XVI',
+        17 => 'XVII', 18 => 'XVIII', 19 => 'XIX', 20 => 'XX',
+        21 => 'XXI', 22 => 'XXII', 23 => 'XXIII', 24 => 'XXIV',
+        25 => 'XXV', 26 => 'XXVI', 27 => 'XXVII', 28 => 'XXVIII',
+        29 => 'XXIX', 30 => 'XXX',
     ];
 
-    public function __construct(protected TMDBService $tmdb)
-    {
-    }
+    public function __construct(protected TMDBService $tmdb) {}
 
     public function buildJourneyForUser(int $userId, array $collection, array $ranks): array
     {
@@ -221,8 +224,44 @@ class SagaJourneyService
         ];
     }
 
-    public function buildBannerForMovie(int $userId, ?array $belongsToCollection, SagaCatalogService $catalog): ?array
-    {
+    public function buildBannerForMovie(
+        int $userId,
+        ?array $belongsToCollection,
+        SagaCatalogService $catalog,
+        int $movieId = 0
+    ): ?array {
+        $featured = $movieId > 0 ? $catalog->findFeaturedByMovieId($movieId) : null;
+        if ($featured === null && is_array($belongsToCollection) && ! empty($belongsToCollection['id'])) {
+            $featured = $catalog->findFeaturedByCollectionId((int) $belongsToCollection['id']);
+        }
+
+        if ($featured !== null && ! empty($featured['tmdb_movie_ids'])) {
+            $primaryId = (int) ($featured['tmdb_collection_id'] ?? 0);
+            $baseCollection = $primaryId > 0 ? $this->tmdb->getCollection($primaryId) : null;
+            $customParts = array_map(
+                static fn ($id): array => ['id' => (int) $id],
+                array_values(array_filter(array_map('intval', $featured['tmdb_movie_ids'])))
+            );
+
+            if (count($customParts) < 2) {
+                return null;
+            }
+
+            $virtualCollection = [
+                'id' => $primaryId,
+                'name' => $featured['label'] ?? ($baseCollection['name'] ?? 'Saga'),
+                'backdrop_path' => $featured['hero_backdrop_path']
+                    ?? ($baseCollection['backdrop_path'] ?? ($belongsToCollection['backdrop_path'] ?? null)),
+                'poster_path' => $featured['hero_poster_path']
+                    ?? ($baseCollection['poster_path'] ?? ($belongsToCollection['poster_path'] ?? null)),
+                'parts' => $customParts,
+            ];
+
+            $summaries = $this->summarizeProgressForUser($userId, [$primaryId => $virtualCollection]);
+
+            return $this->buildBannerData($virtualCollection, $summaries[$primaryId] ?? [], $catalog);
+        }
+
         if (! is_array($belongsToCollection) || empty($belongsToCollection['id'])) {
             return null;
         }
@@ -297,7 +336,7 @@ class SagaJourneyService
             'width' => $width,
             'height' => $height,
             'polyline' => implode(' ', $polyline),
-            'area' => "{$points[0]['x']},{$baseY} " . implode(' ', $polyline) . " {$points[$count - 1]['x']},{$baseY}",
+            'area' => "{$points[0]['x']},{$baseY} ".implode(' ', $polyline)." {$points[$count - 1]['x']},{$baseY}",
             'points' => $points,
         ];
     }

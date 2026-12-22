@@ -1040,6 +1040,130 @@ class TMDBService
         return $ordered;
     }
 
+    /**
+     * Busca resumos leves de vários filmes TMDB em paralelo (ideal para universos com curadoria de filmes avulsos).
+     *
+     * @param  array<int, int|string>  $movieIds
+     * @return array<int, array<string, mixed>|null>
+     */
+    public function getMoviesSummaryBatch(array $movieIds, string $language = 'pt-BR'): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $movieIds),
+            static fn (int $id): bool => $id > 0
+        )));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $results = [];
+        $misses = [];
+
+        foreach ($ids as $id) {
+            $cacheKey = "tmdb:movie_part:v1:{$id}:{$language}";
+            $cached = Cache::get($cacheKey);
+
+            if (is_array($cached) && ! empty($cached['id'])) {
+                $results[$id] = $cached;
+
+                continue;
+            }
+
+            $misses[$id] = [
+                'cacheKey' => $cacheKey,
+                'url' => rtrim($this->base, '/')."/movie/{$id}",
+            ];
+        }
+
+        if ($misses !== []) {
+            foreach (array_chunk($misses, 8, true) as $chunk) {
+                $responses = Http::pool(function (Pool $pool) use ($chunk, $language) {
+                    foreach ($chunk as $id => $item) {
+                        $pool->as((string) $id)->timeout(8)->get($item['url'], [
+                            'api_key' => $this->key,
+                            'language' => $language,
+                        ]);
+                    }
+                });
+
+                foreach ($chunk as $id => $item) {
+                    $response = $responses[(string) $id] ?? null;
+                    $raw = ($response instanceof Response && $response->successful())
+                        ? $response->json()
+                        : null;
+
+                    if ((! is_array($raw) || empty($raw['id'])) && $language !== 'en-US') {
+                        $raw = $this->get("movie/{$id}", ['language' => 'en-US']);
+                    }
+
+                    $normalized = (is_array($raw) && ! empty($raw['id']))
+                        ? [
+                            'id' => (int) $raw['id'],
+                            'title' => $raw['title'] ?? $raw['name'] ?? 'Capítulo',
+                            'overview' => $raw['overview'] ?? '',
+                            'release_date' => $raw['release_date'] ?? '',
+                            'poster_path' => $raw['poster_path'] ?? null,
+                            'backdrop_path' => $raw['backdrop_path'] ?? null,
+                        ]
+                        : null;
+
+                    if ($normalized !== null) {
+                        Cache::put(
+                            $item['cacheKey'],
+                            $normalized,
+                            now()->addMinutes($this->collectionCacheTtlMinutes((int) $id))
+                        );
+                    }
+
+                    $results[$id] = $normalized;
+                }
+            }
+        }
+
+        $ordered = [];
+        foreach ($ids as $id) {
+            $ordered[$id] = $results[$id] ?? null;
+        }
+
+        return $ordered;
+    }
+
+    /**
+     * Monta um payload de coleção normalizado a partir de uma lista curada de filmes TMDB (`tmdb_movie_ids`).
+     *
+     * @param  array<string, mixed>  $featured
+     * @param  array<string, mixed>|null  $baseCollection
+     * @return array<string, mixed>|null
+     */
+    public function hydrateCustomCollection(array $featured, ?array $baseCollection = null, string $language = 'pt-BR'): ?array
+    {
+        $movieIds = array_values(array_filter(array_map('intval', $featured['tmdb_movie_ids'] ?? [])));
+        if ($movieIds === []) {
+            return $baseCollection;
+        }
+
+        $moviesById = $this->getMoviesSummaryBatch($movieIds, $language);
+        $parts = array_values(array_filter($moviesById, static fn ($part): bool => is_array($part) && ! empty($part['id'])));
+
+        if ($parts === []) {
+            return $baseCollection;
+        }
+
+        $collectionId = (int) ($featured['tmdb_collection_id'] ?? 0);
+
+        return $this->normalizeCollectionPayload([
+            'id' => $collectionId > 0 ? $collectionId : (int) $parts[0]['id'],
+            'name' => $featured['label'] ?? ($baseCollection['name'] ?? 'Coleção'),
+            'overview' => $featured['portal_tagline'] ?? ($baseCollection['overview'] ?? ''),
+            'poster_path' => $featured['hero_poster_path']
+                ?? ($baseCollection['poster_path'] ?? ($parts[0]['poster_path'] ?? null)),
+            'backdrop_path' => $featured['hero_backdrop_path']
+                ?? ($baseCollection['backdrop_path'] ?? ($parts[0]['backdrop_path'] ?? null)),
+            'parts' => $parts,
+        ]);
+    }
+
     private function collectionCacheTtlMinutes(int $collectionId): int
     {
         return 1440 + (abs($collectionId) % 360);

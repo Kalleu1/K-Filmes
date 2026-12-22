@@ -1,0 +1,38 @@
+/* Tema Autoral: Estrada da Fúria — Mad Max */
+
+.saga-page[data-saga-theme="mad-max"] .saga-hero-title,
+.saga-page[data-saga-theme="mad-max"] .saga-section-heading h2,
+.saga-page[data-saga-theme="mad-max"] .saga-chapter-marker {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 0.06em;
+}
+
+.saga-page[data-saga-theme="mad-max"] .saga-journey-hud,
+.saga-page[data-saga-theme="mad-max"] .saga-next-stop {
+    border-color: rgba(var(--saga-accent), 0.42);
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.66),
+        0 0 38px rgba(var(--saga-accent), 0.18),
+        inset 0 1px 0 rgba(var(--saga-secondary), 0.28);
+}
+
+.saga-page[data-saga-theme="mad-max"] .saga-progress-fill {
+    background: linear-gradient(90deg, rgb(var(--saga-accent)), rgb(var(--saga-secondary)), #fff6d1);
+    box-shadow: 0 0 16px rgba(var(--saga-accent), 0.66);
+}
+
+.saga-page .saga-intro-madmax {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.saga-page .saga-intro-madmax .mm-wheel-svg {
+    width: min(86vw, 370px);
+    height: auto;
+    filter: drop-shadow(0 0 24px rgba(var(--saga-accent), 0.62));
+}

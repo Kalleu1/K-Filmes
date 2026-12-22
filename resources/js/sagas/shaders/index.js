@@ -15,6 +15,12 @@ const SHADER_LOADERS = {
     'faction-shatter': () => import('./faction-shatter.glsl'),
     'imf-fuse': () => import('./imf-fuse.glsl'),
     'bond-gunbarrel': () => import('./bond-gunbarrel.glsl'),
+    'crystal-tiara-sparkle': () => import('./crystal-tiara-sparkle.glsl'),
+    'jade-chi-petals': () => import('./jade-chi-petals.glsl'),
+    'nitro-street-blur': () => import('./nitro-street-blur.glsl'),
+    'nostromo-bio-radar': () => import('./nostromo-bio-radar.glsl'),
+    'wasteland-sandstorm': () => import('./wasteland-sandstorm.glsl'),
+    'mystery-fog': () => import('./mystery-fog.glsl'),
     'cinema-grain': () => import('./cinema-grain.glsl'),
 };
 

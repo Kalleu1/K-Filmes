@@ -87,8 +87,33 @@ class SagaCatalogService
 
     public function findFeaturedByCollectionId(int $collectionId): ?array
     {
+        if ($collectionId <= 0) {
+            return null;
+        }
+
         foreach ($this->featured() as $item) {
             if ((int) ($item['tmdb_collection_id'] ?? 0) === $collectionId) {
+                return $item;
+            }
+
+            $extraIds = array_map('intval', $item['extra_collection_ids'] ?? []);
+            if (in_array($collectionId, $extraIds, true)) {
+                return $item;
+            }
+        }
+
+        return null;
+    }
+
+    public function findFeaturedByMovieId(int $movieId): ?array
+    {
+        if ($movieId <= 0) {
+            return null;
+        }
+
+        foreach ($this->featured() as $item) {
+            $movieIds = array_map('intval', $item['tmdb_movie_ids'] ?? []);
+            if ($movieIds !== [] && in_array($movieId, $movieIds, true)) {
                 return $item;
             }
         }

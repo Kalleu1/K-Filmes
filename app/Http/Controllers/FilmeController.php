@@ -14,18 +14,17 @@ use App\Services\OMDbService;
 use App\Services\RecomendacaoPessoalService;
 use App\Services\Sagas\SagaCatalogService;
 use App\Services\Sagas\SagaJourneyService;
-use App\Services\TMDBService;
 use App\Services\TmdbMovieMapperService;
+use App\Services\TMDBService;
 use App\Support\Toast\ToastMessages;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 
-
 class FilmeController extends Controller
 {
-
     protected $tmdb;
+
     protected $tmdbMovieMapper;
 
     public function __construct(TMDBService $tmdb, TmdbMovieMapperService $tmdbMovieMapper)
@@ -33,14 +32,14 @@ class FilmeController extends Controller
         $this->tmdb = $tmdb;
         $this->tmdbMovieMapper = $tmdbMovieMapper;
     }
+
     /**
      * Display a listing of the resource.
      */
-        public function index()
-        {
-            return redirect()->route('filmes.biblioteca');
-        }
-
+    public function index()
+    {
+        return redirect()->route('filmes.biblioteca');
+    }
 
     /**
      * Display the specified resource.
@@ -53,105 +52,98 @@ class FilmeController extends Controller
         OMDbService $omdbService,
         SagaCatalogService $sagaCatalog,
         SagaJourneyService $sagaJourney
-    )
-{
-    
-    $filme = $this->findUserFilmeOrFail($id);
+    ) {
 
+        $filme = $this->findUserFilmeOrFail($id);
 
-    $tmdbData = null;
-    $director = null;
-    $genres = null;
-    $posterUrl = null;
-    $backdropUrl = null;
-    $tmdbRating = null;
-    $selectedBackdropPath = null;
-    $similarMovies = [];
-    $directorMovies = [];
+        $tmdbData = null;
+        $director = null;
+        $genres = null;
+        $posterUrl = null;
+        $backdropUrl = null;
+        $tmdbRating = null;
+        $selectedBackdropPath = null;
+        $similarMovies = [];
+        $directorMovies = [];
 
-    // Se o filme tem tmdb_id, busca os dados do TMDB
-    if ($filme->tmdb_id) {
-        $tmdbData = $this->tmdb->getMovie((int) $filme->tmdb_id);
+        // Se o filme tem tmdb_id, busca os dados do TMDB
+        if ($filme->tmdb_id) {
+            $tmdbData = $this->tmdb->getMovie((int) $filme->tmdb_id);
 
-        if ($tmdbData) {
-            [
-                'director' => $director,
-                'genres' => $genres,
-                'posterUrl' => $posterUrl,
-                'backdropUrl' => $backdropUrl,
-                'tmdbRating' => $tmdbRating,
-            ] = $this->tmdbMovieMapper->mapDetails($tmdbData);
+            if ($tmdbData) {
+                [
+                    'director' => $director,
+                    'genres' => $genres,
+                    'posterUrl' => $posterUrl,
+                    'backdropUrl' => $backdropUrl,
+                    'tmdbRating' => $tmdbRating,
+                ] = $this->tmdbMovieMapper->mapDetails($tmdbData);
 
-            $selectedBackdropPath = $this->normalizeBackdropPath(
-                $filme->poster_banner
-            ) ?? ($tmdbData['backdrop_path'] ?? null);
+                $selectedBackdropPath = $this->normalizeBackdropPath(
+                    $filme->poster_banner
+                ) ?? ($tmdbData['backdrop_path'] ?? null);
 
-            // Filmes recomendados a partir deste filme (com fallback para similares)
-            $similarMovies = $this->tmdb->getRecommendedMovies((int) $filme->tmdb_id, 'pt-BR', 10, true);
-            // Filmes do mesmo diretor
-            if ($director) {
-                $directorMovies = $this->tmdb->getMoviesByDirector($director, 7);
+                // Filmes recomendados a partir deste filme (com fallback para similares)
+                $similarMovies = $this->tmdb->getRecommendedMovies((int) $filme->tmdb_id, 'pt-BR', 10, true);
+                // Filmes do mesmo diretor
+                if ($director) {
+                    $directorMovies = $this->tmdb->getMoviesByDirector($director, 7);
+                }
+
+                [$similarMovies, $directorMovies] = $this->enrichRelatedMovies(
+                    $bibliotecaService,
+                    $similarMovies,
+                    $directorMovies,
+                    (int) $filme->tmdb_id
+                );
             }
+        }
 
-            [$similarMovies, $directorMovies] = $this->enrichRelatedMovies(
-                $bibliotecaService,
-                $similarMovies,
-                $directorMovies,
-                (int) $filme->tmdb_id
-            );
+        $colorThemeData = $paletteService->ensureSynced($filme, $tmdbData);
+
+        $userColecoes = Colecao::where('user_id', Auth::id())
+            ->orderBy('nome')
+            ->get(['id', 'nome']);
+
+        $filmeColecaoIds = $filme->colecoes()
+            ->where('colecoes.user_id', Auth::id())
+            ->pluck('colecoes.id')
+            ->all();
+
+        $watchProviders = $tmdbData
+            ? $this->tmdbMovieMapper->extractWatchProviders($tmdbData)
+            : ['link' => null, 'flatrate' => [], 'free' => [], 'ads' => [], 'rent' => [], 'buy' => []];
+        $trailer = $tmdbData ? $this->tmdbMovieMapper->extractTrailer($tmdbData) : null;
+        $cast = $tmdbData ? $this->tmdbMovieMapper->extractCast($tmdbData) : [];
+        $sagaBanner = $this->resolveSagaBanner($tmdbData, $sagaCatalog, $sagaJourney);
+
+        // Escolhe a view com base no status do filme
+        if ($filme->assistido) {
+            return view('filmes.show', compact(
+                'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'sagaBanner'
+            ));
+        } else {
+            $genreList = ! empty($tmdbData['genres'])
+                ? array_column($tmdbData['genres'], 'name')
+                : array_filter(array_map('trim', explode(',', (string) $filme->genero)));
+
+            $movieAffinity = $filme->tmdb_id
+                ? $recomendacaoService->getMovieAffinity(Auth::id(), [
+                    'tmdb_id' => (int) $filme->tmdb_id,
+                    'director' => $director ?? $filme->diretor,
+                    'genres' => $genreList,
+                ])
+                : null;
+
+            $externalRatings = ! empty($tmdbData['imdb_id'])
+                ? $omdbService->getRatingsByImdbId($tmdbData['imdb_id'])
+                : $omdbService->emptyRatings();
+
+            return view('filmes.show_tmdb', compact(
+                'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings', 'sagaBanner'
+            ));
         }
     }
-
-    $colorThemeData = $paletteService->ensureSynced($filme, $tmdbData);
-
-
-
-
-
-
-    $userColecoes = Colecao::where('user_id', Auth::id())
-        ->orderBy('nome')
-        ->get(['id', 'nome']);
-
-    $filmeColecaoIds = $filme->colecoes()
-        ->where('colecoes.user_id', Auth::id())
-        ->pluck('colecoes.id')
-        ->all();
-
-    $watchProviders = $tmdbData
-        ? $this->tmdbMovieMapper->extractWatchProviders($tmdbData)
-        : ['link' => null, 'flatrate' => [], 'free' => [], 'ads' => [], 'rent' => [], 'buy' => []];
-    $trailer = $tmdbData ? $this->tmdbMovieMapper->extractTrailer($tmdbData) : null;
-    $cast = $tmdbData ? $this->tmdbMovieMapper->extractCast($tmdbData) : [];
-    $sagaBanner = $this->resolveSagaBanner($tmdbData, $sagaCatalog, $sagaJourney);
-
-    // Escolhe a view com base no status do filme
-    if ($filme->assistido) {
-        return view('filmes.show', compact(
-            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'sagaBanner'
-        ));
-    } else {
-        $genreList = ! empty($tmdbData['genres'])
-            ? array_column($tmdbData['genres'], 'name')
-            : array_filter(array_map('trim', explode(',', (string) $filme->genero)));
-
-        $movieAffinity = $filme->tmdb_id
-            ? $recomendacaoService->getMovieAffinity(Auth::id(), [
-                'tmdb_id' => (int) $filme->tmdb_id,
-                'director' => $director ?? $filme->diretor,
-                'genres' => $genreList,
-            ])
-            : null;
-
-        $externalRatings = ! empty($tmdbData['imdb_id'])
-            ? $omdbService->getRatingsByImdbId($tmdbData['imdb_id'])
-            : $omdbService->emptyRatings();
-
-        return view('filmes.show_tmdb', compact(
-            'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings', 'sagaBanner'
-        ));
-    }
-}
 
     /**
      * Show the form for editing the specified resource.
@@ -169,20 +161,20 @@ class FilmeController extends Controller
     public function update(UpdateFilmeRequest $request, Filme $filme)
     {
         $this->authorize('update', $filme);
-    
+
         $data = $request->validated();
 
-    $filme->update($data);
+        $filme->update($data);
 
-    return back()->with(ToastMessages::movieUpdated());
+        return back()->with(ToastMessages::movieUpdated());
     }
 
-    
     public function destroy(Filme $filme, FilmeMediaService $filmeMediaService)
     {
         $this->authorize('delete', $filme);
         $filmeMediaService->deleteMovieImages($filme);
         $filme->delete();
+
         return redirect()->route('filmes.biblioteca')
             ->with(ToastMessages::movieDeleted());
     }
@@ -215,45 +207,37 @@ class FilmeController extends Controller
         return redirect()->route('filmes.biblioteca', $request->query());
     }
 
-        public function toggleFavorito(Request $request, $id)
-        {
-            $filme = $this->findUserFilmeOrFail($id);
+    public function toggleFavorito(Request $request, $id)
+    {
+        $filme = $this->findUserFilmeOrFail($id);
 
-            $filme->favorito = $request->boolean('favorito');
-            $filme->save();
+        $filme->favorito = $request->boolean('favorito');
+        $filme->save();
 
-            return response()->json([
-                'success' => true,
-                'favorito' => (bool) $filme->favorito,
-            ]);
-        }
-
-
-
-
-
-
-
+        return response()->json([
+            'success' => true,
+            'favorito' => (bool) $filme->favorito,
+        ]);
+    }
 
     public function search(Request $request)
-{
-    $q = $request->input('q');
-    if (!$q) {
-        return response()->json(['results' => []]);
-    }
-
-    $res = $this->tmdb->searchMovies($q, 1);
-    $results = [];
-
-    if ($res && isset($res['results'])) {
-        foreach ($res['results'] as $r) {
-            $results[] = $this->tmdbMovieMapper->mapSearchResult($r);
+    {
+        $q = $request->input('q');
+        if (! $q) {
+            return response()->json(['results' => []]);
         }
+
+        $res = $this->tmdb->searchMovies($q, 1);
+        $results = [];
+
+        if ($res && isset($res['results'])) {
+            foreach ($res['results'] as $r) {
+                $results[] = $this->tmdbMovieMapper->mapSearchResult($r);
+            }
+        }
+
+        return response()->json(['results' => $results]);
     }
-
-    return response()->json(['results' => $results]);
-}
-
 
     public function showTmdb(
         $tmdb_id,
@@ -267,7 +251,7 @@ class FilmeController extends Controller
     ) {
         $tmdbData = $this->tmdb->getMovie((int) $tmdb_id);
 
-        if (!$tmdbData) {
+        if (! $tmdbData) {
             abort(404, 'Filme não encontrado na TMDB.');
         }
 
@@ -348,13 +332,24 @@ class FilmeController extends Controller
         SagaCatalogService $sagaCatalog,
         SagaJourneyService $sagaJourney
     ): ?array {
+        if (! is_array($tmdbData)) {
+            return null;
+        }
+
+        $movieId = (int) ($tmdbData['id'] ?? 0);
         $belongsToCollection = $tmdbData['belongs_to_collection'] ?? null;
-        if (! is_array($belongsToCollection) || empty($belongsToCollection['id'])) {
+
+        if ($movieId <= 0 && (! is_array($belongsToCollection) || empty($belongsToCollection['id']))) {
             return null;
         }
 
         try {
-            return $sagaJourney->buildBannerForMovie((int) Auth::id(), $belongsToCollection, $sagaCatalog);
+            return $sagaJourney->buildBannerForMovie(
+                (int) Auth::id(),
+                is_array($belongsToCollection) ? $belongsToCollection : null,
+                $sagaCatalog,
+                $movieId
+            );
         } catch (\Throwable) {
             return null;
         }
@@ -367,28 +362,26 @@ class FilmeController extends Controller
 
         $data['assistido'] = $request->input('assistido', 0) ? 1 : 0;
 
-
         $tmdbData = $this->tmdb->getMovie((int) $tmdb_id);
 
-        if (!$tmdbData) {
+        if (! $tmdbData) {
             return back()->with(ToastMessages::tmdbUnavailable());
         }
 
         $filme = Filme::updateOrCreate(
-        [
-            'tmdb_id' => $tmdb_id,
-            'user_id' => Auth::id(),
-        ],
-        $this->tmdbMovieMapper->mapLocalMovieAttributesFromTmdb(
-            $tmdbData,
-            $validated,
-            $data['assistido'],
-            $request->input('descricao')
-        )
-    );
+            [
+                'tmdb_id' => $tmdb_id,
+                'user_id' => Auth::id(),
+            ],
+            $this->tmdbMovieMapper->mapLocalMovieAttributesFromTmdb(
+                $tmdbData,
+                $validated,
+                $data['assistido'],
+                $request->input('descricao')
+            )
+        );
 
         $paletteService->ensureSynced($filme, $tmdbData);
-
 
         $toast = $filme->wasRecentlyCreated
             ? ToastMessages::movieAdded()
@@ -441,7 +434,6 @@ class FilmeController extends Controller
             ->with(ToastMessages::markedAsWatched());
     }
 
-
     // Tela inicial da busca
     public function busca()
     {
@@ -453,7 +445,7 @@ class FilmeController extends Controller
     {
         $query = $request->input('q');
 
-        if (!$query) {
+        if (! $query) {
             return redirect()->route('filmes.busca')->with(ToastMessages::missingData());
         }
 
@@ -483,17 +475,17 @@ class FilmeController extends Controller
         $paginator = new LengthAwarePaginator(
             $results,
             $totalResults,
-            20, 
+            20,
             $page,
             [
-                'path'  => route('filmes.buscarTmdb'),
+                'path' => route('filmes.buscarTmdb'),
                 'query' => $request->query(),
             ]
         );
 
         return view('filmes.busca', [
             'results' => $paginator,
-            'query'   => $query,
+            'query' => $query,
         ]);
     }
 
@@ -526,7 +518,6 @@ class FilmeController extends Controller
             'logos' => $logos,
         ]);
     }
-
 
     public function updatePoster(Request $request, $id, FilmeColorPaletteService $paletteService)
     {
@@ -638,9 +629,6 @@ class FilmeController extends Controller
     }
 
     private function userFilmesQuery()
-
-
-
     {
         return Filme::where('user_id', Auth::id());
     }
@@ -665,11 +653,9 @@ class FilmeController extends Controller
         if (filter_var($value, FILTER_VALIDATE_URL)) {
             $filename = basename((string) parse_url($value, PHP_URL_PATH));
 
-            return $filename !== '' ? '/' . $filename : null;
+            return $filename !== '' ? '/'.$filename : null;
         }
 
         return null;
     }
-
 }
-
