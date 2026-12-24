@@ -282,6 +282,7 @@ class SagaController extends Controller
         $heroPoster = $this->resolveHeroPosterUrls($collection, $featured['hero_poster_path'] ?? null);
 
         $saga = [
+            'key' => $featured['slug'],
             'theme' => $featured['slug'],
             'shader' => $featured['shader'],
             'intro' => $featured['intro'] ?? null,
@@ -333,6 +334,7 @@ class SagaController extends Controller
         $heroPoster = $this->resolveHeroPosterUrls($collection, $curated['hero_poster_path'] ?? null);
 
         $saga = [
+            'key' => 'tmdb-'.$collection_id,
             'theme' => 'default',
             'shader' => 'cinema-grain',
             'font_family' => 'Outfit',

@@ -1,4 +1,4 @@
-<section class="saga-hero{{ !empty($saga['intro']) ? ' is-intro-active' : '' }}">
+<section class="saga-hero" data-saga-hero>
     <picture class="saga-hero-picture">
         <source
             media="(min-width: 1024px), (min-width: 768px) and (orientation: landscape)"
@@ -30,6 +30,34 @@
 
     @if(!empty($saga['intro']))
         @includeIf('sagas.partials.intros.' . $saga['intro'])
+
+        <button
+            type="button"
+            class="saga-intro-skip-btn"
+            data-saga-intro-skip
+            aria-label="Pular animação de abertura"
+        >
+            <span>Pular intro</span>
+            <kbd aria-hidden="true">Esc</kbd>
+        </button>
+
+        <script>
+            (function () {
+                try {
+                    var sagaKey = @json($saga['key'] ?? $saga['theme']);
+                    var glslOff = localStorage.getItem('sagas:glslDisabled') === '1';
+                    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    var seen = sessionStorage.getItem('sagas:introSeen:' + sagaKey) === '1';
+                    var hero = document.currentScript && document.currentScript.closest('.saga-hero');
+                    if (hero && !glslOff && !reduced && !seen) {
+                        hero.classList.add('is-intro-active');
+                        setTimeout(function () {
+                            hero.classList.remove('is-intro-active');
+                        }, 4500);
+                    }
+                } catch (e) {}
+            })();
+        </script>
     @endif
 
     <div class="saga-hero-top-bar">
@@ -42,15 +70,14 @@
                     id="btn-saga-ost"
                     class="saga-ost-btn"
                     aria-pressed="false"
+                    data-default-label="{{ $saga['ost_label'] }}"
                     title="Tocar tema: {{ $saga['ost_label'] }}"
+                    aria-label="Ouvir tema musical: {{ $saga['ost_label'] }}"
                 >
                     <span class="ost-eq" aria-hidden="true">
                         <i></i><i></i><i></i>
                     </span>
-                    <span class="ost-copy">
-                        <strong class="ost-status-text">Ouvir tema</strong>
-                        <small>{{ $saga['ost_label'] }}</small>
-                    </span>
+                    <span class="ost-status-text">{{ $saga['ost_label'] }}</span>
                 </button>
                 <audio id="saga-ost-audio" src="{{ $ostPreview['preview_url'] }}" preload="none"></audio>
             @endif
@@ -72,9 +99,6 @@
         <div class="saga-hero-eyebrow" data-hero-animate>
             <span class="saga-eyebrow-dot" aria-hidden="true"></span>
             <span>{{ $saga['unit_label'] }}</span>
-            @if(($journey['total_count'] ?? 0) > 0)
-                <span>· {{ $journey['total_count'] }} capítulos</span>
-            @endif
         </div>
 
         @if(!empty($saga['logo_url']))
@@ -86,37 +110,36 @@
             <h1 class="saga-hero-title" data-hero-animate>{{ $saga['name'] }}</h1>
         @endif
 
-        @if(!empty($saga['epigraph']))
-            <p class="saga-hero-epigraph" data-hero-animate>{{ \Illuminate\Support\Str::limit($saga['epigraph'], 210) }}</p>
-        @endif
-
         @if(($journey['total_count'] ?? 0) > 0)
             <div class="saga-journey-hud" data-hero-animate>
                 <div class="saga-journey-top">
-                    <div class="saga-rank-block">
-                        <span class="saga-rank-label">Patente Atual</span>
-                        <strong class="saga-rank-name">{{ $journey['current_rank'] }}</strong>
-                    </div>
+                    <strong class="saga-rank-name">
+                        @if(!empty($journey['is_completed']))
+                            <i class="fa-solid fa-crown" aria-hidden="true"></i>
+                        @endif
+                        {{ $journey['current_rank'] }}
+                    </strong>
 
                     <div class="saga-journey-metrics">
-                        <div class="saga-metric">
-                            <strong>{{ $journey['watched_count'] }}/{{ $journey['total_count'] }}</strong>
-                            <span>assistidos</span>
-                        </div>
-                        <div class="saga-metric">
-                            <strong>{{ $journey['progress_percent'] }}%</strong>
-                            <span>concluído</span>
-                        </div>
+                        <span class="saga-metric-pill">
+                            {{ $journey['watched_count'] }}/{{ $journey['total_count'] }}
+                        </span>
                         @if($journey['avg_rating'] !== null)
-                            <div class="saga-metric">
-                                <strong>★ {{ number_format($journey['avg_rating'], 1, ',', '.') }}</strong>
-                                <span>sua média</span>
-                            </div>
+                            <span class="saga-metric-pill saga-metric-pill--rating" aria-label="Sua média: {{ number_format($journey['avg_rating'], 1, ',', '.') }}">
+                                ★ {{ number_format($journey['avg_rating'], 1, ',', '.') }}
+                            </span>
                         @endif
                     </div>
                 </div>
 
-                <div class="saga-progress-track" role="progressbar" aria-valuenow="{{ $journey['progress_percent'] }}" aria-valuemin="0" aria-valuemax="100">
+                <div
+                    class="saga-progress-track"
+                    role="progressbar"
+                    aria-valuenow="{{ $journey['progress_percent'] }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-label="Progresso na jornada de {{ $saga['name'] }}"
+                >
                     <div class="saga-progress-fill" style="width: {{ $journey['progress_percent'] }}%;"></div>
                 </div>
             </div>

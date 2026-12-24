@@ -25,29 +25,48 @@ export function initSagaIntro(page, initialEnabled = true, onComplete = null) {
     if (!page) return false;
     const hero = page.querySelector('.saga-hero');
     const overlay = page.querySelector('[data-saga-intro]');
+    const skipBtn = page.querySelector('[data-saga-intro-skip]');
+
     if (!overlay) {
+        skipBtn?.remove();
         hero?.classList.remove('is-intro-active');
         return false;
+    }
+
+    const sagaKey = page.dataset.sagaKey || page.dataset.sagaTheme || '';
+    const seenStorageKey = sagaKey ? `sagas:introSeen:${sagaKey}` : null;
+    let alreadySeenInSession = false;
+    if (seenStorageKey) {
+        try {
+            alreadySeenInSession = sessionStorage.getItem(seenStorageKey) === '1';
+        } catch {
+            alreadySeenInSession = false;
+        }
     }
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const introName = overlay.dataset.sagaIntro;
     const loader = INTRO_LOADERS[introName];
 
-    if (!initialEnabled || reducedMotion || !loader) {
+    if (!initialEnabled || reducedMotion || !loader || alreadySeenInSession) {
         overlay.remove();
+        skipBtn?.remove();
         hero?.classList.remove('is-intro-active');
         return false;
+    }
+
+    if (seenStorageKey) {
+        try {
+            sessionStorage.setItem(seenStorageKey, '1');
+        } catch {
+            // sessionStorage bloqueado ou indisponível
+        }
     }
 
     hero?.classList.add('is-intro-active');
 
     let finished = false;
     let safetyTimer = null;
-
-    const onSkipInteraction = () => {
-        finish();
-    };
 
     const finish = () => {
         if (finished) return;
@@ -56,8 +75,11 @@ export function initSagaIntro(page, initialEnabled = true, onComplete = null) {
             window.clearTimeout(safetyTimer);
             safetyTimer = null;
         }
-        hero?.removeEventListener('click', onSkipInteraction);
+        hero?.removeEventListener('click', onSkipClick);
+        skipBtn?.removeEventListener('click', onSkipButton);
+        window.removeEventListener('keydown', onKeyDown);
         overlay.remove();
+        skipBtn?.remove();
         if (typeof onComplete === 'function') {
             onComplete();
         } else {
@@ -65,8 +87,21 @@ export function initSagaIntro(page, initialEnabled = true, onComplete = null) {
         }
     };
 
-    // Permite pular a intro com um toque/clique e garante fallback caso a animação trave
-    hero?.addEventListener('click', onSkipInteraction, { passive: true });
+    const onSkipClick = () => finish();
+    const onSkipButton = (event) => {
+        event.stopPropagation();
+        finish();
+    };
+    const onKeyDown = (event) => {
+        if (event.key === 'Escape') {
+            finish();
+        }
+    };
+
+    // Permite pular a intro via botão dedicado, clique/toque no hero ou tecla Esc
+    skipBtn?.addEventListener('click', onSkipButton);
+    hero?.addEventListener('click', onSkipClick, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
     safetyTimer = window.setTimeout(finish, 4200);
 
     loader()

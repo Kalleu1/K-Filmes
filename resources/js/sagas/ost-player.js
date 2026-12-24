@@ -1,11 +1,20 @@
 export function initSagaOstPlayer(page, runner) {
     const ostBtn = page?.querySelector('#btn-saga-ost');
     const ostAudio = page?.querySelector('#saga-ost-audio');
-    if (!ostBtn || !ostAudio) return;
+    if (!ostBtn || !ostAudio) return null;
 
+    const defaultLabel = ostBtn.dataset.defaultLabel || 'Tema';
     let isPlaying = false;
     let fadeTimer = null;
+    let errorResetTimer = null;
     let energyRaf = null;
+
+    const clearFadeTimer = () => {
+        if (fadeTimer) {
+            clearInterval(fadeTimer);
+            fadeTimer = null;
+        }
+    };
 
     const stopAudioPulse = () => {
         if (energyRaf !== null) {
@@ -17,6 +26,8 @@ export function initSagaOstPlayer(page, runner) {
 
     const startAudioPulse = () => {
         if (!runner || energyRaf !== null) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
         const start = performance.now();
         const tick = (now) => {
             if (!isPlaying) return;
@@ -29,7 +40,7 @@ export function initSagaOstPlayer(page, runner) {
     };
 
     const fadeVolumeTo = (target, durationMs, onDone) => {
-        if (fadeTimer) clearInterval(fadeTimer);
+        clearFadeTimer();
         const steps = 15;
         const interval = Math.max(16, Math.floor(durationMs / steps));
         const startVol = ostAudio.volume;
@@ -40,8 +51,7 @@ export function initSagaOstPlayer(page, runner) {
             count += 1;
             ostAudio.volume = Math.max(0, Math.min(1, startVol + delta * count));
             if (count >= steps) {
-                clearInterval(fadeTimer);
-                fadeTimer = null;
+                clearFadeTimer();
                 ostAudio.volume = target;
                 onDone?.();
             }
@@ -50,17 +60,47 @@ export function initSagaOstPlayer(page, runner) {
 
     const updateBtnState = (playing) => {
         isPlaying = playing;
+        ostBtn.classList.remove('is-error');
         ostBtn.classList.toggle('is-playing', playing);
         ostBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        ostBtn.setAttribute('title', playing ? `Pausar tema: ${defaultLabel}` : `Tocar tema: ${defaultLabel}`);
         const statusText = ostBtn.querySelector('.ost-status-text');
         if (statusText) {
-            statusText.textContent = playing ? 'Tocando tema' : 'Ouvir tema';
+            statusText.textContent = defaultLabel;
         }
+    };
+
+    const showPlaybackError = () => {
+        clearFadeTimer();
+        stopAudioPulse();
+        isPlaying = false;
+        ostBtn.classList.remove('is-playing');
+        ostBtn.classList.add('is-error');
+        ostBtn.setAttribute('aria-pressed', 'false');
+
+        const statusText = ostBtn.querySelector('.ost-status-text');
+        if (statusText) {
+            statusText.textContent = 'Indisponível';
+        }
+
+        if (errorResetTimer) {
+            window.clearTimeout(errorResetTimer);
+        }
+        errorResetTimer = window.setTimeout(() => {
+            ostBtn.classList.remove('is-error');
+            if (!isPlaying && statusText) {
+                statusText.textContent = defaultLabel;
+            }
+        }, 3000);
     };
 
     ostAudio.addEventListener('ended', () => {
         updateBtnState(false);
         stopAudioPulse();
+    });
+
+    ostAudio.addEventListener('error', () => {
+        showPlaybackError();
     });
 
     ostBtn.addEventListener('click', async () => {
@@ -73,13 +113,25 @@ export function initSagaOstPlayer(page, runner) {
                 startAudioPulse();
             } catch (err) {
                 console.warn('Não foi possível reproduzir o tema da saga:', err);
-                updateBtnState(false);
-                stopAudioPulse();
+                showPlaybackError();
             }
         } else {
             updateBtnState(false);
             stopAudioPulse();
-            fadeVolumeTo(0, 350, () => ostAudio.pause());
+            fadeVolumeTo(0, 320, () => ostAudio.pause());
         }
     });
+
+    return () => {
+        clearFadeTimer();
+        if (errorResetTimer) {
+            window.clearTimeout(errorResetTimer);
+            errorResetTimer = null;
+        }
+        stopAudioPulse();
+        if (!ostAudio.paused) {
+            ostAudio.pause();
+        }
+        updateBtnState(false);
+    };
 }

@@ -1,29 +1,22 @@
-@if(!empty($journey['next_chapter']))
+@if(($journey['watched_count'] ?? 0) > 0 && empty($journey['is_completed']) && !empty($journey['next_chapter']))
     @php $next = $journey['next_chapter']; @endphp
-    <section class="saga-next-stop" aria-label="Próximo capítulo da maratona">
-        <div class="saga-next-stop-poster">
-            <img src="{{ $next['poster_url'] }}" alt="{{ $next['title'] }}" loading="lazy" decoding="async">
-        </div>
-        <div class="saga-next-stop-info">
-            <div class="saga-next-stop-copy">
-                <span class="saga-next-badge">
-                    <i class="fa-solid fa-compass" aria-hidden="true"></i>
-                    Sua próxima parada · Capítulo {{ $next['roman'] }}
-                </span>
-                <h2>{{ $next['title'] }}</h2>
-                @if(!empty($next['year']))
-                    <span class="saga-next-year">Lançamento: {{ $next['year'] }}</span>
-                @endif
-                @if(!empty($next['overview']))
-                    <p>{{ \Illuminate\Support\Str::limit($next['overview'], 220) }}</p>
-                @endif
+    <section class="saga-continue-section" aria-label="Continuar maratona">
+        <a href="{{ $next['url'] }}" class="saga-continue-bar">
+            <img
+                src="{{ $next['poster_url'] }}"
+                alt="{{ $next['title'] }}"
+                class="saga-continue-poster"
+                loading="lazy"
+                decoding="async"
+            >
+            <div class="saga-continue-copy">
+                <span class="saga-continue-kicker">Continuar · Cap. {{ $next['roman'] }}</span>
+                <strong class="saga-continue-title">{{ $next['title'] }}</strong>
             </div>
-            <div class="saga-next-actions">
-                <a href="{{ $next['url'] }}" class="saga-cta-btn">
-                    <i class="fa-solid fa-film" aria-hidden="true"></i>
-                    Explorar capítulo
-                </a>
-            </div>
-        </div>
+            <span class="saga-continue-action">
+                <span>Abrir</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </span>
+        </a>
     </section>
 @endif

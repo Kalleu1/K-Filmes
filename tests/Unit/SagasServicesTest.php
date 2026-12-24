@@ -152,7 +152,11 @@ class SagasServicesTest extends TestCase
         $this->assertSame(2, $journey['watched_count']);
         $this->assertSame(4, $journey['total_count']);
         $this->assertSame(50, $journey['progress_percent']);
+        $this->assertFalse($journey['is_completed']);
         $this->assertSame('Armada', $journey['current_rank']);
+        $this->assertSame('Horcruxes', $journey['next_rank']['name']);
+        $this->assertSame(1, $journey['next_rank']['remaining_chapters']);
+        $this->assertFalse($journey['next_rank']['is_max']);
         $this->assertSame(8.8, $journey['avg_rating']);
         $this->assertSame('Câmara Secreta', $journey['best_chapter']['title']);
         $this->assertSame(673, $journey['next_chapter']['tmdb_id']);
@@ -165,6 +169,27 @@ class SagasServicesTest extends TestCase
 
         $this->assertNotNull($journey['rating_curve']);
         $this->assertCount(2, $journey['rating_curve']['points']);
+        $this->assertSame('Pedra Filosofal', $journey['rating_curve']['points'][0]['title']);
+        $this->assertSame('2001', $journey['rating_curve']['points'][0]['year']);
+
+        // Com 100% concluído, patente máxima deve marcar is_max = true e is_completed = true
+        $allWatchedFilmes = [
+            (object) ['id' => 11, 'tmdb_id' => 671, 'assistido' => true, 'nota' => 8.5, 'data_assistida' => '2026-10-01', 'comentarios' => null],
+            (object) ['id' => 12, 'tmdb_id' => 672, 'assistido' => true, 'nota' => 9.0, 'data_assistida' => '2026-10-08', 'comentarios' => null],
+            (object) ['id' => 13, 'tmdb_id' => 673, 'assistido' => true, 'nota' => 9.5, 'data_assistida' => '2026-10-12', 'comentarios' => null],
+            (object) ['id' => 14, 'tmdb_id' => 674, 'assistido' => true, 'nota' => 8.0, 'data_assistida' => '2026-10-15', 'comentarios' => null],
+        ];
+        $completedJourney = $journeyService->buildJourneyFromData($collection, $allWatchedFilmes, $ranks);
+        $this->assertTrue($completedJourney['is_completed']);
+        $this->assertSame('Mestre', $completedJourney['current_rank']);
+        $this->assertTrue($completedJourney['next_rank']['is_max']);
+        $this->assertNull($completedJourney['next_rank']['name']);
+
+        // Em trilogia (3 filmes) com 2 assistidos (67%), próxima patente deve pular direto para a final (1 capítulo restante)
+        $trilogyRankInfo = $journeyService->resolveNextRankInfo($ranks, 2, 3);
+        $this->assertSame('Mestre', $trilogyRankInfo['name']);
+        $this->assertSame(1, $trilogyRankInfo['remaining_chapters']);
+        $this->assertFalse($trilogyRankInfo['is_max']);
 
         // Com menos de 2 filmes avaliados, curva deve ser null
         $singleRated = $journeyService->buildJourneyFromData($collection, [$userFilmes[0]], $ranks);

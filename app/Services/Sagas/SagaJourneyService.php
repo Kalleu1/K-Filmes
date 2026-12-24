@@ -127,12 +127,16 @@ class SagaJourneyService
             }
         }
 
+        $currentRank = $this->resolveRank($ranks, $progressPercent);
+
         return [
             'chapters' => $chapters,
             'watched_count' => $watchedCount,
             'total_count' => $totalCount,
             'progress_percent' => $progressPercent,
-            'current_rank' => $this->resolveRank($ranks, $progressPercent),
+            'is_completed' => $totalCount > 0 && $watchedCount >= $totalCount,
+            'current_rank' => $currentRank,
+            'next_rank' => $this->resolveNextRankInfo($ranks, $watchedCount, $totalCount),
             'avg_rating' => $ratedCount > 0 ? round($ratingSum / $ratedCount, 1) : null,
             'best_chapter' => $bestChapter,
             'next_chapter' => $nextChapter,
@@ -299,6 +303,52 @@ class SagaJourneyService
         return $ranks[0];
     }
 
+    /**
+     * Calcula a próxima patente alcançável e quantos capítulos faltam para atingi-la.
+     *
+     * @return array{name: ?string, remaining_chapters: int, is_max: bool}
+     */
+    public function resolveNextRankInfo(array $ranks, int $watchedCount, int $totalCount): array
+    {
+        if ($totalCount <= 0 || $ranks === []) {
+            return [
+                'name' => null,
+                'remaining_chapters' => 0,
+                'is_max' => false,
+            ];
+        }
+
+        if ($watchedCount >= $totalCount) {
+            return [
+                'name' => null,
+                'remaining_chapters' => 0,
+                'is_max' => true,
+            ];
+        }
+
+        $currentPercent = (int) round(($watchedCount / $totalCount) * 100);
+        $currentRank = $this->resolveRank($ranks, $currentPercent);
+
+        for ($candidateWatched = $watchedCount + 1; $candidateWatched <= $totalCount; $candidateWatched++) {
+            $candidatePercent = (int) round(($candidateWatched / $totalCount) * 100);
+            $candidateRank = $this->resolveRank($ranks, $candidatePercent);
+
+            if ($candidateRank !== $currentRank) {
+                return [
+                    'name' => $candidateRank,
+                    'remaining_chapters' => $candidateWatched - $watchedCount,
+                    'is_max' => false,
+                ];
+            }
+        }
+
+        return [
+            'name' => null,
+            'remaining_chapters' => 0,
+            'is_max' => true,
+        ];
+    }
+
     public function buildRatingCurve(array $chapters): ?array
     {
         $rated = array_values(array_filter($chapters, static fn (array $ch): bool => $ch['rating'] !== null));
@@ -324,8 +374,10 @@ class SagaJourneyService
             $points[] = [
                 'x' => $x,
                 'y' => $y,
+                'index' => $ch['index'],
                 'roman' => $ch['roman'],
                 'title' => $ch['title'],
+                'year' => $ch['year'] ?? null,
                 'rating' => number_format((float) $ch['rating'], 1, ',', '.'),
             ];
         }

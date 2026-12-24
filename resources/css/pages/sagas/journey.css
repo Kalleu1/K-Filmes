@@ -1,413 +1,929 @@
 /* Próxima parada, linha do tempo com névoa e curva SVG das notas */
+/* Faixa Continuar (1 linha), Linha do Tempo Compacta e Curva SVG */
+
+.saga-page .saga-cta-btn:focus-visible,
+.saga-page .saga-ghost-btn:focus-visible,
+.saga-page .saga-continue-bar:focus-visible,
+.saga-page .saga-chapter-card:focus-visible {
+    outline: 2px solid rgb(var(--saga-accent));
+    outline-offset: 2px;
+}
 
 .saga-page .saga-next-stop {
-    display: grid;
-    grid-template-columns: 150px minmax(0, 1fr);
-    gap: 1.75rem;
-    align-items: center;
-    padding: 1.5rem;
-    border-radius: 20px;
-    background: linear-gradient(135deg, rgba(var(--saga-accent), 0.12), rgba(255, 255, 255, 0.03));
-    border: 1px solid rgba(var(--saga-accent), 0.35);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
-}
 
-.saga-page .saga-next-stop-poster img {
-    width: 100%;
-    aspect-ratio: 2 / 3;
-    object-fit: cover;
-    border-radius: 12px;
-    display: block;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-}
-
-.saga-page .saga-next-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: rgb(var(--saga-accent));
-    margin-bottom: 0.45rem;
-}
-
-.saga-page .saga-next-stop-info h2 {
-    margin: 0 0 0.3rem;
-    font-size: 1.6rem;
-    color: #fff;
-}
-
-.saga-page .saga-next-year {
-    display: inline-block;
-    font-size: 0.82rem;
-    color: rgba(255, 255, 255, 0.65);
-    margin-bottom: 0.75rem;
-}
-
-.saga-page .saga-next-stop-info p {
-    margin: 0 0 1.15rem;
-    font-size: 0.92rem;
-    line-height: 1.55;
-    color: rgba(255, 255, 255, 0.82);
-}
-
-.saga-page .saga-cta-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.7rem 1.25rem;
-    border-radius: 999px;
-    background: rgb(var(--saga-accent));
-    color: #0b0c10;
-    font-size: 0.88rem;
-    font-weight: 800;
-    text-decoration: none;
-    transition: transform 0.2s ease, filter 0.2s ease;
-}
-
-.saga-page .saga-cta-btn:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.06);
-}
-
-/* Linha do Tempo */
-.saga-page .saga-timeline {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    padding-left: 3.25rem;
-}
-
-.saga-page .saga-timeline-rail {
-    position: absolute;
-    top: 12px;
-    bottom: 12px;
-    left: 19px;
-    width: 3px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    overflow: hidden;
-}
-
-.saga-page .saga-timeline-rail-fill {
-    width: 100%;
-    height: 100%;
-    transform-origin: top center;
-    will-change: transform;
-    background: linear-gradient(180deg, rgb(var(--saga-accent)), rgb(var(--saga-secondary)));
-}
-
-.saga-page .saga-chapter-item {
-    position: relative;
-}
-
-.saga-page .saga-chapter-marker {
-    position: absolute;
-    left: -3.25rem;
-    top: 1.25rem;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.8rem;
-    font-weight: 800;
-    background: rgb(var(--saga-dark));
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    color: rgba(255, 255, 255, 0.55);
-    z-index: 2;
-}
-
-.saga-page .saga-chapter-item--watched .saga-chapter-marker {
-    border-color: rgb(var(--saga-accent));
-    color: rgb(var(--saga-accent));
-    box-shadow: 0 0 18px rgba(var(--saga-accent), 0.35);
-}
-
-.saga-page .saga-chapter-item--next .saga-chapter-marker {
-    background: rgb(var(--saga-accent));
-    border-color: rgb(var(--saga-accent));
-    color: #0b0c10;
-    box-shadow: 0 0 24px rgba(var(--saga-accent), 0.65);
-}
-
-.saga-page .saga-chapter-card {
-    display: grid;
-    grid-template-columns: 108px minmax(0, 1fr) auto;
-    gap: 1.35rem;
-    align-items: center;
-    padding: 1.15rem;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    text-decoration: none;
-    color: inherit;
-    transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, filter 0.3s ease, opacity 0.3s ease;
-}
-
-.saga-page .saga-chapter-card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(var(--saga-accent), 0.48);
-    background: rgba(255, 255, 255, 0.055);
-}
-
-.saga-page .saga-chapter-card:active {
-    transform: scale(0.992);
-}
-
-.saga-page .saga-chapter-chevron {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(255, 255, 255, 0.34);
-    font-size: 0.82rem;
-    transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.saga-page .saga-chapter-card:hover .saga-chapter-chevron {
-    color: rgb(var(--saga-accent));
-    transform: translateX(3px);
-}
-
-.saga-page .saga-chapter-item--locked .saga-chapter-card {
-    border-style: dashed;
-    border-color: rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.028);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .saga-page .saga-chapter-item--locked .saga-chapter-card {
-        opacity: 0.78;
-        filter: saturate(0.65) brightness(0.92);
-    }
-
-    .saga-page .saga-chapter-item--locked .saga-chapter-card:hover {
-        opacity: 1;
-        filter: saturate(1) brightness(1);
-    }
-}
-
-.saga-page .saga-chapter-item--next .saga-chapter-card {
-    border-color: rgba(var(--saga-accent), 0.55);
-    background: rgba(var(--saga-accent), 0.08);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-}
-
-.saga-page .saga-chapter-poster {
-    position: relative;
-    border-radius: 10px;
-    overflow: hidden;
-    aspect-ratio: 2 / 3;
-}
-
-.saga-page .saga-chapter-poster img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-.saga-page .saga-chapter-chip {
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    padding: 0.2rem 0.5rem;
-    border-radius: 999px;
-    font-size: 0.66rem;
-    font-weight: 800;
-    backdrop-filter: blur(8px);
-}
-
-.saga-page .saga-chapter-chip--watched { background: rgba(16, 185, 129, 0.85); color: #fff; }
-.saga-page .saga-chapter-chip--next { background: rgb(var(--saga-accent)); color: #0b0c10; }
-.saga-page .saga-chapter-chip--locked { background: rgba(12, 13, 18, 0.78); color: rgba(255, 255, 255, 0.78); }
-
-.saga-page .saga-chapter-meta { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
-.saga-page .saga-chapter-top { display: flex; align-items: center; justify-content: space-between; gap: 0.55rem; flex-wrap: wrap; }
-.saga-page .saga-chapter-num { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: rgb(var(--saga-accent)); }
-.saga-page .saga-chapter-rating { font-size: 0.85rem; font-weight: 800; color: rgb(var(--saga-accent)); white-space: nowrap; }
-.saga-page .saga-chapter-meta h3 { margin: 0; font-size: 1.15rem; line-height: 1.25; color: #fff; }
-.saga-page .saga-chapter-quote { margin: 0.15rem 0 0; padding-left: 0.75rem; border-left: 2px solid rgba(var(--saga-accent), 0.6); font-size: 0.88rem; font-style: italic; color: rgba(255, 255, 255, 0.86); }
-.saga-page .saga-chapter-overview { margin: 0; font-size: 0.86rem; line-height: 1.45; color: rgba(255, 255, 255, 0.72); }
-.saga-page .saga-chapter-date { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.74rem; color: rgba(255, 255, 255, 0.56); margin-top: 0.1rem; }
-
-/* Curva SVG */
-.saga-page .saga-curve-card {
-    padding: 1.25rem;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.saga-page .saga-curve-scroll {
-    width: 100%;
-}
-
-.saga-page .saga-curve-svg { width: 100%; height: auto; display: block; }
-.saga-page .saga-curve-label { fill: #ffffff; font-size: 11px; font-weight: 700; }
-.saga-page .saga-curve-roman { fill: rgba(255, 255, 255, 0.6); font-size: 10px; font-weight: 700; }
-
-@media (max-width: 767px) {
-    /* Próxima Parada compacta estilo card mobile */
-    .saga-page .saga-next-stop {
-        grid-template-columns: 92px minmax(0, 1fr);
-        align-items: start;
-        gap: 0.95rem;
-        padding: 1.05rem;
-        border-radius: 16px;
-    }
-
-    .saga-page .saga-next-stop-poster {
-        max-width: none;
-    }
-
-    .saga-page .saga-next-stop-info {
-        display: contents;
-    }
-
-    .saga-page .saga-next-stop-copy {
-        min-width: 0;
-    }
-
-    .saga-page .saga-next-badge {
-        font-size: 0.68rem;
-        margin-bottom: 0.3rem;
-    }
-
-    .saga-page .saga-next-stop-info h2 {
-        font-size: 1.18rem;
-        line-height: 1.22;
-        margin-bottom: 0.22rem;
-    }
-
-    .saga-page .saga-next-year {
-        font-size: 0.76rem;
-        margin-bottom: 0.45rem;
-    }
-
-    .saga-page .saga-next-stop-info p {
-        margin: 0;
-        font-size: 0.82rem;
-        line-height: 1.45;
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .saga-page .saga-next-actions {
-        grid-column: 1 / -1;
-    }
-
-    .saga-page .saga-cta-btn {
-        width: 100%;
-        min-height: 44px;
-        justify-content: center;
-        box-sizing: border-box;
-    }
-
-    /* Linha do Tempo Mobile */
-    .saga-page .saga-timeline {
-        padding-left: 2.05rem;
-        gap: 1rem;
-    }
-
-    .saga-page .saga-timeline-rail {
-        left: 11px;
-    }
-
-    .saga-page .saga-chapter-marker {
-        left: -2.05rem;
-        top: 1rem;
-        width: 26px;
-        height: 26px;
-        font-size: 0.65rem;
-    }
-
-    .saga-page .saga-chapter-card {
-        grid-template-columns: 78px minmax(0, 1fr) auto;
-        align-items: start;
-        gap: 0.85rem;
-        padding: 0.85rem;
-        border-radius: 14px;
-    }
-
-    .saga-page .saga-chapter-chevron {
-        align-self: center;
-        font-size: 0.75rem;
-    }
-
-    .saga-page .saga-chapter-chip {
-        top: auto;
-        bottom: 4px;
-        left: 4px;
-        right: 4px;
-        padding: 0.16rem 0.35rem;
-        font-size: 0.62rem;
-        text-align: center;
-        display: inline-flex;
+    /* Faixa Continuar de 1 linha (exibida apenas em sagas 1%–99%) */
+    .saga-page .saga-continue-bar {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 1.75rem;
+        grid-template-columns: 38px minmax(0, 1fr) auto;
         align-items: center;
-        justify-content: center;
-        gap: 0.25rem;
-        white-space: nowrap;
+        padding: 1.5rem;
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(var(--saga-accent), 0.12), rgba(255, 255, 255, 0.03));
+        border: 1px solid rgba(var(--saga-accent), 0.35);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+        gap: 0.85rem;
+        padding: 0.55rem 1rem 0.55rem 0.6rem;
+        border-radius: 13px;
+        background: linear-gradient(90deg, rgba(var(--saga-accent), 0.14), rgba(255, 255, 255, 0.03));
+        border: 1px solid rgba(var(--saga-accent), 0.38);
+        text-decoration: none;
+        color: #f8fafc;
+        transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
     }
 
-    .saga-page .saga-chapter-num {
-        font-size: 0.7rem;
-    }
+    .saga-page .saga-next-stop--completed {
+        background: linear-gradient(135deg, rgba(var(--saga-accent), 0.16), rgba(16, 185, 129, 0.07), rgba(255, 255, 255, 0.03));
+        border-color: rgba(var(--saga-accent), 0.48);
 
-    .saga-page .saga-chapter-rating {
-        font-size: 0.8rem;
-    }
+        .saga-page .saga-continue-bar:hover {
+            border-color: rgba(var(--saga-accent), 0.72);
+            background: linear-gradient(90deg, rgba(var(--saga-accent), 0.2), rgba(255, 255, 255, 0.05));
+            transform: translateY(-1px);
+        }
 
-    .saga-page .saga-chapter-meta h3 {
-        font-size: 0.98rem;
-    }
+        .saga-page .saga-next-stop-poster img {
+            width: 100%;
 
-    .saga-page .saga-chapter-overview,
-    .saga-page .saga-chapter-quote {
-        font-size: 0.8rem;
-        line-height: 1.42;
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
+            .saga-page .saga-continue-bar:active {
+                transform: scale(0.994);
+            }
 
-    /* Curva de notas legível no celular */
-    .saga-page .saga-curve-card {
-        padding: 0.95rem;
-    }
+            .saga-page .saga-continue-poster {
+                width: 38px;
+                height: 56px;
+                aspect-ratio: 2 / 3;
+                object-fit: cover;
+                border-radius: 12px;
+                border-radius: 6px;
+                display: block;
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+                background: rgba(255, 255, 255, 0.05);
+            }
 
-    .saga-page .saga-curve-scroll {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
-    }
+            .saga-page .saga-next-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.45rem;
+                font-size: 0.75rem;
+                font-weight: 700;
 
-    .saga-page .saga-curve-svg {
-        min-width: 340px;
-    }
+                .saga-page .saga-continue-copy {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.12rem;
+                    min-width: 0;
+                }
 
-    .saga-page .saga-curve-scroll--wide .saga-curve-svg {
-        min-width: 460px;
-    }
-}
+                .saga-page .saga-continue-kicker {
+                    font-size: 0.68rem;
+                    font-weight: 800;
+                    text-transform: uppercase;
+                    letter-spacing: 0.08em;
+                    letter-spacing: 0.07em;
+                    color: rgb(var(--saga-accent));
+                    margin-bottom: 0.45rem;
+                    white-space: nowrap;
+                }
 
-@media (max-width: 380px) {
-    .saga-page .saga-next-stop {
-        grid-template-columns: 82px minmax(0, 1fr);
-        gap: 0.8rem;
-        padding: 0.95rem;
-    }
+                .saga-page .saga-next-stop-info h2 {
+                    margin: 0 0 0.3rem;
+                    font-size: 1.6rem;
+                    color: #fff;
 
-    .saga-page .saga-chapter-card {
-        grid-template-columns: 70px minmax(0, 1fr) auto;
-        gap: 0.72rem;
-        padding: 0.78rem;
-    }
-}
+                    .saga-page .saga-continue-title {
+                        font-size: 0.96rem;
+                        font-weight: 700;
+                        color: #ffffff;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                    }
+
+                    .saga-page .saga-next-year {
+                        display: inline-block;
+                        font-size: 0.82rem;
+                        color: rgba(255, 255, 255, 0.68);
+                        margin-bottom: 0.75rem;
+                    }
+
+                    .saga-page .saga-next-stop-info p {
+                        margin: 0 0 1.15rem;
+                        font-size: 0.92rem;
+                        line-height: 1.55;
+                        color: rgba(255, 255, 255, 0.84);
+                    }
+
+                    .saga-page .saga-next-actions {
+                        display: flex;
+                        flex-wrap: wrap;
+                        align-items: center;
+                        gap: 0.65rem;
+                    }
+
+                    .saga-page .saga-cta-btn {
+                        .saga-page .saga-continue-action {
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 0.55rem;
+                            min-height: 44px;
+                            padding: 0.68rem 1.25rem;
+                            box-sizing: border-box;
+                            gap: 0.4rem;
+                            padding: 0.38rem 0.82rem;
+                            border-radius: 999px;
+                            background: rgb(var(--saga-accent));
+                            color: #0b0c10;
+                            font-size: 0.88rem;
+                            font-size: 0.78rem;
+                            font-weight: 800;
+                            text-decoration: none;
+                            transition: transform 0.2s ease, filter 0.2s ease;
+                            white-space: nowrap;
+                            flex-shrink: 0;
+                        }
+
+                        .saga-page .saga-cta-btn:hover {
+                            transform: translateY(-2px);
+                            filter: brightness(1.06);
+                        }
+
+                        .saga-page .saga-cta-btn:active,
+                        .saga-page .saga-ghost-btn:active {
+                            transform: scale(0.98);
+                        }
+
+                        .saga-page .saga-ghost-btn {
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 0.48rem;
+                            min-height: 44px;
+                            padding: 0.66rem 1.12rem;
+                            box-sizing: border-box;
+                            border-radius: 999px;
+                            background: rgba(255, 255, 255, 0.055);
+                            border: 1px solid rgba(255, 255, 255, 0.18);
+                            color: rgba(255, 255, 255, 0.9);
+                            font-size: 0.84rem;
+                            font-weight: 700;
+                            text-decoration: none;
+                            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+                        }
+
+                        .saga-page .saga-ghost-btn:hover {
+                            background: rgba(var(--saga-accent), 0.14);
+                            border-color: rgba(var(--saga-accent), 0.48);
+                            color: #ffffff;
+                        }
+
+                        /* Linha do Tempo */
+                        /* Linha do Tempo Compacta */
+                        .saga-page .saga-timeline-wrap {
+                            position: relative;
+                        }
+
+                        .saga-page .saga-timeline {
+                            position: relative;
+                            margin: 0;
+                            padding: 0 0 0 3.25rem;
+                            padding: 0 0 0 2.85rem;
+                            list-style: none;
+                            display: flex;
+                            flex-direction: column;
+                            gap: 1.5rem;
+                            gap: 0.65rem;
+                        }
+
+                        .saga-page .saga-timeline-rail {
+                            position: absolute;
+                            top: 12px;
+                            bottom: 12px;
+                            left: 19px;
+                            width: 3px;
+                            top: 24px;
+                            bottom: 24px;
+                            left: 15px;
+                            width: 2px;
+                            border-radius: 999px;
+                            background: rgba(255, 255, 255, 0.1);
+                            overflow: hidden;
+                        }
+
+                        .saga-page .saga-timeline-rail-fill {
+                            width: 100%;
+                            height: 100%;
+                            transform-origin: top center;
+                            will-change: transform;
+                            background: linear-gradient(180deg, rgb(var(--saga-accent)), rgb(var(--saga-secondary)));
+                        }
+
+                        .saga-page .saga-chapter-item {
+                            position: relative;
+                            scroll-margin-top: 1.5rem;
+                            scroll-margin-top: 1.25rem;
+                        }
+
+                        .saga-page .saga-chapter-marker {
+                            position: absolute;
+                            left: -3.25rem;
+                            top: 1.25rem;
+                            width: 40px;
+                            height: 40px;
+                            left: -2.85rem;
+                            top: 50%;
+                            transform: translateY(-50%);
+                            width: 32px;
+                            height: 32px;
+                            border-radius: 50%;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-size: 0.8rem;
+                            font-size: 0.72rem;
+                            font-weight: 800;
+                            background: rgb(var(--saga-dark));
+                            border: 2px solid rgba(255, 255, 255, 0.22);
+                            color: rgba(255, 255, 255, 0.68);
+                            border: 1.5px solid rgba(255, 255, 255, 0.18);
+                            color: rgba(255, 255, 255, 0.56);
+                            z-index: 2;
+                            box-sizing: border-box;
+                        }
+
+                        .saga-page .saga-chapter-item--watched .saga-chapter-marker {
+                            border-color: rgb(var(--saga-accent));
+                            border-color: rgba(var(--saga-accent), 0.78);
+                            color: rgb(var(--saga-accent));
+                            box-shadow: 0 0 18px rgba(var(--saga-accent), 0.35);
+                        }
+
+                        .saga-page .saga-chapter-item--next .saga-chapter-marker {
+                            background: rgb(var(--saga-accent));
+                            border-color: rgb(var(--saga-accent));
+                            color: #0b0c10;
+                            box-shadow: 0 0 24px rgba(var(--saga-accent), 0.65);
+                            box-shadow: 0 0 16px rgba(var(--saga-accent), 0.45);
+                        }
+
+                        .saga-page .saga-chapter-card {
+                            display: grid;
+                            grid-template-columns: 108px minmax(0, 1fr) auto;
+                            gap: 1.35rem;
+                            grid-template-columns: 52px minmax(0, 1fr) auto;
+                            gap: 0.95rem;
+                            align-items: center;
+                            padding: 1.15rem;
+                            border-radius: 16px;
+                            background: rgba(255, 255, 255, 0.04);
+                            border: 1px solid rgba(255, 255, 255, 0.09);
+                            padding: 0.58rem 0.95rem 0.58rem 0.62rem;
+                            border-radius: 12px;
+                            background: rgba(255, 255, 255, 0.036);
+                            border: 1px solid rgba(255, 255, 255, 0.08);
+                            text-decoration: none;
+                            color: inherit;
+                            transition: transform 0.24s ease, border-color 0.24s ease, background-color 0.24s ease;
+                            transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
+                        }
+
+                        .saga-page .saga-chapter-card:hover {
+                            transform: translateY(-2px);
+                            border-color: rgba(var(--saga-accent), 0.5);
+                            background: rgba(255, 255, 255, 0.058);
+                            border-color: rgba(var(--saga-accent), 0.48);
+                            background: rgba(255, 255, 255, 0.056);
+                        }
+
+                        .saga-page .saga-chapter-card:active {
+                            transform: scale(0.992);
+                            transform: scale(0.994);
+                        }
+
+                        .saga-page .saga-chapter-chevron {
+                            display: inline-flex;
+                            align-items: center;
+                            justify-content: center;
+                            color: rgba(255, 255, 255, 0.44);
+                            font-size: 0.82rem;
+                            transition: transform 0.2s ease, color 0.2s ease;
+
+                            .saga-page .saga-chapter-item--next .saga-chapter-card {
+                                border-color: rgba(var(--saga-accent), 0.52);
+                                background: rgba(var(--saga-accent), 0.07);
+                            }
+
+                            .saga-page .saga-chapter-card:hover .saga-chapter-chevron,
+                            .saga-page .saga-chapter-card:focus-visible .saga-chapter-chevron {
+                                color: rgb(var(--saga-accent));
+                                transform: translateX(3px);
+                            }
+
+                            /* Capítulos "Por vir": visual pendente mas claramente clicável */
+                            .saga-page .saga-chapter-item--locked .saga-chapter-card {
+                                border-color: rgba(255, 255, 255, 0.11);
+                                background: rgba(255, 255, 255, 0.028);
+                                background: rgba(255, 255, 255, 0.024);
+                                border-color: rgba(255, 255, 255, 0.065);
+                            }
+
+                            .saga-page .saga-chapter-item--locked .saga-chapter-card:hover {
+                                border-color: rgba(var(--saga-accent), 0.44);
+                                background: rgba(255, 255, 255, 0.05);
+                                border-color: rgba(var(--saga-accent), 0.4);
+                                background: rgba(255, 255, 255, 0.048);
+                            }
+
+                            .saga-page .saga-chapter-item--next .saga-chapter-card {
+                                border-color: rgba(var(--saga-accent), 0.55);
+                                background: rgba(var(--saga-accent), 0.08);
+                                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+                            }
+
+                            .saga-page .saga-chapter-poster {
+                                position: relative;
+                                border-radius: 10px;
+                                width: 52px;
+                                aspect-ratio: 2 / 3;
+                                border-radius: 7px;
+                                overflow: hidden;
+                                aspect-ratio: 2 / 3;
+                                background: rgba(255, 255, 255, 0.04);
+                            }
+
+                            .saga-page .saga-chapter-poster img {
+                                width: 100%;
+                                height: 100%;
+                                object-fit: cover;
+                                display: block;
+                            }
+
+                            .saga-page .saga-chapter-chip {
+                                position: absolute;
+                                top: 6px;
+                                left: 6px;
+
+                                .saga-page .saga-chapter-meta {
+                                    display: flex;
+                                    flex-direction: column;
+                                    gap: 0.2rem;
+                                    min-width: 0;
+                                }
+
+                                .saga-page .saga-chapter-meta h3 {
+                                    margin: 0;
+                                    font-size: 0.98rem;
+                                    font-weight: 700;
+                                    line-height: 1.28;
+                                    color: #f8fafc;
+                                    white-space: nowrap;
+                                    overflow: hidden;
+                                    text-overflow: ellipsis;
+                                }
+
+                                .saga-page .saga-chapter-sub {
+                                    display: flex;
+                                    flex-wrap: wrap;
+                                    align-items: center;
+                                    gap: 0.35rem 0.55rem;
+                                    font-size: 0.76rem;
+                                    color: rgba(255, 255, 255, 0.55);
+                                    font-variant-numeric: tabular-nums;
+                                }
+
+                                .saga-page .saga-chapter-status {
+                                    display: inline-flex;
+                                    align-items: center;
+                                    gap: 0.26rem;
+                                    padding: 0.2rem 0.5rem;
+                                    font-weight: 700;
+                                }
+
+                                .saga-page .saga-chapter-status--watched {
+                                    color: #6ee7b7;
+                                }
+
+                                .saga-page .saga-chapter-status--watched i {
+                                    font-size: 0.68rem;
+                                }
+
+                                .saga-page .saga-chapter-status--next {
+                                    padding: 0.06rem 0.45rem;
+                                    border-radius: 999px;
+                                    font-size: 0.66rem;
+                                    font-size: 0.68rem;
+                                    font-weight: 800;
+                                    backdrop-filter: blur(8px);
+                                    -webkit-backdrop-filter: blur(8px);
+                                    background: rgba(var(--saga-accent), 0.2);
+                                    border: 1px solid rgba(var(--saga-accent), 0.45);
+                                    color: rgb(var(--saga-accent));
+                                }
+
+                                .saga-page .saga-chapter-chip--watched {
+                                    background: rgba(16, 185, 129, 0.88);
+                                    color: #fff;
+                                }
+
+                                .saga-page .saga-chapter-chip--next {
+                                    background: rgb(var(--saga-accent));
+                                    color: #0b0c10;
+                                }
+
+                                .saga-page .saga-chapter-chip--locked {
+                                    background: rgba(12, 13, 18, 0.82);
+                                    border: 1px solid rgba(255, 255, 255, 0.16);
+                                    color: rgba(255, 255, 255, 0.84);
+
+                                    .saga-page .saga-chapter-quote {
+                                        margin: 0.05rem 0 0;
+                                        padding-left: 0.55rem;
+                                        border-left: 2px solid rgba(var(--saga-accent), 0.55);
+                                        font-size: 0.8rem;
+                                        font-style: italic;
+                                        line-height: 1.35;
+                                        color: rgba(255, 255, 255, 0.78);
+                                        white-space: nowrap;
+                                        overflow: hidden;
+                                        text-overflow: ellipsis;
+                                    }
+
+                                    .saga-page .saga-chapter-meta {
+                                        display: flex;
+                                        flex-direction: column;
+                                        gap: 0.4rem;
+                                        min-width: 0;
+                                    }
+
+                                    .saga-page .saga-chapter-top {
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: space-between;
+                                        gap: 0.55rem;
+                                        flex-wrap: wrap;
+                                    }
+
+                                    .saga-page .saga-chapter-num {
+                                        font-size: 0.75rem;
+                                        font-weight: 700;
+                                        text-transform: uppercase;
+                                        letter-spacing: 0.06em;
+                                        color: rgb(var(--saga-accent));
+                                    }
+
+                                    .saga-page .saga-chapter-rating {
+                                        font-size: 0.85rem;
+                                        font-weight: 800;
+                                        color: rgb(var(--saga-accent));
+                                        white-space: nowrap;
+                                    }
+
+                                    .saga-page .saga-chapter-meta h3 {
+                                        margin: 0;
+                                        font-size: 1.15rem;
+                                        line-height: 1.25;
+                                        color: #fff;
+                                    }
+
+                                    .saga-page .saga-chapter-quote {
+                                        margin: 0.15rem 0 0;
+                                        padding-left: 0.75rem;
+                                        border-left: 2px solid rgba(var(--saga-accent), 0.6);
+                                        font-size: 0.88rem;
+                                        font-style: italic;
+                                        color: rgba(255, 255, 255, 0.86);
+                                    }
+
+                                    .saga-page .saga-chapter-overview {
+                                        margin: 0;
+                                        font-size: 0.86rem;
+                                        line-height: 1.45;
+                                        color: rgba(255, 255, 255, 0.74);
+                                    }
+
+                                    .saga-page .saga-chapter-date {
+                                        display: inline-flex;
+                                        align-items: center;
+                                        gap: 0.35rem;
+                                        font-size: 0.74rem;
+                                        color: rgba(255, 255, 255, 0.58);
+                                        margin-top: 0.1rem;
+                                    }
+
+                                    .saga-page .saga-chapter-end {
+                                        display: inline-flex;
+                                        align-items: center;
+                                        gap: 0.65rem;
+                                        flex-shrink: 0;
+                                    }
+
+                                    /* Curva SVG + Inspetor Interativo */
+                                    .saga-page .saga-chapter-rating {
+                                        font-size: 0.83rem;
+                                        font-weight: 800;
+                                        color: rgb(var(--saga-accent));
+                                        white-space: nowrap;
+                                        font-variant-numeric: tabular-nums;
+                                    }
+
+                                    .saga-page .saga-chapter-chevron {
+                                        display: inline-flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        color: rgba(255, 255, 255, 0.36);
+                                        font-size: 0.76rem;
+                                        transition: transform 0.18s ease, color 0.18s ease;
+                                    }
+
+                                    .saga-page .saga-chapter-card:hover .saga-chapter-chevron,
+                                    .saga-page .saga-chapter-card:focus-visible .saga-chapter-chevron {
+                                        color: rgb(var(--saga-accent));
+                                        transform: translateX(2px);
+                                    }
+
+                                    /* Curva SVG + Inspetor Interativo (mantido conforme aprovado) */
+                                    .saga-page .saga-curve-card {
+                                        padding: 1.25rem;
+                                        border-radius: 16px;
+                                        background: rgba(255, 255, 255, 0.03);
+                                        border: 1px solid rgba(255, 255, 255, 0.08);
+                                    }
+
+                                    .saga-page .saga-curve-inspector {
+                                        display: flex;
+                                        flex-wrap: wrap;
+                                        align-items: center;
+                                        justify-content: space-between;
+                                        gap: 0.45rem 0.75rem;
+                                        padding: 0.65rem 0.9rem;
+                                        margin-bottom: 0.9rem;
+                                        border-radius: 12px;
+                                        background: rgba(255, 255, 255, 0.04);
+                                        border: 1px solid rgba(var(--saga-accent), 0.28);
+                                    }
+
+                                    .saga-page .saga-curve-inspector-chapter {
+                                        font-size: 0.73rem;
+                                        font-weight: 800;
+                                        text-transform: uppercase;
+                                        letter-spacing: 0.07em;
+                                        color: rgb(var(--saga-accent));
+                                        white-space: nowrap;
+                                    }
+
+                                    .saga-page .saga-curve-inspector-title {
+                                        flex: 1;
+                                        min-width: 150px;
+                                        font-size: 0.9rem;
+                                        font-weight: 700;
+                                        color: #ffffff;
+                                    }
+
+                                    .saga-page .saga-curve-inspector-rating {
+                                        padding: 0.18rem 0.55rem;
+                                        border-radius: 999px;
+                                        font-size: 0.8rem;
+                                        font-weight: 800;
+                                        background: rgba(var(--saga-accent), 0.18);
+                                        border: 1px solid rgba(var(--saga-accent), 0.42);
+                                        color: rgb(var(--saga-accent));
+                                        white-space: nowrap;
+                                    }
+
+                                    .saga-page .saga-curve-scroll-wrap {
+                                        position: relative;
+                                        width: 100%;
+                                    }
+
+                                    .saga-page .saga-curve-scroll {
+                                        width: 100%;
+                                    }
+
+                                    .saga-page .saga-curve-svg {
+                                        width: 100%;
+                                        height: auto;
+                                        display: block;
+                                        overflow: visible;
+                                    }
+
+                                    .saga-page .saga-curve-label {
+                                        fill: #ffffff;
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                        pointer-events: none;
+                                    }
+
+                                    .saga-page .saga-curve-roman {
+                                        fill: rgba(255, 255, 255, 0.65);
+                                        font-size: 10px;
+                                        font-weight: 700;
+                                        pointer-events: none;
+                                        transition: fill 0.18s ease;
+                                    }
+
+                                    .saga-page .saga-curve-point {
+                                        cursor: pointer;
+                                        outline: none;
+                                    }
+
+                                    .saga-page .saga-curve-point-halo {
+                                        fill: rgba(var(--saga-accent), 0);
+                                        stroke: rgba(var(--saga-accent), 0);
+                                        stroke-width: 2;
+                                        transition: fill 0.18s ease, stroke 0.18s ease;
+                                    }
+
+                                    .saga-page .saga-curve-point-dot {
+                                        transition: fill 0.18s ease;
+                                    }
+
+                                    .saga-page .saga-curve-point:hover .saga-curve-point-halo,
+                                    .saga-page .saga-curve-point.is-selected .saga-curve-point-halo {
+                                        fill: rgba(var(--saga-accent), 0.2);
+                                        stroke: rgba(var(--saga-accent), 0.62);
+                                    }
+
+                                    .saga-page .saga-curve-point:focus-visible .saga-curve-point-halo {
+                                        fill: rgba(var(--saga-accent), 0.28);
+                                        stroke: #ffffff;
+                                    }
+
+                                    .saga-page .saga-curve-point.is-selected .saga-curve-point-dot,
+                                    .saga-page .saga-curve-point:hover .saga-curve-point-dot {
+                                        fill: rgb(var(--saga-accent));
+                                    }
+
+                                    .saga-page .saga-curve-point.is-selected .saga-curve-roman,
+                                    .saga-page .saga-curve-point:hover .saga-curve-roman {
+                                        fill: rgb(var(--saga-accent));
+                                    }
+
+                                    @media (max-width: 767px) {
+
+                                        /* Próxima Parada compacta estilo card mobile */
+                                        .saga-page .saga-next-stop {
+                                            grid-template-columns: 92px minmax(0, 1fr);
+                                            align-items: start;
+                                            gap: 0.95rem;
+                                            padding: 1.05rem;
+                                            border-radius: 16px;
+
+                                            .saga-page .saga-continue-bar {
+                                                grid-template-columns: 34px minmax(0, 1fr) auto;
+                                                gap: 0.7rem;
+                                                padding: 0.5rem 0.75rem 0.5rem 0.55rem;
+                                                border-radius: 12px;
+                                            }
+
+                                            .saga-page .saga-next-stop-poster {
+                                                max-width: none;
+
+                                                .saga-page .saga-continue-poster {
+                                                    width: 34px;
+                                                    height: 50px;
+                                                }
+
+                                                .saga-page .saga-next-stop-info {
+                                                    display: contents;
+
+                                                    .saga-page .saga-continue-title {
+                                                        font-size: 0.89rem;
+                                                    }
+
+                                                    .saga-page .saga-next-stop-copy {
+                                                        min-width: 0;
+
+                                                        .saga-page .saga-continue-action {
+                                                            padding: 0.34rem 0.68rem;
+                                                            font-size: 0.74rem;
+                                                        }
+
+                                                        .saga-page .saga-next-badge {
+                                                            font-size: 0.68rem;
+                                                            margin-bottom: 0.3rem;
+                                                        }
+
+                                                        .saga-page .saga-next-stop-info h2 {
+                                                            font-size: 1.18rem;
+                                                            line-height: 1.22;
+                                                            margin-bottom: 0.22rem;
+                                                        }
+
+                                                        .saga-page .saga-next-year {
+                                                            font-size: 0.76rem;
+                                                            margin-bottom: 0.45rem;
+                                                        }
+
+                                                        .saga-page .saga-next-stop-info p {
+                                                            margin: 0;
+                                                            font-size: 0.82rem;
+                                                            line-height: 1.45;
+                                                            display: -webkit-box;
+                                                            -webkit-line-clamp: 3;
+                                                            -webkit-box-orient: vertical;
+                                                            overflow: hidden;
+                                                        }
+
+                                                        .saga-page .saga-next-actions {
+                                                            grid-column: 1 / -1;
+                                                            flex-direction: column;
+                                                            align-items: stretch;
+                                                            gap: 0.5rem;
+                                                        }
+
+                                                        .saga-page .saga-cta-btn,
+                                                        .saga-page .saga-ghost-btn {
+                                                            width: 100%;
+                                                            min-height: 44px;
+                                                            justify-content: center;
+                                                            box-sizing: border-box;
+                                                        }
+
+                                                        /* Linha do Tempo Mobile */
+                                                        .saga-page .saga-timeline {
+                                                            padding-left: 2.05rem;
+                                                            gap: 1rem;
+                                                            padding-left: 2.1rem;
+                                                            gap: 0.55rem;
+                                                        }
+
+                                                        .saga-page .saga-timeline-rail {
+                                                            left: 11px;
+                                                            top: 20px;
+                                                            bottom: 20px;
+                                                        }
+
+                                                        .saga-page .saga-chapter-marker {
+                                                            left: -2.05rem;
+                                                            top: 1rem;
+                                                            width: 26px;
+                                                            height: 26px;
+                                                            font-size: 0.65rem;
+                                                            left: -2.1rem;
+                                                            width: 24px;
+                                                            height: 24px;
+                                                            font-size: 0.62rem;
+                                                        }
+
+                                                        .saga-page .saga-chapter-card {
+                                                            grid-template-columns: 78px minmax(0, 1fr) auto;
+                                                            align-items: start;
+                                                            gap: 0.85rem;
+                                                            padding: 0.85rem;
+                                                            border-radius: 14px;
+                                                            grid-template-columns: 44px minmax(0, 1fr) auto;
+                                                            gap: 0.72rem;
+                                                            padding: 0.5rem 0.75rem 0.5rem 0.52rem;
+                                                            border-radius: 11px;
+                                                        }
+
+                                                        .saga-page .saga-chapter-chevron {
+                                                            align-self: center;
+                                                            font-size: 0.75rem;
+
+                                                            .saga-page .saga-chapter-poster {
+                                                                width: 44px;
+                                                            }
+
+                                                            .saga-page .saga-chapter-chip {
+                                                                top: auto;
+                                                                bottom: 4px;
+                                                                left: 4px;
+                                                                right: auto;
+                                                                max-width: calc(100% - 8px);
+                                                                padding: 0.14rem 0.4rem;
+                                                                font-size: 0.61rem;
+                                                                white-space: nowrap;
+                                                                overflow: hidden;
+                                                                text-overflow: ellipsis;
+
+                                                                .saga-page .saga-chapter-meta h3 {
+                                                                    font-size: 0.91rem;
+                                                                    line-height: 1.25;
+                                                                    white-space: normal;
+                                                                    display: -webkit-box;
+                                                                    -webkit-line-clamp: 2;
+                                                                    -webkit-box-orient: vertical;
+                                                                }
+
+                                                                .saga-page .saga-chapter-num {
+                                                                    font-size: 0.7rem;
+
+                                                                    .saga-page .saga-chapter-sub {
+                                                                        font-size: 0.72rem;
+                                                                    }
+
+                                                                    .saga-page .saga-chapter-rating {
+                                                                        font-size: 0.8rem;
+
+                                                                        .saga-page .saga-chapter-quote {
+                                                                            font-size: 0.76rem;
+                                                                        }
+
+                                                                        .saga-page .saga-chapter-meta h3 {
+                                                                            font-size: 0.98rem;
+
+                                                                            .saga-page .saga-chapter-end {
+                                                                                gap: 0.45rem;
+                                                                            }
+
+                                                                            .saga-page .saga-chapter-overview,
+                                                                            .saga-page .saga-chapter-quote {
+                                                                                font-size: 0.8rem;
+                                                                                line-height: 1.42;
+                                                                                display: -webkit-box;
+                                                                                -webkit-line-clamp: 3;
+                                                                                -webkit-box-orient: vertical;
+                                                                                overflow: hidden;
+
+                                                                                .saga-page .saga-chapter-rating {
+                                                                                    font-size: 0.78rem;
+                                                                                }
+
+                                                                                .saga-page .saga-chapter-chevron {
+                                                                                    font-size: 0.72rem;
+                                                                                }
+
+                                                                                /* Curva de notas legível no celular com pista visual de scroll */
+                                                                                .saga-page .saga-curve-card {
+                                                                                    padding: 0.95rem;
+                                                                                }
+
+                                                                                .saga-page .saga-curve-inspector {
+                                                                                    padding: 0.55rem 0.75rem;
+                                                                                    margin-bottom: 0.75rem;
+                                                                                }
+
+                                                                                .saga-page .saga-curve-inspector-title {
+                                                                                    font-size: 0.84rem;
+                                                                                }
+
+                                                                                .saga-page .saga-curve-scroll {
+                                                                                    overflow-x: auto;
+                                                                                    -webkit-overflow-scrolling: touch;
+                                                                                    scrollbar-width: thin;
+                                                                                    padding-bottom: 4px;
+                                                                                }
+
+                                                                                .saga-page .saga-curve-scroll-wrap.has-overflow-right .saga-curve-scroll {
+                                                                                    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+                                                                                    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+                                                                                }
+
+                                                                                .saga-page .saga-curve-scroll-wrap.has-overflow-left.has-overflow-right .saga-curve-scroll {
+                                                                                    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20px, #000 calc(100% - 28px), transparent 100%);
+                                                                                    mask-image: linear-gradient(90deg, transparent 0%, #000 20px, #000 calc(100% - 28px), transparent 100%);
+                                                                                }
+
+                                                                                .saga-page .saga-curve-scroll-wrap.has-overflow-left:not(.has-overflow-right) .saga-curve-scroll {
+                                                                                    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20px, #000 100%);
+                                                                                    mask-image: linear-gradient(90deg, transparent 0%, #000 20px, #000 100%);
+                                                                                }
+
+                                                                                .saga-page .saga-curve-svg {
+                                                                                    min-width: 340px;
+                                                                                }
+
+                                                                                .saga-page .saga-curve-scroll--wide .saga-curve-svg {
+                                                                                    min-width: 460px;
+                                                                                }
+                                                                            }
+
+                                                                            @media (max-width: 380px) {
+                                                                                .saga-page .saga-next-stop {
+                                                                                    grid-template-columns: 82px minmax(0, 1fr);
+                                                                                    gap: 0.8rem;
+                                                                                    padding: 0.95rem;
+                                                                                }
+
+                                                                                .saga-page .saga-chapter-card {
+                                                                                    grid-template-columns: 70px minmax(0, 1fr) auto;
+                                                                                    gap: 0.72rem;
+                                                                                    padding: 0.78rem;
+                                                                                }
+                                                                            }
+
+                                                                            @media (prefers-reduced-motion: reduce) {
+
+                                                                                .saga-page .saga-cta-btn,
+                                                                                .saga-page .saga-ghost-btn,
+                                                                                .saga-page .saga-continue-bar,
+                                                                                .saga-page .saga-chapter-card,
+                                                                                .saga-page .saga-chapter-chevron,
+                                                                                .saga-page .saga-curve-point-halo,
+                                                                                .saga-page .saga-curve-point-dot,
+                                                                                .saga-page .saga-curve-roman {
+                                                                                    transition: none !important;
+                                                                                }
+
+                                                                                .saga-page .saga-cta-btn:hover,
+                                                                                .saga-page .saga-cta-btn:active,
+                                                                                .saga-page .saga-ghost-btn:active,
+                                                                                .saga-page .saga-chapter-card:hover,
+                                                                                .saga-page .saga-continue-bar:hover,
+                                                                                .saga-page .saga-continue-bar:active,
+                                                                                .saga-page .saga-chapter-card:active,
+                                                                                .saga-page .saga-chapter-card:hover .saga-chapter-chevron {
+                                                                                    transform: none !important;
+                                                                                }
+                                                                            }
