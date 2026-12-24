@@ -1,5 +1,7 @@
 @extends('layouts.base')
 
+@section('title', $saga['name'] . ' — Mundos & Sagas')
+
 @section('theme-color', app(\App\Services\ColorThemeService::class)->rgbStringToHex($saga['theme_dark_rgb'] ?? null))
 
 @section('header')
@@ -31,6 +33,7 @@
 <div
     class="saga-page"
     data-saga-theme="{{ $saga['theme'] }}"
+    data-saga-key="{{ $saga['key'] ?? $saga['theme'] }}"
     style="
         --saga-accent: {{ $saga['theme_accent_rgb'] }};
         --saga-secondary: {{ $saga['theme_secondary_rgb'] }};

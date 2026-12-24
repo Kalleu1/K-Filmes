@@ -59,7 +59,6 @@ export function revealSagaHero(page) {
         const theme = page.dataset.sagaTheme || '';
         const isTech = TECH_THEMES.has(theme);
         const heroTitle = page.querySelector('.saga-hero-title');
-        const epigraph = page.querySelector('.saga-hero-epigraph');
         const rankName = page.querySelector('.saga-rank-name');
 
         if (isTech) {
@@ -101,19 +100,6 @@ export function revealSagaHero(page) {
                 stagger: 0.022,
                 ease: 'power3.out',
                 onComplete: () => titleSplit.revert(),
-            });
-        }
-
-        if (epigraph && epigraph.textContent.trim() !== '') {
-            const epigraphSplit = SplitText.create(epigraph, { type: 'words' });
-            gsap.from(epigraphSplit.words, {
-                y: 10,
-                autoAlpha: 0,
-                duration: 0.45,
-                stagger: 0.02,
-                delay: 0.12,
-                ease: 'power2.out',
-                onComplete: () => epigraphSplit.revert(),
             });
         }
     } catch {
@@ -213,7 +199,7 @@ export function initSagaScrollChoreography(page, runner, options = {}) {
             if (document.readyState !== 'complete') {
                 window.addEventListener('load', refreshTriggers, { once: true });
             }
-            document.fonts?.ready?.then(refreshTriggers).catch(() => {});
+            document.fonts?.ready?.then(refreshTriggers).catch(() => { });
 
             return () => {
                 io?.disconnect();
