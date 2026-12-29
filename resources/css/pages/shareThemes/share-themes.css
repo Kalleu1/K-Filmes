@@ -2,8 +2,7 @@
 @import "./share-base.css";
 @import "./share-layout.css";
 
-/* Temas */
-
+/* Temas de Fundo e Cor */
 @import "./themes/noir.css";
 @import "./themes/deep-blue.css";
 @import "./themes/amber-gold.css";
@@ -13,5 +12,3 @@
 @import "./themes/quiet-light.css";
 @import "./themes/movie-backdrop.css";
 @import "./themes/movie-palette.css";
-@import "./themes/full-poster.css";
-@import "./themes/custom-canvas.css";

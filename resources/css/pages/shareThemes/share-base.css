@@ -1,12 +1,27 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,600&display=swap');
 
 .share-preview {
-    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --share-font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --share-accent: #F59E0B;
+    font-family: var(--share-font-family);
     color: #fff;
+}
+
+.share-preview.font-outfit {
+    --share-font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.share-preview.font-serif {
+    --share-font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+.share-preview.font-mono {
+    --share-font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .preview-title,
 .preview-rating,
-.preview-footer {
-    transition: color .3s ease;
+.preview-watermark {
+    font-family: var(--share-font-family);
+    transition: color .25s ease;
 }
