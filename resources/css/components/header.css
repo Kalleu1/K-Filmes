@@ -81,7 +81,8 @@
     margin: 0;
 }
 
-.header-logout-form--desktop-only {
+.header-logout-form--desktop-only,
+.header-action-btn--desktop-only {
     display: none;
 }
 
@@ -145,7 +146,8 @@
         display: none;
     }
 
-    .header-logout-form--desktop-only {
+    .header-logout-form--desktop-only,
+    .header-action-btn--desktop-only {
         display: inline-flex;
     }
 }

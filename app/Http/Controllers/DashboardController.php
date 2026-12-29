@@ -45,6 +45,7 @@ class DashboardController extends Controller
         $dashboardTheme = null;
         $heroBadgeLabel = null;
         $heroBackdrop = null;
+        $heroLogoUrl = null;
 
         if ($heroFilme) {
             $dashboardTheme = $paletteService->ensureSynced($heroFilme);
@@ -63,6 +64,15 @@ class DashboardController extends Controller
                 $tmdbMovie = $tmdb->getMovie((int) $heroFilme->tmdb_id);
                 if ($tmdbMovie) {
                     $heroBackdrop = $tmdb->getResponsiveBackdrop($tmdbMovie);
+                }
+            }
+
+            if ($heroFilme->tmdb_id) {
+                try {
+                    $logos = $tmdb->getMovieLogos((int) $heroFilme->tmdb_id);
+                    $heroLogoUrl = $logos[0]['preview_url'] ?? null;
+                } catch (\Throwable $e) {
+                    $heroLogoUrl = null;
                 }
             }
 
@@ -114,6 +124,7 @@ class DashboardController extends Controller
             'totalFeaturedSagas',
             'heroFilme',
             'heroBackdrop',
+            'heroLogoUrl',
             'dashboardTheme',
             'heroBadgeLabel',
             'totalFilmes',

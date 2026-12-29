@@ -21,65 +21,86 @@
         @endif
     >
 
-        {{-- Barra lateral (desktop >= 1024px) --}}
-        <x-sidebar 
-            :totalFilmes="$totalFilmes"
-            :totalFavoritos="$totalFavoritos"
-            :totalAssistidos="$totalAssistidos"
-            :mediaNotas="$mediaNotas"
-        />
-             
-
-        <div class ="dashboard_main">
+        <div class="dashboard_main">
         
-            {{-- Banner Hero único com o último filme assistido --}}
+            {{-- Banner Hero Split Cinematográfico (16:9 nativo + Logo no desktop, poster no mobile) --}}
             @if($heroFilme)
+                @php
+                    $heroHref = isset($heroFilme->id)
+                        ? route('filmes.show', $heroFilme->id)
+                        : (isset($heroFilme->tmdb_id) ? route('filmes.showTmdb', $heroFilme->tmdb_id) : '#');
+                    $heroMetaParts = array_values(array_filter([
+                        $heroFilme->ano_lancamento ?? null,
+                        $heroFilme->genero ?? null,
+                        $heroFilme->diretor ?? null,
+                    ]));
+                @endphp
                 <section class="dashboard-hero">
                     <div class="hero-slide active">
-                        <a href="{{ 
-                            isset($heroFilme->id) 
-                                ? route('filmes.show', $heroFilme->id) 
-                                : (isset($heroFilme->tmdb_id) ? route('filmes.showTmdb', $heroFilme->tmdb_id) : '#') 
-                        }}">
-                            {{-- Picture responsiva: poster mobile, backdrop desktop --}}
-                            @if($heroBackdrop)
-                                <picture>
-                                    {{-- Desktop: backdrop landscape (w1280) --}}
-                                    <source 
-                                        media="(min-width: 768px)" 
-                                        srcset="{{ $heroBackdrop->desktop_url }}"
-                                        alt="Banner de {{ $heroFilme->nome }}">
-                                    
-                                    {{-- Mobile: poster vertical (w500) --}}
-                                    <img 
-                                        src="{{ $heroBackdrop->mobile_url }}"
-                                        alt="Banner de {{ $heroFilme->nome }}"
-                                        class="hero-poster">
-                                </picture>
-                            @else
-                                {{-- Fallback para filmes sem imagem responsiva --}}
-                                <img 
-                                    src="{{ $heroFilme->poster_banner_url ?? asset('imgs/poster-placeholder.svg') }}"
-                                    alt="Banner de {{ $heroFilme->nome }}" 
-                                    class="hero-poster">
-                            @endif
-                        </a>
+                        <a href="{{ $heroHref }}" class="hero-card-link" aria-label="Abrir {{ $heroFilme->nome }}">
+                            <div class="hero-media">
+                                @if($heroBackdrop)
+                                    <picture class="hero-media-picture">
+                                        {{-- Desktop: backdrop landscape (w1280) --}}
+                                        <source
+                                            media="(min-width: 768px)"
+                                            srcset="{{ $heroBackdrop->desktop_url }}">
 
-                        <div class="hero-info">
-                            @if($heroBadgeLabel)
-                                <span class="hero-eyebrow">
-                                    <span class="hero-eyebrow-dot" aria-hidden="true"></span>
-                                    {{ $heroBadgeLabel }}
-                                </span>
-                            @endif
-                            <h2 class="hero-title">{{ $heroFilme->nome }}</h2>
-                            @if($heroFilme->nota)
-                                <p class="hero-rating"><i class="fa-solid fa-star" aria-hidden="true"></i> {{ number_format($heroFilme->nota, 1) }}/10</p>
-                            @endif
-                            @if($heroFilme->genero || $heroFilme->diretor)
-                                <p class="hero-meta">{{ implode(' | ', array_filter([$heroFilme->genero, $heroFilme->diretor])) }}</p>
-                            @endif
-                        </div>
+                                        {{-- Mobile: poster vertical (w500) --}}
+                                        <img
+                                            src="{{ $heroBackdrop->mobile_url }}"
+                                            alt=""
+                                            class="hero-poster"
+                                            fetchpriority="high"
+                                            decoding="async">
+                                    </picture>
+                                @else
+                                    <img
+                                        src="{{ $heroFilme->poster_banner_url ?? asset('imgs/poster-placeholder.svg') }}"
+                                        alt=""
+                                        class="hero-poster"
+                                        fetchpriority="high"
+                                        decoding="async">
+                                @endif
+                            </div>
+
+                            <div class="hero-info">
+                                <div class="hero-info-top">
+                                    @if($heroBadgeLabel)
+                                        <span class="hero-eyebrow">{{ $heroBadgeLabel }}</span>
+                                    @endif
+                                </div>
+
+                                <div class="hero-info-center">
+                                    @if(!empty($heroLogoUrl))
+                                        <div class="hero-logo-wrap">
+                                            <img
+                                                src="{{ $heroLogoUrl }}"
+                                                alt="{{ $heroFilme->nome }}"
+                                                class="hero-logo"
+                                                decoding="async">
+                                        </div>
+                                    @endif
+
+                                    <h2 class="hero-title {{ !empty($heroLogoUrl) ? 'hero-title--has-logo' : '' }}">{{ $heroFilme->nome }}</h2>
+                                </div>
+
+                                @if($heroFilme->nota || !empty($heroMetaParts))
+                                    <div class="hero-meta-row">
+                                        @if($heroFilme->nota)
+                                            <span class="hero-rating">
+                                                <i class="fa-solid fa-star" aria-hidden="true"></i>
+                                                {{ number_format($heroFilme->nota, 1) }}
+                                            </span>
+                                        @endif
+
+                                        @foreach($heroMetaParts as $metaItem)
+                                            <span class="hero-meta-item">{{ $metaItem }}</span>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        </a>
                     </div>
                 </section>
             @endif

@@ -36,6 +36,20 @@
                     <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
                 </a>
 
+                <a href="{{ route('filmes.busca') }}"
+                   class="header-action-btn header-action-btn--desktop-only {{ request()->routeIs('filmes.busca', 'filmes.buscarTmdb') ? 'is-active' : '' }}"
+                   aria-label="Buscar Filmes"
+                   title="Buscar Filmes">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </a>
+
+                <a href="{{ route('filmes.filme-do-dia') }}"
+                   class="header-action-btn header-action-btn--desktop-only {{ request()->routeIs('filmes.filme-do-dia') ? 'is-active' : '' }}"
+                   aria-label="Sortear Filme"
+                   title="Sortear Filme">
+                    <i class="fa-solid fa-dice" aria-hidden="true"></i>
+                </a>
+
                 <a href="{{ route('profile.edit') }}"
                    class="header-action-btn {{ request()->routeIs('profile.*') ? 'is-active' : '' }}"
                    aria-label="Meu Perfil"
