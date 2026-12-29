@@ -20,6 +20,7 @@
             "
         @endif
     >
+        <div class="dashboard-backdrop-overlay" aria-hidden="true"></div>
 
         <div class="dashboard_main">
         
