@@ -120,6 +120,11 @@ document.addEventListener('click', async e => {
         const data = await response.json();
         const nextState = Boolean(data.favorito);
         btn.classList.toggle('favorited', nextState);
+        const icon = btn.querySelector('i');
+        if (icon) {
+            icon.classList.toggle('fa-solid', nextState);
+            icon.classList.toggle('fa-regular', !nextState);
+        }
         btn.setAttribute('aria-pressed', String(nextState));
         btn.setAttribute(
             'aria-label',

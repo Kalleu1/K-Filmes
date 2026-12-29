@@ -47,7 +47,7 @@
                             <div class="saga-chapter-end">
                                 @if($chapter['rating'] !== null)
                                     <span class="saga-chapter-rating" aria-label="Sua nota: {{ number_format($chapter['rating'], 1, ',', '.') }}">
-                                        ★ {{ number_format($chapter['rating'], 1, ',', '.') }}
+                                        <i class="fa-solid fa-star" aria-hidden="true"></i> {{ number_format($chapter['rating'], 1, ',', '.') }}
                                     </span>
                                 @endif
                                 <span class="saga-chapter-chevron" aria-hidden="true">

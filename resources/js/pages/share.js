@@ -2,7 +2,7 @@ import Toast from '../components/toastComp/Toast';
 
 export default function initShare() {
     const preview = document.getElementById("share-preview");
-    if (!preview) return; // 🔥 impede rodar em outras páginas
+    if (!preview) return; // impede rodar em outras páginas
 
     const themeInput = document.getElementById("share-theme-input");
     const form = document.getElementById('share-form');

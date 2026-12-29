@@ -9,7 +9,11 @@
     <div class="collection-header-info">
         <h2 class="collection-header-title">
             @if($icon)
-                <span class="collection-header-icon">{{ $icon }}</span>
+                @if(str_contains($icon, 'fa-'))
+                    <i class="{{ $icon }} collection-header-icon" aria-hidden="true"></i>
+                @else
+                    <span class="collection-header-icon" aria-hidden="true">{{ $icon }}</span>
+                @endif
             @endif
             {{ $title }}
         </h2>

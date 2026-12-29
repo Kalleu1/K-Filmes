@@ -81,6 +81,10 @@
     margin: 0;
 }
 
+.header-logout-form--desktop-only {
+    display: none;
+}
+
 .header-action-btn {
     width: 34px;
     height: 34px;
@@ -139,5 +143,9 @@
 
     .header-action-btn--mobile-only {
         display: none;
+    }
+
+    .header-logout-form--desktop-only {
+        display: inline-flex;
     }
 }

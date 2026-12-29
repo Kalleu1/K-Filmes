@@ -53,7 +53,7 @@
                     <span class="meta-separator" style="{{ $useLogo || !($showTitle ?? true) || !($showRating ?? true) ? 'display: none !important;' : '' }}">•</span>
                     <div class="preview-rating-badge" style="transform: scale({{ $ratingScale ?? 1.0 }}); transform-origin: center; {{ !($showRating ?? true) ? 'display: none !important;' : '' }}">
                         <div class="rating-display-number {{ ($ratingStyle ?? 'number') === 'stars' ? 'hidden' : '' }}">
-                            <span class="star-icon">★</span>
+                            <i class="fa-solid fa-star star-icon" aria-hidden="true"></i>
                             <span class="rating-value">{{ number_format($filme->nota, 1, ',', '.') }}</span>
                         </div>
                         <div class="rating-display-stars {{ ($ratingStyle ?? 'number') === 'stars' ? '' : 'hidden' }}">

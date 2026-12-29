@@ -9,14 +9,9 @@
     
 
     <div class="searchContainer">
-
-        <div class="search-topbar">
-    <x-back-button context="icon" />
-</div>
         {{-- Header da busca --}}
         <div class="search-header">
-            
-            <h1 class="search-title">🔍 Buscar Filmes</h1>
+            <h1 class="search-title">Buscar Filmes</h1>
             <p class="search-subtitle">Descubra novos filmes para sua coleção</p>
         </div>
 
@@ -33,7 +28,7 @@
                 >
                 <button type="submit" class="search-button">
                     <span class="search-button-text">Buscar</span>
-                    <span class="search-button-icon">🔍</span>
+                    <span class="search-button-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
                 </button>
             </div>
         </form>
@@ -103,7 +98,7 @@
 
                     @empty
                         <div class="no-results">
-                            <div class="no-results-icon">🎬</div>
+                            <div class="no-results-icon" aria-hidden="true"><i class="fa-solid fa-film"></i></div>
                             <h3>Nenhum filme encontrado</h3>
                             <p>Tente buscar com palavras-chave diferentes</p>
                         </div>
@@ -112,13 +107,6 @@
 
                 <x-pagination :paginator="$results" />
 
-            </div>
-        @else
-            {{-- Estado inicial --}}
-            <div class="search-empty-state">
-                <div class="empty-state-icon">🎭</div>
-                <h3>Pronto para descobrir novos filmes?</h3>
-                <p>Digite o nome de um filme na barra de busca acima</p>
             </div>
         @endisset
     </div>

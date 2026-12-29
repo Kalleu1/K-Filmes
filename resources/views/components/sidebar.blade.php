@@ -29,7 +29,7 @@
                             <span class="stat-label">Total Filmes</span>
                             <span class="stat-value">{{ $totalFilmes}}</span>
                         </div>
-                        <div class="stat-icon" aria-hidden="true">🎭</div>
+                        <div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-clapperboard"></i></div>
                     </div>
                 </div>
                 
@@ -39,7 +39,7 @@
                             <span class="stat-label">Favoritos</span>
                             <span class="stat-value">{{ $totalFavoritos}}</span>
                         </div>
-                        <div class="stat-icon" aria-hidden="true">❤️</div>
+                        <div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-heart"></i></div>
                     </div>
                 </div>
                 
@@ -49,7 +49,7 @@
                             <span class="stat-label">Assistidos</span>
                             <span class="stat-value">{{ $totalAssistidos }}</span>
                         </div>
-                        <div class="stat-icon" aria-hidden="true">✅</div>
+                        <div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></div>
                     </div>
                 </div>
 
@@ -59,7 +59,7 @@
                             <span class="stat-label">Média</span>
                             <span class="stat-value">{{ $mediaNotas }}</span>
                         </div>
-                        <div class="stat-icon">⭐</div>
+                        <div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-star"></i></div>
                     </div>
                 </div>
                 

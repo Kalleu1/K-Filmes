@@ -11,6 +11,7 @@ function initSagaRatingCurve(page) {
     const romanEl = curveSection.querySelector('[data-curve-inspector-roman]');
     const titleEl = curveSection.querySelector('[data-curve-inspector-title]');
     const ratingEl = curveSection.querySelector('[data-curve-inspector-rating]');
+    const ratingValueEl = curveSection.querySelector('[data-curve-inspector-rating-value]');
 
     const selectPoint = (target) => {
         if (!target) return;
@@ -26,8 +27,12 @@ function initSagaRatingCurve(page) {
         if (titleEl && target.dataset.title) {
             titleEl.textContent = target.dataset.title;
         }
-        if (ratingEl && target.dataset.rating) {
-            ratingEl.textContent = target.dataset.rating;
+        if (target.dataset.rating) {
+            if (ratingValueEl) {
+                ratingValueEl.textContent = target.dataset.rating;
+            } else if (ratingEl) {
+                ratingEl.textContent = target.dataset.rating;
+            }
         }
     };
 

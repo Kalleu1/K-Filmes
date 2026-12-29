@@ -24,7 +24,8 @@
                         {{ $initialPoint['title'] }}@if(!empty($initialPoint['year'])) ({{ $initialPoint['year'] }})@endif
                     </strong>
                     <span class="saga-curve-inspector-rating" data-curve-inspector-rating>
-                        ★ {{ $initialPoint['rating'] }}
+                        <i class="fa-solid fa-star" aria-hidden="true"></i>
+                        <span data-curve-inspector-rating-value>{{ $initialPoint['rating'] }}</span>
                     </span>
                 </div>
             @endif
@@ -63,7 +64,7 @@
                                 data-curve-point
                                 data-roman="Capítulo {{ $pt['roman'] }}"
                                 data-title="{{ $titleWithYear }}"
-                                data-rating="★ {{ $pt['rating'] }}"
+                                data-rating="{{ $pt['rating'] }}"
                             >
                                 <title>Capítulo {{ $pt['roman'] }} — {{ $titleWithYear }}: ★ {{ $pt['rating'] }}</title>
                                 <circle

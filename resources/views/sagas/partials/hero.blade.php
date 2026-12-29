@@ -126,7 +126,7 @@
                         </span>
                         @if($journey['avg_rating'] !== null)
                             <span class="saga-metric-pill saga-metric-pill--rating" aria-label="Sua média: {{ number_format($journey['avg_rating'], 1, ',', '.') }}">
-                                ★ {{ number_format($journey['avg_rating'], 1, ',', '.') }}
+                                <i class="fa-solid fa-star" aria-hidden="true"></i> {{ number_format($journey['avg_rating'], 1, ',', '.') }}
                             </span>
                         @endif
                     </div>

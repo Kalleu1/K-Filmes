@@ -43,7 +43,7 @@
                     <i class="fa-solid fa-user" aria-hidden="true"></i>
                 </a>
 
-                <form method="POST" action="{{ route('logout') }}" class="header-logout-form">
+                <form method="POST" action="{{ route('logout') }}" class="header-logout-form header-logout-form--desktop-only">
                     @csrf
                     <button type="submit"
                             class="header-action-btn header-action-btn--danger"

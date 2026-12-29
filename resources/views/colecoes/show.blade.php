@@ -25,7 +25,10 @@
             style="--collection-backdrop: url('{{ $heroFilme->poster_banner_url ?: $heroFilme->poster_url }}')"
         @endif>
         <div class="collections-container collection-hero__content">
-            <a href="{{ route('colecoes.index') }}" class="collection-back-link">← Minhas coleções</a>
+            <a href="{{ route('colecoes.index') }}" class="collection-back-link">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                <span>Minhas coleções</span>
+            </a>
             <div class="collection-hero__copy">
                 <p class="collections-eyebrow">Coleção pessoal</p>
                 <h1>{{ $colecao->nome }}</h1>

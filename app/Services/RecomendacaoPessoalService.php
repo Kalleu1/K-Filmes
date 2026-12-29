@@ -412,7 +412,7 @@ class RecomendacaoPessoalService
     {
         $dateKey = $dateKey ?: Carbon::now()->toDateString();
         $signature = $this->getUserLibrarySignature($userId);
-        $cacheKey = "personal_daily_picks:v1:user:{$userId}:{$dateKey}:{$signature}";
+        $cacheKey = "personal_daily_picks:v2:user:{$userId}:{$dateKey}:{$signature}";
 
         return Cache::remember($cacheKey, now()->addMinutes(360), function () use ($userId, $dateKey) {
             $profile = $this->getUserTasteProfile($userId);
@@ -444,8 +444,8 @@ class RecomendacaoPessoalService
 
             return [
                 'key' => 'daily_for_you',
-                'icon' => '✨',
-                'title' => '✨ Escolhidos do dia para você',
+                'icon' => 'fa-solid fa-bullseye',
+                'title' => 'Escolhidos do dia para você',
                 'subtitle' => $subtitle,
                 'movies' => $movies,
             ];

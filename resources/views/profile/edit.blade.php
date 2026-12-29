@@ -19,10 +19,6 @@
 @section('content')
 <main class="profile-page">
     <div class="profile-container">
-        <div class="profile-topbar">
-            <x-back-button context="icon" href="{{ route('dashboard') }}" />
-        </div>
-
         <header class="profile-header">
             <p class="profile-eyebrow">Conta</p>
             <h1 class="profile-title">Meu perfil</h1>
@@ -30,11 +26,21 @@
         </header>
 
         <section class="profile-summary" aria-label="Resumo da conta">
-            <div class="profile-avatar" aria-hidden="true">{{ $initials }}</div>
-            <div class="profile-summary__info">
-                <p class="profile-summary__name">{{ $user->name }}</p>
-                <p class="profile-summary__email">{{ $user->email }}</p>
+            <div class="profile-summary__identity">
+                <div class="profile-avatar" aria-hidden="true">{{ $initials }}</div>
+                <div class="profile-summary__info">
+                    <p class="profile-summary__name">{{ $user->name }}</p>
+                    <p class="profile-summary__email">{{ $user->email }}</p>
+                </div>
             </div>
+
+            <form method="POST" action="{{ route('logout') }}" class="profile-logout-form">
+                @csrf
+                <button type="submit" class="profile-btn profile-btn--logout">
+                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                    <span>Sair da conta</span>
+                </button>
+            </form>
         </section>
 
         <div class="profile-sections">

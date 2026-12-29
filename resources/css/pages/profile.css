@@ -54,11 +54,38 @@
 .profile-summary {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.9rem;
   padding: 1rem 1.15rem;
   border-radius: 16px;
   background: var(--surface-1);
   border: 1px solid var(--border-subtle);
+}
+
+.profile-summary__identity {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.profile-logout-form {
+  margin: 0;
+  width: 100%;
+}
+
+.profile-btn--logout {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--border-strong);
+}
+
+.profile-btn--logout:hover {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
 }
 
 .profile-avatar {
@@ -399,6 +426,11 @@
 
   .profile-btn {
     width: auto;
+  }
+
+  .profile-logout-form {
+    width: auto;
+    flex-shrink: 0;
   }
 
   .profile-modal__dialog {

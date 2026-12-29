@@ -38,7 +38,7 @@
                             {{-- Badges sobre o poster --}}
                             @if($filme->nota)
                                 <div class="badge badge-rating">
-                                    ⭐ {{ number_format($filme->nota, 1) }}
+                                    <i class="fa-solid fa-star" aria-hidden="true"></i> {{ number_format($filme->nota, 1) }}
                                 </div>
                             @endif
 
@@ -49,7 +49,7 @@
                                 aria-label="{{ $filme->favorito ? 'Remover dos favoritos' : 'Favoritar filme' }}"
                                 aria-pressed="{{ $filme->favorito ? 'true' : 'false' }}"
                             >
-                                <i class="fa-solid fa-heart" aria-hidden="true"></i>
+                                <i class="{{ $filme->favorito ? 'fa-solid' : 'fa-regular' }} fa-heart" aria-hidden="true"></i>
                             </button>
 
                             @if($filme->tmdb_id)
@@ -83,7 +83,6 @@
                         <div class="hero-actions">
 
                             <x-back-button context="icon" />
-                            <x-back-to-dashboard context="icon"/>
                             
                             <button type="button" class="btn-icon" data-action="open-edit-modal" aria-label="Editar informações" title="Editar informações">
                                 <i class="fa-solid fa-pen" aria-hidden="true"></i>
@@ -277,7 +276,7 @@
                 
                 <div class="form-group">
                     <label for="nota" class="form-label">
-                        <span class="label-icon">⭐</span>
+                        <span class="label-icon" aria-hidden="true"><i class="fa-solid fa-star"></i></span>
                         Sua Nota (0-10)
                     </label>
                     <div class="rating-input">
@@ -288,7 +287,7 @@
 
                 <div class="form-group">
                     <label for="data_assistida" class="form-label">
-                        <span class="label-icon">📅</span>
+                        <span class="label-icon" aria-hidden="true"><i class="fa-solid fa-calendar"></i></span>
                         Data que Assistiu
                     </label>
                     <input type="date" name="data_assistida" id="data_assistida" class="form-input" value="{{ $filme->data_assistida }}">
@@ -296,7 +295,7 @@
 
                 <div class="form-group">
                     <label for="plataforma" class="form-label">
-                        <span class="label-icon">📺</span>
+                        <span class="label-icon" aria-hidden="true"><i class="fa-solid fa-tv"></i></span>
                         Plataforma
                     </label>
                     <select name="plataforma" id="plataforma" class="form-select">
@@ -314,7 +313,7 @@
 
                 <div class="form-group">
                     <label for="comentarios" class="form-label">
-                        <span class="label-icon">💬</span>
+                        <span class="label-icon" aria-hidden="true"><i class="fa-solid fa-comment"></i></span>
                         Suas Impressões
                     </label>
                     <textarea name="comentarios" id="comentarios" class="form-textarea" 

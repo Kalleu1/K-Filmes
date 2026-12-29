@@ -165,7 +165,7 @@
                         <span class="meta-separator">•</span>
                         <div class="preview-rating-badge">
                             <div class="rating-display-number">
-                                <span class="star-icon">★</span>
+                                <i class="fa-solid fa-star star-icon" aria-hidden="true"></i>
                                 <span class="rating-value">{{ number_format($filme->nota, 1, ',', '.') }}</span>
                             </div>
                             <div class="rating-display-stars hidden">

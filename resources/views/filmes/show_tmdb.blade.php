@@ -62,20 +62,20 @@
 
                         <div class="tmdb-movie-meta">
                             <div class="tmdb-meta-item">
-                                <span class="tmdb-meta-icon">🎬</span>
+                                <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-film"></i></span>
                                 <span>{{ $director ?? 'Diretor desconhecido' }}</span>
                             </div>
                             <div class="tmdb-meta-item">
-                                <span class="tmdb-meta-icon">📅</span>
+                                <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-calendar"></i></span>
                                 <span>{{ !empty($tmdbData['release_date']) ? date('Y', strtotime($tmdbData['release_date'])) : 'Ano desconhecido' }}</span>
                             </div>
                             <div class="tmdb-meta-item">
-                                <span class="tmdb-meta-icon">⏱️</span>
+                                <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
                                 <span>{{ !empty($tmdbData['runtime']) ? $tmdbData['runtime'] . ' min' : 'Duração desconhecida' }}</span>
                             </div>
                             @if(!empty($genres))
                                 <div class="tmdb-meta-item">
-                                    <span class="tmdb-meta-icon">🎭</span>
+                                    <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-masks-theater"></i></span>
                                     <span>{{ $genres }}</span>
                                 </div>
                             @endif
@@ -194,7 +194,6 @@
                             @endif
 
                             <x-back-button context="icon" />
-                            <x-back-to-dashboard context="icon" />
                         </div>
                         
                     </div>
@@ -366,7 +365,7 @@
 
                     <div class="tmdb-form-group">
                         <label for="nota" class="tmdb-form-label">
-                            <span class="tmdb-label-icon">⭐</span>
+                            <span class="tmdb-label-icon" aria-hidden="true"><i class="fa-solid fa-star"></i></span>
                             Sua Nota (0-10)
                         </label>
 
@@ -379,7 +378,7 @@
 
                     <div class="tmdb-form-group">
                         <label for="data_assistida" class="tmdb-form-label">
-                            <span class="tmdb-label-icon">📅</span>
+                            <span class="tmdb-label-icon" aria-hidden="true"><i class="fa-solid fa-calendar"></i></span>
                             Data que Assistiu
                         </label>
                         <input type="date" name="data_assistida" id="data_assistida" class="tmdb-form-input" value="{{ date('Y-m-d') }}">
@@ -387,7 +386,7 @@
 
                     <div class="tmdb-form-group">
                         <label for="plataforma" class="tmdb-form-label">
-                            <span class="tmdb-label-icon">📺</span>
+                            <span class="tmdb-label-icon" aria-hidden="true"><i class="fa-solid fa-tv"></i></span>
                             Plataforma
                         </label>
                         <select name="plataforma" id="plataforma" class="tmdb-form-select">
@@ -405,7 +404,7 @@
 
                     <div class="tmdb-form-group">
                         <label for="comentarios" class="tmdb-form-label">
-                            <span class="tmdb-label-icon">💬</span>
+                            <span class="tmdb-label-icon" aria-hidden="true"><i class="fa-solid fa-comment"></i></span>
                             Seus Comentários
                         </label>
                         <textarea name="comentarios" id="comentarios" class="tmdb-form-textarea" 

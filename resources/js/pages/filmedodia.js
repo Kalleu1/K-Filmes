@@ -130,7 +130,7 @@ export default function initFilmeDoDia() {
 
         if (ui.submitBtn) {
             ui.submitBtn.disabled = true;
-            ui.submitBtn.textContent = '🎲 Sorteando...';
+            ui.submitBtn.innerHTML = '<i class="fa-solid fa-dice fa-spin" aria-hidden="true"></i> <span>Sorteando...</span>';
         }
 
         try {
@@ -139,7 +139,7 @@ export default function initFilmeDoDia() {
             isDrawing = false;
             if (ui.submitBtn) {
                 ui.submitBtn.disabled = false;
-                ui.submitBtn.textContent = '🎲 Sortear Filme';
+                ui.submitBtn.innerHTML = '<i class="fa-solid fa-dice" aria-hidden="true"></i> <span>Sortear Filme</span>';
             }
         }
     });

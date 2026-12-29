@@ -70,7 +70,7 @@ return [
             'title' => 'Em Alta',
             'subtitle' => 'Os títulos mais procurados e discutidos da semana',
             'type' => 'trending',
-            'icon' => '🔥',
+            'icon' => 'fa-solid fa-fire',
             'params' => [
                 'time_window' => 'week',
             ],
@@ -81,7 +81,7 @@ return [
             'title' => 'Em Cartaz',
             'subtitle' => 'Filmes exibidos atualmente nos cinemas',
             'type' => 'now_playing',
-            'icon' => '🎬',
+            'icon' => 'fa-solid fa-ticket',
             'params' => [],
         ],
 
@@ -90,7 +90,7 @@ return [
             'title' => 'Próximos Lançamentos',
             'subtitle' => 'Estreias aguardadas que chegarão em breve',
             'type' => 'upcoming',
-            'icon' => '📅',
+            'icon' => 'fa-solid fa-calendar',
             'params' => [],
         ],
 
@@ -99,7 +99,7 @@ return [
             'title' => 'Populares',
             'subtitle' => 'Os filmes mais assistidos pela comunidade',
             'type' => 'popular',
-            'icon' => '⭐',
+            'icon' => 'fa-solid fa-star',
             'rotate_pages' => [1, 5],
             'params' => [],
         ],
@@ -109,7 +109,7 @@ return [
             'title' => 'Os Melhores Filmes',
             'subtitle' => 'As maiores obras do cinema, ordenadas pela avaliação da comunidade',
             'type' => 'discover',
-            'icon' => '🥇',
+            'icon' => 'fa-solid fa-medal',
             'rotate_pages' => [1, 6],
             'params' => [
                 'sort_by' => 'vote_average.desc',
@@ -123,7 +123,7 @@ return [
             'title' => 'Adrenalina Máxima',
             'subtitle' => 'Explosões, perseguições e cenas de ação do começo ao fim',
             'type' => 'discover',
-            'icon' => '💥',
+            'icon' => 'fa-solid fa-bolt',
             'rotate_pages' => [1, 8],
             'params' => [
                 'with_genres' => '28|12',
@@ -138,7 +138,7 @@ return [
             'title' => 'Prepare os Lenços',
             'subtitle' => 'Emoção, superação e histórias que tocam o coração',
             'type' => 'discover',
-            'icon' => '😭',
+            'icon' => 'fa-solid fa-heart-crack',
             'rotate_pages' => [1, 8],
             'params' => [
                 'with_genres' => '18|10749',
@@ -153,7 +153,7 @@ return [
             'title' => 'Para Assistir à Noite',
             'subtitle' => 'Suspense, mistério e terror para uma sessão inesquecível',
             'type' => 'discover',
-            'icon' => '🌙',
+            'icon' => 'fa-solid fa-moon',
             'rotate_pages' => [1, 8],
             'params' => [
                 'with_genres' => '27|53|9648',
@@ -168,7 +168,7 @@ return [
             'title' => 'Humor Garantido',
             'subtitle' => 'Comédias para relaxar e dar boas risadas',
             'type' => 'discover',
-            'icon' => '😂',
+            'icon' => 'fa-solid fa-face-laugh-beam',
             'rotate_pages' => [1, 8],
             'params' => [
                 'with_genres' => '35',
@@ -183,7 +183,7 @@ return [
             'title' => 'Para Ver em Família',
             'subtitle' => 'Filmes para reunir todos no sofá',
             'type' => 'discover',
-            'icon' => '👨‍👩‍👧',
+            'icon' => 'fa-solid fa-users',
             'rotate_pages' => [1, 6],
             'params' => [
                 'with_genres' => '10751|16',
@@ -198,7 +198,7 @@ return [
             'title' => 'Joias Escondidas',
             'subtitle' => 'Filmes excelentes que merecem muito mais reconhecimento',
             'type' => 'discover',
-            'icon' => '💎',
+            'icon' => 'fa-solid fa-gem',
             'rotate_pages' => [1, 8],
             'params' => [
                 'vote_average.gte' => 7.5,
@@ -213,7 +213,7 @@ return [
             'title' => 'Curtidos pela Crítica',
             'subtitle' => 'Produções aclamadas por críticos e pelo público',
             'type' => 'discover',
-            'icon' => '🏆',
+            'icon' => 'fa-solid fa-trophy',
             'rotate_pages' => [1, 6],
             'params' => [
                 'vote_average.gte' => 7.8,
@@ -227,7 +227,7 @@ return [
             'title' => 'Clássicos Atemporais',
             'subtitle' => 'Obras que marcaram gerações e continuam inesquecíveis',
             'type' => 'discover',
-            'icon' => '🎞️',
+            'icon' => 'fa-solid fa-film',
             'rotate_pages' => [1, 6],
             'params' => [
                 'primary_release_date.lte' => '1989-12-31',
@@ -242,7 +242,7 @@ return [
             'title' => 'Nostalgia Anos 90',
             'subtitle' => 'Os sucessos que marcaram uma geração',
             'type' => 'discover',
-            'icon' => '📼',
+            'icon' => 'fa-solid fa-compact-disc',
             'rotate_pages' => [1, 6],
             'params' => [
                 'primary_release_date.gte' => '1990-01-01',
@@ -258,7 +258,7 @@ return [
             'title' => 'Cinema pelo Mundo',
             'subtitle' => 'Descubra grandes histórias produzidas fora de Hollywood',
             'type' => 'discover',
-            'icon' => '🌍',
+            'icon' => 'fa-solid fa-earth-americas',
             'rotate_pages' => [1, 8],
             'params' => [
                 'without_original_language' => 'en',

@@ -7,10 +7,6 @@
 @section('content')
 <main class="collections-page collections-index-page">
     <div class="collections-container">
-        <div class="collections-topbar">
-            <x-back-button context="icon" href="{{ route('dashboard') }}" />
-        </div>
-
         <header class="collections-list-header">
             <div>
                 <p class="collections-eyebrow">Sua curadoria</p>
@@ -26,7 +22,7 @@
 
         @if($colecoes->isEmpty())
             <div class="collections-empty">
-                <span class="collections-empty__icon">✦</span>
+                <span class="collections-empty__icon" aria-hidden="true"><i class="fa-solid fa-folder-open"></i></span>
                 <h2>Você ainda não tem coleções</h2>
                 <p>Crie uma coleção para organizar os filmes da sua biblioteca.</p>
                 <a href="{{ route('colecoes.create') }}" class="collections-action">Criar minha primeira coleção</a>
@@ -57,7 +53,7 @@
                             @if($capa)
                                 <img src="{{ $capa->poster_banner_url ?: $capa->poster_url }}" alt="">
                             @else
-                                <span class="collection-tile__placeholder">✦</span>
+                                <span class="collection-tile__placeholder" aria-hidden="true"><i class="fa-solid fa-folder"></i></span>
                             @endif
                             <span class="collection-tile__count">{{ $colecao->filmes_count }} {{ $colecao->filmes_count === 1 ? 'filme' : 'filmes' }}</span>
                         </div>

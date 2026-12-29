@@ -9,7 +9,6 @@
     <div class="stats-container">
         <header class="stats-header">
             <div class="stats-header__top">
-                <x-back-button context="icon" href="{{ route('dashboard') }}" />
                 <div>
                     <p class="stats-eyebrow">Diário pessoal</p>
                     <h1 class="stats-title">Estatísticas & Retrospectiva</h1>
@@ -129,7 +128,7 @@
                             @foreach($colorProfile['barcode'] as $slice)
                                 @php
                                     $sliceTitle = $slice['nome']
-                                        . ($slice['nota'] ? " · ★ {$slice['nota']}" : '')
+                                        . ($slice['nota'] ? " · Nota {$slice['nota']}" : '')
                                         . ($slice['date_label'] ? " ({$slice['date_label']})" : '');
                                 @endphp
                                 <a
@@ -215,7 +214,7 @@
                                     <span class="stats-ranking-meta">
                                         {{ $director['count'] }} {{ $director['count'] === 1 ? 'filme' : 'filmes' }}
                                         @if($director['avg_rating'] !== null)
-                                            • ⭐ {{ number_format($director['avg_rating'], 1) }}
+                                            • <i class="fa-solid fa-star" aria-hidden="true"></i> {{ number_format($director['avg_rating'], 1) }}
                                         @endif
                                     </span>
                                 </li>
@@ -262,7 +261,7 @@
                                 </div>
                                 <div class="stats-highlight-meta">
                                     <span class="stats-highlight-title" title="{{ $filme->nome }}">{{ $filme->nome }}</span>
-                                    <span class="stats-highlight-score">⭐ {{ number_format($filme->nota, 1) }}</span>
+                                    <span class="stats-highlight-score"><i class="fa-solid fa-star" aria-hidden="true"></i> {{ number_format($filme->nota, 1) }}</span>
                                 </div>
                             </div>
                         @endforeach

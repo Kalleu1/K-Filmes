@@ -73,31 +73,31 @@
 
     {{-- Nota --}}
     @if(in_array('nota', $campos) && isset($filme->nota))
-        <p>⭐ Nota: {{ $filme->nota }}/10</p>
+        <p><i class="fa-solid fa-star" aria-hidden="true"></i> Nota: {{ $filme->nota }}/10</p>
     @endif
 
     {{-- Diretor --}}
     @if(in_array('diretor', $campos) && isset($filme->diretor))
-        <p>🎬 Diretor: {{ $filme->diretor }}</p>
+        <p><i class="fa-solid fa-film" aria-hidden="true"></i> Diretor: {{ $filme->diretor }}</p>
     @endif
 
     {{-- Gênero --}}
     @if(in_array('genero', $campos) && isset($filme->genero))
-        <p>📌 Gênero: {{ $filme->genero }}</p>
+        <p><i class="fa-solid fa-masks-theater" aria-hidden="true"></i> Gênero: {{ $filme->genero }}</p>
     @endif
 
     {{-- Plataforma --}}
     @if(in_array('plataforma', $campos) && isset($filme->plataforma))
-        <p>📺 Assistido em: {{ $filme->plataforma }}</p>
+        <p><i class="fa-solid fa-tv" aria-hidden="true"></i> Assistido em: {{ $filme->plataforma }}</p>
     @endif
 
     {{-- Comentários --}}
     @if(in_array('comentarios', $campos) && isset($filme->comentarios))
-        <p class="comentarios">💬 "{{ $filme->comentarios }}"</p>
+        <p class="comentarios"><i class="fa-solid fa-comment" aria-hidden="true"></i> "{{ $filme->comentarios }}"</p>
     @endif
 
     {{-- Data assistida --}}
     @if(in_array('data_assistida', $campos) && isset($filme->data_assistida))
-        <small>📅 Assistido em {{ \Carbon\Carbon::parse($filme->data_assistida)->format('d/m/Y') }}</small>
+        <small><i class="fa-solid fa-calendar" aria-hidden="true"></i> Assistido em {{ \Carbon\Carbon::parse($filme->data_assistida)->format('d/m/Y') }}</small>
     @endif
 </div>
