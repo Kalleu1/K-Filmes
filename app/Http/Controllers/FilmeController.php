@@ -60,7 +60,9 @@ class FilmeController extends Controller
         $director = null;
         $genres = null;
         $posterUrl = null;
+        $posterHdUrl = null;
         $backdropUrl = null;
+        $backdropOriginalUrl = null;
         $tmdbRating = null;
         $selectedBackdropPath = null;
         $similarMovies = [];
@@ -75,7 +77,9 @@ class FilmeController extends Controller
                     'director' => $director,
                     'genres' => $genres,
                     'posterUrl' => $posterUrl,
+                    'posterHdUrl' => $posterHdUrl,
                     'backdropUrl' => $backdropUrl,
+                    'backdropOriginalUrl' => $backdropOriginalUrl,
                     'tmdbRating' => $tmdbRating,
                 ] = $this->tmdbMovieMapper->mapDetails($tmdbData);
 
@@ -120,7 +124,7 @@ class FilmeController extends Controller
         // Escolhe a view com base no status do filme
         if ($filme->assistido) {
             return view('filmes.show', compact(
-                'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'sagaBanner'
+                'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'posterHdUrl', 'backdropUrl', 'backdropOriginalUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'sagaBanner'
             ));
         } else {
             $genreList = ! empty($tmdbData['genres'])
@@ -140,7 +144,7 @@ class FilmeController extends Controller
                 : $omdbService->emptyRatings();
 
             return view('filmes.show_tmdb', compact(
-                'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings', 'sagaBanner'
+                'filme', 'tmdbData', 'director', 'genres', 'posterUrl', 'posterHdUrl', 'backdropUrl', 'backdropOriginalUrl', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings', 'sagaBanner'
             ));
         }
     }
@@ -259,7 +263,9 @@ class FilmeController extends Controller
             'director' => $director,
             'genres' => $genres,
             'posterUrl' => $posterUrl,
+            'posterHdUrl' => $posterHdUrl,
             'backdropUrl' => $backdropUrl,
+            'backdropOriginalUrl' => $backdropOriginalUrl,
             'tmdbRating' => $tmdbRating,
         ] = $this->tmdbMovieMapper->mapDetails($tmdbData);
 
@@ -323,7 +329,7 @@ class FilmeController extends Controller
         $sagaBanner = $this->resolveSagaBanner($tmdbData, $sagaCatalog, $sagaJourney);
 
         return view('filmes.show_tmdb', compact(
-            'tmdbData', 'director', 'genres', 'posterUrl', 'backdropUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings', 'sagaBanner'
+            'tmdbData', 'director', 'genres', 'posterUrl', 'posterHdUrl', 'backdropUrl', 'backdropOriginalUrl', 'filme', 'tmdb_id', 'similarMovies', 'directorMovies', 'tmdbRating', 'colorThemeData', 'userColecoes', 'filmeColecaoIds', 'watchProviders', 'trailer', 'cast', 'movieAffinity', 'externalRatings', 'sagaBanner'
         ));
     }
 
@@ -529,6 +535,7 @@ class FilmeController extends Controller
 
         $posterPath = $request->input('poster_path');
         $fullUrl = $this->tmdb->getImageUrl($posterPath, 'w500');
+        $hdUrl = $this->tmdb->getImageUrl($posterPath, 'w780') ?? $fullUrl;
 
         $filme->poster = $fullUrl;
         $filme->save();
@@ -539,7 +546,7 @@ class FilmeController extends Controller
 
         return response()->json([
             'success' => true,
-            'new_url' => $fullUrl,
+            'new_url' => $hdUrl,
             'theme' => $theme,
         ]);
     }
@@ -554,6 +561,7 @@ class FilmeController extends Controller
 
         $backdropPath = $request->input('backdrop_path');
         $fullUrl = $this->tmdb->getImageUrl($backdropPath, 'w1280');
+        $originalUrl = $this->tmdb->getImageUrl($backdropPath, 'original') ?? $fullUrl;
 
         $filme->poster_banner = $fullUrl;
         $filme->save();
@@ -562,7 +570,7 @@ class FilmeController extends Controller
 
         return response()->json([
             'success' => true,
-            'new_url' => $fullUrl,
+            'new_url' => $originalUrl,
             'theme' => $theme,
         ]);
     }

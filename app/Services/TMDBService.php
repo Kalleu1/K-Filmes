@@ -189,7 +189,7 @@ class TMDBService
 
     public function getMoviePosters(int $tmdbId)
     {
-        $key = "tmdb:v3:movie:{$tmdbId}:posters";
+        $key = "tmdb:v4:movie:{$tmdbId}:posters";
 
         return $this->remember($key, 10080, function () use ($tmdbId) {
             $response = $this->get("movie/{$tmdbId}/images");
@@ -200,7 +200,7 @@ class TMDBService
             $posters = collect($response['posters'])->map(function ($item) {
                 return [
                     'poster_path' => $item['file_path'],
-                    'preview_url' => $this->getImageUrl($item['file_path'], 'w500'),
+                    'preview_url' => $this->getImageUrl($item['file_path'], 'w780'),
                     'language' => $item['iso_639_1'] ?? null,
                     'vote_average' => $item['vote_average'] ?? 0,
                     'vote_count' => $item['vote_count'] ?? 0,
@@ -243,7 +243,7 @@ class TMDBService
 
     public function getMovieBackdrops(int $tmdbId)
     {
-        $key = "tmdb:v3:movie:{$tmdbId}:backdrops";
+        $key = "tmdb:v4:movie:{$tmdbId}:backdrops";
 
         return $this->remember($key, 10080, function () use ($tmdbId) {
             $response = $this->get("movie/{$tmdbId}/images");
@@ -254,7 +254,7 @@ class TMDBService
             $backdrops = collect($response['backdrops'])->map(function ($item) {
                 return [
                     'file_path' => $item['file_path'],
-                    'preview_url' => $this->getImageUrl($item['file_path'], 'w780'),
+                    'preview_url' => $this->getImageUrl($item['file_path'], 'w1280'),
                     'language' => $item['iso_639_1'] ?? null,
                     'vote_average' => $item['vote_average'] ?? 0,
                     'vote_count' => $item['vote_count'] ?? 0,
@@ -314,6 +314,7 @@ class TMDBService
                     return [
                         'file_path' => $filePath,
                         'preview_url' => $this->getImageUrl($filePath, $size),
+                        'hd_url' => $this->getImageUrl($filePath, 'original'),
                         'language' => isset($item['iso_639_1']) ? strtolower((string) $item['iso_639_1']) : null,
                         'width' => $item['width'] ?? null,
                         'height' => $item['height'] ?? null,
@@ -746,8 +747,8 @@ class TMDBService
         $desktop_path = $backdrop_path ?? $poster_path;
 
         return (object) [
-            'mobile_url' => $this->getImageUrl($mobile_path, 'w500'),
-            'desktop_url' => $this->getImageUrl($desktop_path, 'w1280'),
+            'mobile_url' => $this->getImageUrl($mobile_path, 'w780'),
+            'desktop_url' => $this->getImageUrl($desktop_path, 'original'),
             'mobile_path' => $mobile_path,
             'desktop_path' => $desktop_path,
         ];

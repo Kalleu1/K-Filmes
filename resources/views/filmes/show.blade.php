@@ -19,7 +19,7 @@
 
         {{-- HERO — O FILME --}}
         <section class="movie-hero"
-            style="background-image: url('{{ $filme->poster_banner ? $filme->poster_banner_url : ($backdropUrl ?? '') }}');">
+            style="background-image: url('{{ $filme->poster_banner ? $filme->poster_banner_hd_url : ($backdropOriginalUrl ?? $backdropUrl ?? '') }}');">
 
 
         
@@ -31,7 +31,7 @@
                     <div class="hero-poster-wrapper">
                         <div class="hero-poster-media">
                             <img
-                                src="{{ $filme->poster ? $filme->poster_url : ($posterUrl ?? asset('imgs/poster-placeholder.svg')) }}"
+                                src="{{ $filme->poster ? $filme->poster_hd_url : ($posterHdUrl ?? $posterUrl ?? asset('imgs/poster-placeholder.svg')) }}"
                                 alt="Poster de {{ $filme->nome }}"
                                 class="hero-poster">
 

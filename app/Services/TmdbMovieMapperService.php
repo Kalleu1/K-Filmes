@@ -17,7 +17,9 @@ class TmdbMovieMapperService
             'director' => $director,
             'genres' => $genres,
             'posterUrl' => $this->tmdb->getImageUrl($tmdbData['poster_path'] ?? null, 'w500'),
+            'posterHdUrl' => $this->tmdb->getImageUrl($tmdbData['poster_path'] ?? null, 'w780'),
             'backdropUrl' => $this->tmdb->getImageUrl($tmdbData['backdrop_path'] ?? null, 'w1280'),
+            'backdropOriginalUrl' => $this->tmdb->getImageUrl($tmdbData['backdrop_path'] ?? null, 'original'),
             'tmdbRating' => isset($tmdbData['vote_average']) ? round($tmdbData['vote_average'], 1) : null,
         ];
     }

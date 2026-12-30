@@ -84,6 +84,11 @@ class Filme extends Model
         return asset('storage/posters_banners/' . ltrim($val, '/'));
     }
 
+    public function getPosterBannerHdUrlAttribute(): ?string
+    {
+        return $this->rewriteTmdbImageSize($this->poster_banner_url, 'original');
+    }
+
     // Buscar Poster
     public function getPosterUrlAttribute()
     {
@@ -114,6 +119,24 @@ class Filme extends Model
         }
 
         return asset('storage/posters/' . ltrim($val, '/'));
+    }
+
+    public function getPosterHdUrlAttribute(): ?string
+    {
+        return $this->rewriteTmdbImageSize($this->poster_url, 'w780');
+    }
+
+    private function rewriteTmdbImageSize(?string $url, string $targetSize): ?string
+    {
+        if (empty($url)) {
+            return null;
+        }
+
+        return preg_replace(
+            '#^https?://image\.tmdb\.org/t/p/[^/]+/#',
+            "https://image.tmdb.org/t/p/{$targetSize}/",
+            $url
+        ) ?? $url;
     }
 
     

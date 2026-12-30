@@ -42,7 +42,7 @@
                             @endif
                         @endif
 
-                        <img src="{{ ($filme && $filme->poster) ? $filme->poster_url : ($posterUrl ?? asset('imgs/poster-placeholder.svg')) }}" 
+                        <img src="{{ ($filme && $filme->poster) ? $filme->poster_hd_url : ($posterHdUrl ?? $posterUrl ?? asset('imgs/poster-placeholder.svg')) }}" 
                             alt="Poster de {{ $tmdbData['title'] ?? 'Sem título' }}" 
                             class="tmdb-movie-poster">
 

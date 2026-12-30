@@ -22,7 +22,7 @@
 >
     <section class="collection-hero {{ $heroFilme ? 'collection-hero--image' : '' }} {{ !empty($collectionColors) ? 'collection-hero--tinted' : '' }}"
         @if($heroFilme)
-            style="--collection-backdrop: url('{{ $heroFilme->poster_banner_url ?: $heroFilme->poster_url }}')"
+            style="--collection-backdrop: url('{{ $heroFilme->poster_banner_hd_url ?: $heroFilme->poster_hd_url }}')"
         @endif>
         <div class="collections-container collection-hero__content">
             <a href="{{ route('colecoes.index') }}" class="collection-back-link">

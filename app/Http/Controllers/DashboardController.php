@@ -50,8 +50,8 @@ class DashboardController extends Controller
         if ($heroFilme) {
             $dashboardTheme = $paletteService->ensureSynced($heroFilme);
 
-            $posterUrl = $heroFilme->poster_url;
-            $backdropUrl = $heroFilme->poster_banner_url;
+            $posterUrl = $heroFilme->poster_hd_url ?? $heroFilme->poster_url;
+            $backdropUrl = $heroFilme->poster_banner_hd_url ?? $heroFilme->poster_banner_url;
 
             if ($posterUrl && $backdropUrl) {
                 $heroBackdrop = (object) [
@@ -70,7 +70,7 @@ class DashboardController extends Controller
             if ($heroFilme->tmdb_id) {
                 try {
                     $logos = $tmdb->getMovieLogos((int) $heroFilme->tmdb_id);
-                    $heroLogoUrl = $logos[0]['preview_url'] ?? null;
+                    $heroLogoUrl = $logos[0]['hd_url'] ?? $logos[0]['preview_url'] ?? null;
                 } catch (\Throwable $e) {
                     $heroLogoUrl = null;
                 }

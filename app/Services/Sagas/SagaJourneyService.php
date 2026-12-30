@@ -205,8 +205,8 @@ class SagaJourneyService
         $collectionId = (int) $collection['id'];
         $target = $catalog->resolveRouteTargetForCollection($collectionId);
         $featured = ! empty($target['featured']) ? $catalog->findFeaturedByCollectionId($collectionId) : null;
-        $backdropUrl = $this->tmdb->getImageUrl($collection['backdrop_path'] ?? null, 'w780')
-            ?? $this->tmdb->getImageUrl($collection['poster_path'] ?? null, 'w342');
+        $backdropUrl = $this->tmdb->getImageUrl($collection['backdrop_path'] ?? null, 'w1280')
+            ?? $this->tmdb->getImageUrl($collection['poster_path'] ?? null, 'w780');
 
         $ctaLabel = $watchedCount === 0
             ? 'Iniciar Jornada'

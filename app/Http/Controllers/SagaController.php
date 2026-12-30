@@ -370,7 +370,7 @@ class SagaController extends Controller
                 ?? ($parts[0]['backdrop_path'] ?? ($parts[0]['poster_path'] ?? null)));
 
         return $path
-            ? $this->tmdb->getImageUrl($path, 'w1280')
+            ? $this->tmdb->getImageUrl($path, 'original')
             : asset('imgs/poster-placeholder.svg');
     }
 
@@ -441,7 +441,7 @@ class SagaController extends Controller
         try {
             $logos = $this->tmdb->getMovieLogos($targetMovieId);
 
-            return $logos[0]['preview_url'] ?? null;
+            return $logos[0]['hd_url'] ?? $logos[0]['preview_url'] ?? null;
         } catch (\Throwable $e) {
             return null;
         }
