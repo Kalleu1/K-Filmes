@@ -45,7 +45,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: rgba(255,255,255,0.05);
+  background: var(--surface-1, #141418);
 }
 
 .poster-container img {
@@ -131,8 +131,8 @@
 }
 
 .filters input {
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-1, #141418);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
   padding: 0.75rem 1.2rem;
   border-radius: 25px;
   color: var(--color-text-main);
@@ -140,7 +140,7 @@
   text-align: center;
   outline: none;
   font-size: 0.9rem;
-  transition: all 0.3s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .filters input::placeholder {
@@ -149,8 +149,8 @@
 
 .filters input:focus {
   border: 1px solid var(--color-primary);
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 15px rgba(var(--color-primary-rgb), 0.2);
+  background: var(--surface-2, #1c1c23);
+  box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.14);
 }
 
 .filters input:hover {
@@ -168,24 +168,22 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.2rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 25px;
+  padding: 0.65rem 1.15rem;
+  background: var(--surface-2, #1c1c23);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 999px;
   color: var(--color-text-main);
   cursor: pointer;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   font-size: 0.9rem;
   font-family: inherit;
 }
 
 .filme-dia-page .filter-btn:hover,
 .filme-dia-page .filter-btn.active {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: var(--color-primary);
-  box-shadow: 0 0 15px rgba(var(--color-primary-rgb), 0.2);
+  background: var(--surface-3, #252530);
+  border-color: rgba(var(--color-primary-rgb), 0.55);
+  color: var(--color-primary);
 }
 
 .filme-dia-page .filter-arrow {
@@ -205,14 +203,12 @@
   transform: translateX(-50%) translateY(10px);
   opacity: 0;
   visibility: hidden;
-  background: rgba(20, 20, 25, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-2, #1c1c23);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
   border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
   z-index: 100;
   min-width: 180px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
 }
 
@@ -284,8 +280,8 @@
   align-items: center;
   gap: 0.45rem;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-2, #1c1c23);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
   color: var(--color-text-secondary);
   padding: 0.5rem 1rem;
   border-radius: 999px;
@@ -294,12 +290,13 @@
 }
 
 .fonte label:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--surface-3, #252530);
+  border-color: rgba(var(--color-primary-rgb), 0.45);
   color: var(--color-text-main);
 }
 
 .fonte label:has(input:checked) {
-  background: rgba(var(--color-primary-rgb), 0.16);
+  background: rgba(var(--color-primary-rgb), 0.14);
   border-color: var(--color-primary);
   color: var(--color-primary);
   font-weight: 600;

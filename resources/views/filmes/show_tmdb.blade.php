@@ -27,6 +27,21 @@
                 {{-- Poster e informações principais --}}
                 <div class="tmdb-movie-hero">
                     <div class="tmdb-movie-poster-container" style="position: relative;">
+                        @if($filme)
+                            @if($filme->assistido)
+                                <span class="library-status-badge library-status-badge--watched" title="Assistido">
+                                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                    @if($filme->nota !== null)
+                                        <span>{{ number_format($filme->nota, 1) }}</span>
+                                    @endif
+                                </span>
+                            @else
+                                <span class="library-status-badge library-status-badge--saved" title="Na sua biblioteca">
+                                    <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+                                </span>
+                            @endif
+                        @endif
+
                         <img src="{{ ($filme && $filme->poster) ? $filme->poster_url : ($posterUrl ?? asset('imgs/poster-placeholder.svg')) }}" 
                             alt="Poster de {{ $tmdbData['title'] ?? 'Sem título' }}" 
                             class="tmdb-movie-poster">
@@ -47,38 +62,54 @@
 
 
                     <div class="tmdb-movie-info">
-                        @if($filme)
-                            <p class="tmdb-status-eyebrow">
-                                <span class="tmdb-status-dot" aria-hidden="true"></span>
-                                Na sua biblioteca
-                            </p>
-                        @endif
+                        <div class="tmdb-title-row">
+                            <h1 class="tmdb-movie-title">{{ $tmdbData['title'] ?? 'Sem título' }}</h1>
 
-                        <h1 class="tmdb-movie-title">{{ $tmdbData['title'] ?? 'Sem título' }}</h1>
-                        
-                        @if(!empty($tmdbData['tagline']))
-                            <p class="tmdb-movie-tagline">"{{ $tmdbData['tagline'] }}"</p>
-                        @endif
-
-                        <div class="tmdb-movie-meta">
-                            <div class="tmdb-meta-item">
-                                <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-film"></i></span>
-                                <span>{{ $director ?? 'Diretor desconhecido' }}</span>
-                            </div>
-                            <div class="tmdb-meta-item">
-                                <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-calendar"></i></span>
-                                <span>{{ !empty($tmdbData['release_date']) ? date('Y', strtotime($tmdbData['release_date'])) : 'Ano desconhecido' }}</span>
-                            </div>
-                            <div class="tmdb-meta-item">
-                                <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
-                                <span>{{ !empty($tmdbData['runtime']) ? $tmdbData['runtime'] . ' min' : 'Duração desconhecida' }}</span>
-                            </div>
-                            @if(!empty($genres))
-                                <div class="tmdb-meta-item">
-                                    <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-masks-theater"></i></span>
-                                    <span>{{ $genres }}</span>
+                            @if(!empty($movieAffinity))
+                                <div class="tmdb-affinity-badge-wrap">
+                                    <button
+                                        type="button"
+                                        class="tmdb-affinity-badge {{ ($movieAffinity['level'] ?? '') === 'high' ? 'tmdb-affinity-badge--high' : '' }}"
+                                        aria-label="Recomendado para você"
+                                        aria-describedby="affinity-tooltip"
+                                    >
+                                        <i class="fa-solid fa-thumbs-up" aria-hidden="true"></i>
+                                    </button>
+                                    <div id="affinity-tooltip" role="tooltip" class="tmdb-affinity-tooltip">
+                                        <strong class="tmdb-affinity-tooltip__title">{{ $movieAffinity['headline'] }}</strong>
+                                        @if(!empty($movieAffinity['reasons']))
+                                            <ul class="tmdb-affinity-reasons">
+                                                @foreach($movieAffinity['reasons'] as $reason)
+                                                    <li>{{ $reason }}</li>
+                                                @endforeach
+                                            </ul>
+                                        @endif
+                                    </div>
                                 </div>
                             @endif
+                        </div>
+
+                        <div class="tmdb-movie-meta">
+                            <div class="tmdb-meta-items">
+                                <div class="tmdb-meta-item">
+                                    <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-film"></i></span>
+                                    <span>{{ $director ?? 'Diretor desconhecido' }}</span>
+                                </div>
+                                <div class="tmdb-meta-item">
+                                    <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-calendar"></i></span>
+                                    <span>{{ !empty($tmdbData['release_date']) ? date('Y', strtotime($tmdbData['release_date'])) : 'Ano desconhecido' }}</span>
+                                </div>
+                                <div class="tmdb-meta-item">
+                                    <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></span>
+                                    <span>{{ !empty($tmdbData['runtime']) ? $tmdbData['runtime'] . ' min' : 'Duração desconhecida' }}</span>
+                                </div>
+                                @if(!empty($genres))
+                                    <div class="tmdb-meta-item tmdb-meta-item--genres">
+                                        <span class="tmdb-meta-icon" aria-hidden="true"><i class="fa-solid fa-masks-theater"></i></span>
+                                        <span>{{ $genres }}</span>
+                                    </div>
+                                @endif
+                            </div>
 
                             {{-- Avaliações externas (IMDb e Rotten Tomatoes) --}}
                             @if(!empty($externalRatings['imdb']) || !empty($externalRatings['rotten_tomatoes']))
@@ -134,19 +165,10 @@
                         </div>
 
 
-                        @if(!empty($movieAffinity))
-                            <div class="tmdb-affinity-card {{ ($movieAffinity['level'] ?? '') === 'high' ? 'tmdb-affinity-card--high' : '' }}">
-                                <div class="tmdb-affinity-header">
-                                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-                                    <span>{{ $movieAffinity['headline'] }}</span>
-                                </div>
-                                @if(!empty($movieAffinity['reasons']))
-                                    <ul class="tmdb-affinity-reasons">
-                                        @foreach($movieAffinity['reasons'] as $reason)
-                                            <li>{{ $reason }}</li>
-                                        @endforeach
-                                    </ul>
-                                @endif
+                        {{-- Sinopse (no desktop preenche o hero; no mobile vai abaixo das ações via CSS order) --}}
+                        @if(!empty($tmdbData['overview']))
+                            <div class="tmdb-hero-overview">
+                                <p class="tmdb-overview-text">{{ $tmdbData['overview'] }}</p>
                             </div>
                         @endif
 
@@ -201,7 +223,7 @@
                     
                 </div>
 
-                {{-- Sinopse --}}
+                {{-- Sinopse (mobile: fora do hero, como antes) --}}
                 @if(!empty($tmdbData['overview']))
                     <div class="tmdb-movie-overview">
                         <h2 class="section-title">Sinopse</h2>
@@ -254,22 +276,30 @@
                 @if(!empty($cast))
                     <section class="tmdb-cast-section">
                         <h2 class="section-title">Elenco principal</h2>
-                        <div class="tmdb-cast-list">
-                            @foreach($cast as $member)
-                                <article class="tmdb-cast-card">
-                                    @if(!empty($member['profile_url']))
-                                        <img src="{{ $member['profile_url'] }}" alt="{{ $member['name'] }}" class="tmdb-cast-avatar" loading="lazy" decoding="async">
-                                    @else
-                                        <div class="tmdb-cast-avatar tmdb-cast-avatar--fallback" aria-hidden="true">
-                                            {{ mb_strtoupper(mb_substr($member['name'], 0, 1)) }}
-                                        </div>
-                                    @endif
-                                    <strong class="tmdb-cast-name" title="{{ $member['name'] }}">{{ $member['name'] }}</strong>
-                                    @if(!empty($member['character']))
-                                        <span class="tmdb-cast-character" title="{{ $member['character'] }}">{{ $member['character'] }}</span>
-                                    @endif
-                                </article>
-                            @endforeach
+                        <div class="tmdb-cast-carousel-wrapper">
+                            <button type="button" class="tmdb-cast-nav prev is-hidden" aria-label="Elenco anterior">
+                                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                            </button>
+                            <div class="tmdb-cast-list">
+                                @foreach($cast as $member)
+                                    <article class="tmdb-cast-card">
+                                        @if(!empty($member['profile_url']))
+                                            <img src="{{ $member['profile_url'] }}" alt="{{ $member['name'] }}" class="tmdb-cast-avatar" loading="lazy" decoding="async">
+                                        @else
+                                            <div class="tmdb-cast-avatar tmdb-cast-avatar--fallback" aria-hidden="true">
+                                                {{ mb_strtoupper(mb_substr($member['name'], 0, 1)) }}
+                                            </div>
+                                        @endif
+                                        <strong class="tmdb-cast-name" title="{{ $member['name'] }}">{{ $member['name'] }}</strong>
+                                        @if(!empty($member['character']))
+                                            <span class="tmdb-cast-character" title="{{ $member['character'] }}">{{ $member['character'] }}</span>
+                                        @endif
+                                    </article>
+                                @endforeach
+                            </div>
+                            <button type="button" class="tmdb-cast-nav next" aria-label="Próximo elenco">
+                                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                            </button>
                         </div>
                     </section>
                 @endif

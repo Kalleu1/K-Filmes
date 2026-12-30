@@ -42,27 +42,27 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.6rem 1.05rem;
+    padding: 0.55rem 1rem;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--surface-2, #1c1c23);
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
     color: var(--color-text-main);
     font-size: var(--text-sm);
     font-weight: var(--weight-semibold);
     text-decoration: none;
     cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .discover-action-btn:hover {
-    background: rgba(var(--color-primary-rgb), 0.12);
-    border-color: rgba(var(--color-primary-rgb), 0.5);
+    background: var(--surface-3, #252530);
+    border-color: rgba(var(--color-primary-rgb), 0.55);
     color: var(--color-primary);
     transform: translateY(-1px);
 }
 
 .discover-action-btn.active {
-    background: rgba(var(--color-primary-rgb), 0.18);
+    background: rgba(var(--color-primary-rgb), 0.14);
     border-color: var(--color-primary);
     color: var(--color-primary);
 }
@@ -93,47 +93,40 @@
 
 /* Discover Providers & Genres Section (Filters) */
 .discover-providers {
-    margin-bottom: 1.25rem;
-    background: var(--bg-section);
-    border: 1px solid var(--bg-divider);
-    border-radius: 16px;
-    padding: 1.25rem 1.5rem;
-    backdrop-filter: blur(10px);
+    margin-bottom: 1.5rem;
+    padding: 0;
 }
 
 .providers-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.65rem;
+    gap: 0.35rem 1.25rem;
 }
 
 .provider-pill {
-    background: rgba(var(--color-primary-rgb), 0.07);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.2);
-    color: var(--color-text-main);
-    padding: 0.5rem 1.1rem;
-    border-radius: 30px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--color-text-secondary);
+    padding: 0.35rem 0.15rem;
+    border-radius: 0;
     font-size: var(--text-sm);
     text-decoration: none;
-    transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    transition: color 0.2s ease, border-color 0.2s ease;
     font-weight: var(--weight-semibold);
     white-space: nowrap;
 }
 
 .provider-pill:hover {
-    background: rgba(var(--color-primary-rgb), 0.18);
-    border-color: var(--color-primary);
+    background: transparent;
+    border-bottom-color: var(--color-primary);
     color: var(--color-primary);
-    transform: translateY(-2px);
+    transform: none;
 }
 
 .discover-genres {
     margin-bottom: 2.75rem;
-    background: var(--bg-section);
-    border: 1px solid var(--bg-divider);
-    border-radius: 16px;
-    padding: 1.35rem 1.5rem;
-    backdrop-filter: blur(10px);
+    padding: 0;
 }
 
 .genres-title {
@@ -152,12 +145,8 @@
 
 /* Faixa compacta de Portais Mundos & Sagas */
 .discover-sagas-strip {
-    margin-bottom: 2.5rem;
-    background: var(--bg-section);
-    border: 1px solid var(--bg-divider);
-    border-radius: 16px;
-    padding: 1.3rem 1.5rem;
-    backdrop-filter: blur(10px);
+    margin-bottom: 2.75rem;
+    padding: 0;
 }
 
 .discover-sagas-header {
@@ -220,8 +209,8 @@
 }
 
 .discover-saga-pill-card--hub {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.16);
+    background: var(--surface-1);
+    border-color: var(--border-subtle);
 }
 
 .discover-saga-pill-card--hub:hover {
@@ -255,53 +244,48 @@
 .genres-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.35rem 1.25rem;
 }
 
 .genre-pill {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
     color: var(--color-text-secondary);
-    padding: 0.55rem 1.25rem;
-    border-radius: 30px;
+    padding: 0.35rem 0.15rem;
+    border-radius: 0;
     font-size: var(--text-sm);
     text-decoration: none;
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    transition: color 0.2s ease, border-color 0.2s ease;
     font-weight: var(--weight-medium);
     letter-spacing: 0.02em;
 }
 
 .genre-pill:hover {
-    background: rgba(var(--color-primary-rgb), 0.08);
-    border-color: var(--color-primary);
-    color: var(--color-text-main);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(var(--color-primary-rgb), 0.15);
+    background: transparent;
+    border-bottom-color: var(--color-primary);
+    color: var(--color-primary);
+    transform: none;
 }
 
-/* Discover Sections (Alternating Depth) */
+/* Discover Sections (Open Canvas, Dashboard-style) */
 .discover-content-wrapper {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 2.25rem;
 }
 
 .discover-section {
-    padding: 2.5rem;
-    border-radius: 20px;
-    transition: background-color 0.3s ease;
-    border: 1px solid transparent;
+    padding: 0.75rem 0;
+    border-radius: 0;
+    background: transparent;
+    border: none;
 }
 
-/* Alternate background to create depth */
-.discover-section:nth-child(odd) {
-    background: var(--bg-section);
-    border: 1px solid var(--bg-divider);
-}
-
+.discover-section:nth-child(odd),
 .discover-section:nth-child(even) {
-    background: var(--bg-section-soft);
-    border: 1px solid rgba(255, 255, 255, 0.02);
+    background: transparent;
+    border: none;
 }
 
 /* Collection Header Styling */
@@ -349,24 +333,23 @@
 .collection-view-all {
     font-size: var(--text-sm);
     color: var(--color-text-secondary);
-    opacity: 0.8;
+    opacity: 0.9;
     text-decoration: none;
     font-weight: var(--weight-semibold);
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
-    padding: 0.4rem 0.8rem;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: color 0.2s ease;
+    padding: 0.25rem 0;
+    border-radius: 0;
+    background: transparent;
+    border: none;
 }
 
 .collection-view-all:hover {
     color: var(--color-primary);
     opacity: 1;
-    border-color: rgba(var(--color-primary-rgb), 0.2);
-    background: rgba(var(--color-primary-rgb), 0.04);
+    background: transparent;
 }
 
 .collection-view-all i {
@@ -410,17 +393,16 @@
 
 /* Card overrides for Discover */
 .discover-page .filme-card {
-    transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s ease, border-color 0.3s ease !important;
+    transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s ease !important;
     position: relative;
     border-radius: 12px;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.04);
+    background: transparent;
+    border: none;
 }
 
 .discover-page .filme-card:hover {
     transform: translateY(-6px) scale(1.025);
-    border-color: rgba(var(--color-primary-rgb), 0.25);
     box-shadow: 0 10px 25px rgba(var(--color-primary-rgb), 0.12) !important;
 }
 
@@ -455,8 +437,8 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    background: rgba(12, 12, 14, 0.9);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-2, #1c1c23);
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
     color: #ffffff;
     width: 42px;
     height: 42px;
@@ -564,17 +546,16 @@
    ========================================== */
 
 .collection-page-header {
-    background: var(--bg-section);
-    border: 1px solid var(--bg-divider);
-    border-radius: 16px;
-    padding: 2.25rem;
-    margin-bottom: 3rem;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0 0 1rem;
+    margin-bottom: 2.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 1.5rem;
-    backdrop-filter: blur(10px);
     animation: fadeInUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
 
@@ -593,8 +574,8 @@
 }
 
 .discover-sort-select {
-    background: rgba(16, 17, 22, 0.9);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: var(--surface-2, #1c1c23);
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
     color: var(--color-text-main);
     padding: 0.6rem 0.95rem;
     border-radius: 999px;
@@ -697,12 +678,12 @@
     }
 
     .discover-providers {
-        padding: 1rem 1.1rem;
-        margin-bottom: 1rem;
+        padding: 0;
+        margin-bottom: 1.25rem;
     }
 
     .discover-genres {
-        padding: 1rem 1.1rem;
+        padding: 0;
         margin-bottom: 2rem;
     }
 
@@ -730,12 +711,12 @@
     }
 
     .discover-section {
-        padding: 1.35rem;
-        border-radius: 16px;
+        padding: 0.5rem 0;
+        border-radius: 0;
     }
 
     .discover-sagas-strip {
-        padding: 1.05rem;
+        padding: 0;
         margin-bottom: 1.75rem;
     }
 
@@ -778,11 +759,11 @@
     }
 
     .collection-page-header {
-        padding: 1.35rem;
+        padding: 0 0 0.75rem;
         flex-direction: column;
         align-items: stretch;
         gap: 1rem;
-        margin-bottom: 2rem;
+        margin-bottom: 1.75rem;
     }
 
     .collection-page-header-main {

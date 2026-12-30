@@ -100,7 +100,8 @@
   align-items: center;
   max-width: 800px;
   margin: 0 auto;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-1, #141418);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
   border-radius: 50px;
   overflow: hidden;
   /* garante que o botão "fique dentro" */
@@ -122,10 +123,8 @@
 
 .search-input:focus {
   outline: none;
-  border: 0.5px solid;
-  border-color: var(--color-primary);
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.1);
+  background: transparent;
+  box-shadow: none;
 }
 
 .search-input::placeholder {
@@ -168,23 +167,21 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.2rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 25px;
+  padding: 0.65rem 1.15rem;
+  background: var(--surface-2, #1c1c23);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 999px;
   color: var(--color-text-main);
   cursor: pointer;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   font-size: 0.9rem;
   font-family: inherit;
 }
 
 .library-page .filter-btn:hover,
 .library-page .filter-btn.active {
-  background: rgba(var(--color-primary-rgb), 0.1);
-  border-color: var(--color-primary);
+  background: var(--surface-3, #252530);
+  border-color: rgba(var(--color-primary-rgb), 0.55);
   color: var(--color-primary);
 }
 
@@ -205,14 +202,12 @@
   top: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%) translateY(-10px);
-  background: rgba(20, 20, 25, 0.96);
+  background: var(--surface-2, #1c1c23);
   border-radius: 16px;
   padding: 0.6rem;
   min-width: 220px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
   z-index: 200;
   opacity: 0;
   visibility: hidden;
@@ -281,27 +276,27 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.2rem;
-  background: rgba(220, 38, 127, 0.1);
-  border: 1px solid rgba(220, 38, 127, 0.3);
-  border-radius: 25px;
-  color: #ff4d4d;
+  padding: 0.65rem 1.15rem;
+  background: var(--surface-2, #1c1c23);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 999px;
+  color: #fca5a5;
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 500;
-  transition: all 0.3s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .clear-filters:hover {
-  background: rgba(220, 38, 127, 0.2);
-  border-color: #ff4d4d;
-  color: #ff4d4d;
+  background: rgba(239, 68, 68, 0.16);
+  border-color: #ef4444;
+  color: #fca5a5;
   text-decoration: none;
 }
 
 .library-page .filter-btn.has-value {
   background: rgba(var(--color-primary-rgb), 0.14);
-  border-color: rgba(var(--color-primary-rgb), 0.55);
+  border-color: var(--color-primary);
   color: var(--color-primary);
 }
 
@@ -320,19 +315,19 @@
   gap: 0.45rem;
   padding: 0.4rem 0.85rem;
   border-radius: 999px;
-  border: 1px solid rgba(var(--color-primary-rgb), 0.35);
-  background: rgba(var(--color-primary-rgb), 0.08);
+  border: 1px solid transparent;
+  background: rgba(var(--color-primary-rgb), 0.1);
   color: var(--color-text-main);
   font-size: 0.82rem;
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .library-page .filter-chip:hover {
   background: rgba(var(--color-primary-rgb), 0.18);
-  border-color: var(--color-primary);
+  border-color: transparent;
   transform: translateY(-1px);
 }
 
@@ -370,17 +365,17 @@
 }
 
 .btn-clear {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--surface-2, #1c1c23);
   color: var(--color-text-main);
-  border: 2px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
 }
 
 .btn-clear:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.4);
-  color: var(--color-text-main);
+  background: var(--surface-3, #252530);
+  border-color: rgba(var(--color-primary-rgb), 0.55);
+  color: var(--color-primary);
   text-decoration: none;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 /* ===== RESULTADOS ===== */

@@ -87,9 +87,15 @@
 
 .collections-action--secondary {
   width: 100%;
-  border-color: rgba(255, 255, 255, .15);
-  color: #ddd;
-  background: rgba(255, 255, 255, .06);
+  border-color: var(--border-subtle, rgba(255, 255, 255, 0.08));
+  color: var(--color-text-main);
+  background: var(--surface-2, #1c1c23);
+}
+
+.collections-action--secondary:hover {
+  background: var(--surface-3, #252530);
+  border-color: rgba(var(--color-primary-rgb), 0.55);
+  color: var(--color-primary);
 }
 
 .collections-gallery {
@@ -351,9 +357,9 @@
 }
 
 .collection-panel {
-  padding: 1.35rem;
-  border-top: 1px solid rgba(var(--color-primary-rgb), .5);
-  background: rgba(255, 255, 255, .035);
+  padding: 1.25rem 0 0;
+  border-top: 1px solid rgba(var(--color-primary-rgb), .35);
+  background: transparent;
 }
 
 .collection-panel h2 {

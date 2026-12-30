@@ -72,8 +72,8 @@
 .tmdb-movie-hero {
     display: grid;
     grid-template-columns: var(--poster-hero-desktop) minmax(0, 1fr);
-    align-items: start;
-    gap: 32px;
+    align-items: stretch;
+    gap: 36px;
 
     background:
         linear-gradient(
@@ -116,15 +116,26 @@
 .tmdb-movie-info {
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
+    min-height: 100%;
+    gap: 1.1rem;
 }
 
 /* Título */
+
+.tmdb-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    margin: 0 0 8px;
+}
 
 .tmdb-movie-title {
     font-size: var(--text-3xl);
     font-weight: var(--weight-extrabold);
     color: var(--color-primary);
-    margin: 0 0 8px;
+    margin: 0;
     line-height: var(--leading-tight);
     letter-spacing: -0.02em;
 }
@@ -143,19 +154,36 @@
 .tmdb-movie-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 24px;
-    padding: 16px 0;
-    margin-bottom: 24px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding: 8px 0;
+    margin: 0;
+    border-top: none;
+    border-bottom: none;
+}
 
-    border-top: 1px solid rgba(255,255,255,0.06);
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+.tmdb-meta-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    flex: 0 0 auto;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .tmdb-meta-item {
     display: flex;
     flex-direction: column;
+    align-items: center;
+    text-align: center;
     gap: 4px;
     font-size: var(--text-sm);
+}
+
+.tmdb-meta-item--genres {
+    max-width: 100%;
 }
 
 .tmdb-meta-icon {
@@ -170,30 +198,31 @@
 /* AVALIAÇÕES EXTERNAS (IMDb & ROTTEN TOMATOES) */
 
 .tmdb-movie-details-page .tmdb-external-ratings {
-    margin-left: auto;
+    margin-left: 0;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 14px;
 }
 
 .tmdb-movie-details-page .external-rating-pill {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 12px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 4px 2px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
     text-decoration: none;
     color: inherit;
-    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .tmdb-movie-details-page a.external-rating-pill:hover {
-    transform: translateY(-2px);
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(245, 197, 24, 0.55);
+    transform: translateY(-1px);
+    background: transparent;
+    opacity: 0.9;
 }
 
 .tmdb-movie-details-page .external-rating-icon--imdb {
@@ -255,7 +284,8 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 24px;
+    margin-top: auto;
+    padding-top: 8px;
 }
 
 .tmdb-movie-details-page .btn-primary,
@@ -271,43 +301,50 @@
     transition: all 0.2s ease;
 }
 
-.tmdb-movie-details-page .btn-icon {
+.tmdb-movie-details-page .btn-icon,
+.tmdb-movie-actions .back-button--icon {
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--color-text-main);
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: var(--color-text-secondary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s;
+    transition: transform 0.2s, background-color 0.2s, color 0.2s;
 }
 
-.tmdb-movie-details-page .btn-icon:hover {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    color: var(--color-button-text);
-    transform: translateY(-2px);
+.tmdb-movie-details-page .btn-icon:hover,
+.tmdb-movie-actions .back-button--icon:hover {
+    background: rgba(var(--color-primary-rgb), 0.12);
+    border-color: transparent;
+    color: var(--color-primary);
+    transform: translateY(-1px);
 }
 
 .tmdb-movie-details-page .btn-icon--danger:hover {
-    background: rgba(239, 68, 68, 0.22);
-    border-color: rgba(239, 68, 68, 0.65);
+    background: rgba(239, 68, 68, 0.16);
+    border-color: transparent;
     color: #fca5a5;
 }
 
 
 .tmdb-movie-actions .btn-watchlist {
     padding: 12px 20px;
-    background: var(--bg-section); /* neutro */
-    border: 1px solid var(--bg-divider);
+    background: var(--surface-2, #1c1c23);
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
     color: var(--color-text-main);
     border-radius: 10px;
 }
 .tmdb-movie-actions .btn-watchlist:hover {
-    background: rgba(255,255,255,0.04);
+    background: var(--surface-3, #252530);
+    border-color: rgba(var(--color-primary-rgb), 0.55);
+    color: var(--color-primary);
 }
 
 .tmdb-movie-actions .btn-watched {
@@ -362,8 +399,13 @@
     margin: 0 0 1.25rem;
 }
 
+.tmdb-hero-overview {
+    margin: 0.25rem 0;
+}
+
 .tmdb-movie-overview {
-    margin-bottom: 56px;
+    display: none;
+    margin-bottom: 40px;
 }
 
 .tmdb-overview-text {
@@ -386,10 +428,10 @@
 }
 
 .tmdb-detail-card {
-    background: #111;
-    border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 12px;
-    padding: 20px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0.5rem 0;
 }
 
 .tmdb-detail-title {
@@ -459,8 +501,44 @@
         text-align: center;
     }
 
-    .tmdb-movie-meta {
+    .tmdb-title-row {
+        order: 1;
         justify-content: center;
+    }
+
+    .tmdb-movie-meta {
+        order: 2;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .tmdb-movie-details-page .tmdb-affinity-tooltip {
+        left: 50%;
+        transform: translateX(-50%) translateY(4px);
+    }
+
+    .tmdb-movie-details-page .tmdb-affinity-badge-wrap:hover .tmdb-affinity-tooltip,
+    .tmdb-movie-details-page .tmdb-affinity-badge-wrap:focus-within .tmdb-affinity-tooltip {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .tmdb-movie-actions {
+        order: 4;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .tmdb-hero-overview {
+        display: none;
+    }
+
+    .tmdb-movie-overview {
+        display: block;
+    }
+
+    .tmdb-meta-items {
+        justify-content: center;
+        flex: 1 1 100%;
         gap: 16px;
     }
 
@@ -830,19 +908,19 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 18px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: var(--color-text-main);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--color-text-secondary);
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .tmdb-movie-actions .btn-trailer:hover {
-  background: rgba(var(--color-primary-rgb), 0.14);
-  border-color: rgba(var(--color-primary-rgb), 0.5);
+  background: rgba(var(--color-primary-rgb), 0.12);
+  border-color: transparent;
   color: var(--color-primary);
   transform: translateY(-1px);
 }
@@ -916,39 +994,95 @@
   object-fit: cover;
 }
 
+.tmdb-cast-carousel-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
 .tmdb-cast-list {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   overflow-x: auto;
-  padding-bottom: 8px;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 4px 0;
+  width: 100%;
   -webkit-overflow-scrolling: touch;
 }
 
 .tmdb-cast-list::-webkit-scrollbar {
-  height: 6px;
+  display: none;
 }
 
-.tmdb-cast-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 3px;
+.tmdb-cast-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2, #1c1c23);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  color: var(--color-text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.tmdb-cast-carousel-wrapper:hover .tmdb-cast-nav {
+  opacity: 1;
+}
+
+.tmdb-cast-nav.is-hidden {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.tmdb-cast-nav:hover {
+  background: var(--surface-3, #252530);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.tmdb-cast-nav.prev {
+  left: -12px;
+}
+
+.tmdb-cast-nav.next {
+  right: -12px;
+}
+
+@media (max-width: 767px) {
+  .tmdb-cast-nav {
+    display: none !important;
+  }
 }
 
 .tmdb-cast-card {
-  flex: 0 0 112px;
+  flex: 0 0 100px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 6px;
-  padding: 12px 8px;
+  gap: 5px;
+  padding: 6px 2px;
   border-radius: 14px;
-  background: var(--surface-2, #1c1c23);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  border: none;
 }
 
 .tmdb-cast-avatar {
-  width: 68px;
-  height: 68px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1012,50 +1146,86 @@
 }
 
 /* ======================================================
-   AFINIDADE PESSOAL COM O PERFIL
+   SELO DE RECOMENDADO + TOOLTIP DE AFINIDADE
    ====================================================== */
-.tmdb-movie-details-page .tmdb-affinity-card {
-  margin-bottom: 22px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: rgba(var(--accent-rgb, 186, 192, 202), 0.1);
-  border: 1px solid rgba(var(--accent-rgb, 186, 192, 202), 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-.tmdb-movie-details-page .tmdb-affinity-card--high {
-  background: rgba(var(--accent-rgb, 186, 192, 202), 0.15);
-  border-color: rgba(var(--accent-rgb, 186, 192, 202), 0.45);
-}
-
-.tmdb-movie-details-page .tmdb-affinity-header {
+.tmdb-movie-details-page .tmdb-affinity-badge-wrap {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.88rem;
+}
+
+.tmdb-movie-details-page .tmdb-affinity-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #34d399;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.tmdb-movie-details-page .tmdb-affinity-badge--high {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #10b981;
+  color: #6ee7b7;
+}
+
+.tmdb-movie-details-page .tmdb-affinity-badge-wrap:hover .tmdb-affinity-badge,
+.tmdb-movie-details-page .tmdb-affinity-badge:focus-visible {
+  background: rgba(16, 185, 129, 0.26);
+  border-color: #34d399;
+  transform: translateY(-1px);
+}
+
+.tmdb-movie-details-page .tmdb-affinity-tooltip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  min-width: 240px;
+  max-width: 340px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2, #1c1c23);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+
+.tmdb-movie-details-page .tmdb-affinity-badge-wrap:hover .tmdb-affinity-tooltip,
+.tmdb-movie-details-page .tmdb-affinity-badge-wrap:focus-within .tmdb-affinity-tooltip {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.tmdb-movie-details-page .tmdb-affinity-tooltip__title {
+  display: block;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--color-primary);
+  color: #34d399;
   margin-bottom: 6px;
 }
 
 .tmdb-movie-details-page .tmdb-affinity-reasons {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 16px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  font-size: 0.85rem;
+  gap: 4px;
+  font-size: 0.82rem;
   line-height: 1.4;
-  color: rgba(255, 255, 255, 0.86);
-}
-
-@media (max-width: 767px) {
-  .tmdb-movie-details-page .tmdb-affinity-card {
-    padding: 12px 14px;
-    margin-bottom: 18px;
-  }
-
-  .tmdb-movie-details-page .tmdb-affinity-reasons {
-    font-size: 0.82rem;
-  }
+  color: var(--color-text-secondary);
 }

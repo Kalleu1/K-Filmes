@@ -14,6 +14,7 @@ export default function initMovieDetails() {
     bindCloseButtons(ui);
     bindRating(ui);
     bindPosterSelector(ui);
+    bindCastCarousel(page);
 }
 
 
@@ -193,4 +194,34 @@ function bindPosterSelector(ui) {
             });
         });
     });
+}
+
+function bindCastCarousel(page) {
+    const wrapper = page.querySelector('.tmdb-cast-carousel-wrapper');
+    if (!wrapper) return;
+
+    const list = wrapper.querySelector('.tmdb-cast-list');
+    const prevBtn = wrapper.querySelector('.tmdb-cast-nav.prev');
+    const nextBtn = wrapper.querySelector('.tmdb-cast-nav.next');
+    if (!list || !prevBtn || !nextBtn) return;
+
+    const updateButtons = () => {
+        const maxScroll = list.scrollWidth - list.clientWidth;
+        prevBtn.classList.toggle('is-hidden', list.scrollLeft <= 2);
+        nextBtn.classList.toggle('is-hidden', maxScroll <= 2 || list.scrollLeft >= maxScroll - 2);
+    };
+
+    prevBtn.addEventListener('click', () => {
+        const step = Math.max(240, list.clientWidth * 0.75);
+        list.scrollBy({ left: -step, behavior: 'smooth' });
+    });
+
+    nextBtn.addEventListener('click', () => {
+        const step = Math.max(240, list.clientWidth * 0.75);
+        list.scrollBy({ left: step, behavior: 'smooth' });
+    });
+
+    list.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons);
+    requestAnimationFrame(updateButtons);
 }

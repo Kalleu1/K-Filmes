@@ -512,13 +512,13 @@ class RecomendacaoPessoalService
                     && isset($dirInfo['tmdb_ids'][$tmdbId]);
 
                 if (! $isSameOnlyWatchedMovie) {
-                    if ($dirInfo['count'] >= 2) {
+                    if ($dirInfo['count'] >= 2 && ($dirInfo['avg_rating'] === null || $dirInfo['avg_rating'] >= 7.5 || $dirInfo['favorites_count'] >= 1)) {
                         $isHigh = $isHigh || ($dirInfo['avg_rating'] !== null && $dirInfo['avg_rating'] >= 8.0);
                         $avgText = $dirInfo['avg_rating'] !== null
                             ? ' (média ' . number_format($dirInfo['avg_rating'], 1, ',', '.') . ')'
                             : '';
                         $reasons[] = "Você já viu {$dirInfo['count']} filmes de {$dirInfo['name']}{$avgText}";
-                    } elseif (($dirInfo['best_rating'] !== null && $dirInfo['best_rating'] >= 8.0) || $dirInfo['favorites_count'] >= 1) {
+                    } elseif (($dirInfo['best_rating'] !== null && $dirInfo['best_rating'] >= 8.5) || $dirInfo['favorites_count'] >= 1) {
                         $suffix = $dirInfo['best_rating'] !== null
                             ? ' (sua nota ' . number_format($dirInfo['best_rating'], 1, ',', '.') . ')'
                             : ' (favorito)';
@@ -528,26 +528,27 @@ class RecomendacaoPessoalService
             }
         }
 
-        // 3. Genre match
+        // 3. Genre match (restrito: só entra como reforço ou quando >= 2 gêneros fortes combinam)
         if ($genres !== []) {
-            $bestMatchedGenre = null;
+            $strongMatchedGenres = [];
             foreach ($genres as $gName) {
                 $gKey = mb_strtolower($gName);
                 $gInfo = $profile['genre_affinities'][$gKey] ?? null;
-                if ($gInfo === null || $gInfo['watched_count'] < 2) {
+                if ($gInfo === null || $gInfo['watched_count'] < 4) {
                     continue;
                 }
-                if (($gInfo['avg_rating'] === null || $gInfo['avg_rating'] < 7.0) && $gInfo['favorites_count'] < 1) {
+                if (($gInfo['avg_rating'] === null || $gInfo['avg_rating'] < 8.0) && $gInfo['favorites_count'] < 2) {
                     continue;
                 }
-                if ($bestMatchedGenre === null || $gInfo['score'] > $bestMatchedGenre['score']) {
-                    $bestMatchedGenre = $gInfo;
-                }
+                $strongMatchedGenres[] = $gInfo;
             }
 
-            if ($bestMatchedGenre !== null) {
+            if ($strongMatchedGenres !== [] && ($reasons !== [] || count($strongMatchedGenres) >= 2)) {
+                usort($strongMatchedGenres, static fn (array $a, array $b): int => $b['score'] <=> $a['score']);
+                $bestMatchedGenre = $strongMatchedGenres[0];
+
                 if ($bestMatchedGenre['avg_rating'] !== null) {
-                    if ($bestMatchedGenre['avg_rating'] >= 8.0) {
+                    if ($bestMatchedGenre['avg_rating'] >= 8.5 && $reasons !== []) {
                         $isHigh = true;
                     }
                     $reasons[] = 'Você costuma dar média ' . number_format($bestMatchedGenre['avg_rating'], 1, ',', '.') . " em {$bestMatchedGenre['name']}";

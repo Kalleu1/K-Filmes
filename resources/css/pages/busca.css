@@ -20,11 +20,13 @@
 }
 
 .search-topbar .back-button--icon {
-  background: rgba(255, 255, 255, 0.08);
-  opacity: 0.7;
+  background: transparent;
+  opacity: 0.8;
 }
 
 .search-topbar .back-button--icon:hover {
+  background: rgba(var(--color-primary-rgb), 0.12);
+  color: var(--color-primary);
   opacity: 1;
   transform: translateX(-2px);
 }
@@ -63,14 +65,12 @@
   display: flex;
   max-width: 600px;
   margin: 0 auto;
-  background: transparent;
   border-radius: 50px;
   padding: 8px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(10px);
-  background: rgba(0,0,0,0.4);
-  border: 0.2px solid var(--color-primary);
-  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  background: var(--surface-1, #141418);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .searchInput-group:focus-within {
@@ -153,13 +153,12 @@
 }
 
 .search-page .results-count {
-  background: rgba(255, 255, 255, 0.1);
+  background: transparent;
   color: var(--color-text-secondary);
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
+  padding: 0;
+  border-radius: 0;
   font-size: 0.9rem;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: none;
 }
 
 /* ===== GRID DE RESULTADOS ===== */
@@ -173,15 +172,14 @@
 
 /* ===== CARDS DE FILME ===== */
 .search-movie-card {
-  background: var(--surface-2, #1c1c23);
+  background: var(--surface-1, #141418);
   display: flex;
   flex-direction: column;
   border-radius: 16px;
   overflow: hidden;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
 }
 
 .search-movie-card:hover {
@@ -301,10 +299,8 @@
 
 .no-results {
   grid-column: 1 / -1;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 16px;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  border: none;
 }
 
 /* ===== RESPONSIVIDADE ===== */
@@ -328,7 +324,7 @@
   .searchInput {
     padding: 1rem;
     border-radius: 12px;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-2, #1c1c23);
   }
   
   .search-button {
